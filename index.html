@@ -2284,7 +2284,7 @@ TB.forEach(([ic,key])=>{const b=document.createElement('div');b.className='tb';b
   touchEl.appendChild(b)});
 tLayout();
 function editBuild(){const pm=!!S.p2on;touchEl.style.display=pm?'none':'block';touchEl.classList.toggle('edit',!pm);padsBuild(pm,true);
-  $('tSz').value=Math.round((pm?(S.psz||1):(S.tsz||1))*100);$('tHint').textContent=pm?'📱 اسحب الدائرة، أو اسحب كل زر صغير لحاله (أو الإطار حولها لتحريكها كلها)، و🎨 لتغيير اللون':'📱 اسحب كل زر إلى المكان اللي تبيه (لاعب 1)';
+  $('tSz').value=Math.round((pm?(S.psz||1):(S.tsz||1))*100);$('tHint').textContent=pm?'📱 اسحب الدائرة، أو اسحب كل زر صغير لحاله (أو الإطار حولها لتحريكها كلها) · اضغط على أي زر ضغطتين ⇆ يعكسه لحاله · 🎨 لتغيير اللون':'📱 اسحب كل زر إلى المكان اللي تبيه (لاعب 1)';
   $('tSw').style.display=S.p2u?'':'none';$('tSw').textContent=pm?'↔ عرض الشكل العادي':'↔ عرض الدوائر (الوضع الثاني)'}
 function touchEdit(v){tEdit=v;$('tbar').classList.toggle('on',v);
   if(v){document.querySelectorAll('.panel').forEach(p=>p.style.visibility='hidden');editBuild()}
@@ -2324,7 +2324,11 @@ function padsBuild(v,edit){const el=$('pads');el.innerHTML='';vpad.forEach(o=>{f
       b.addEventListener('pointermove',e=>{if(!d3)return;e.stopPropagation();const r=stage.getBoundingClientRect(),k=r.width/960*(S.psz||1);
         const nx=Math.max(-800,Math.min(800,Math.round(d3.o[0]+(e.clientX-d3.x)/k))),ny=Math.max(-500,Math.min(500,Math.round(d3.o[1]+(e.clientY-d3.y)/k)));
         S.pbi=S.pbi||[{},{},{},{}];S.pbi[sl]=S.pbi[sl]||{};S.pbi[sl][a]=[nx,ny];b.style.transform='translate('+nx+'px,'+ny+'px)'});
-      const u3=()=>{if(d3){d3=null;persist()}};b.addEventListener('pointerup',u3);b.addEventListener('pointercancel',u3)})}
+      const u3=e=>{if(!d3)return;const mv=Math.hypot(e.clientX-d3.x,e.clientY-d3.y);d3=null;persist();
+        if(e.type==='pointerup'&&mv<8){const now=performance.now();if(now-(b._lt||0)<380){b._lt=0;
+          const r=stage.getBoundingClientRect(),k=r.width/960*(S.psz||1),pr=pb.getBoundingClientRect(),br=b.getBoundingClientRect(),cx=(br.left+br.width/2-(pr.left+pr.width/2))/k,o=gi();
+          const nx=Math.round(o[0]-2*cx);S.pbi=S.pbi||[{},{},{},{}];S.pbi[sl]=S.pbi[sl]||{};S.pbi[sl][a]=[nx,o[1]];b.style.transform='translate('+nx+'px,'+o[1]+'px)';persist();snd('buy');toast('⇆ انعكس الزر '+b.textContent)}else b._lt=now}};
+      b.addEventListener('pointerup',u3);b.addEventListener('pointercancel',u3)})}
     const upd=e=>{const r=pd.getBoundingClientRect(),k=r.width/120;let dx=(e.clientX-r.left-r.width/2)/k,dy=(e.clientY-r.top-r.height/2)/k;const L=Math.hypot(dx,dy);if(L>34){dx*=34/L;dy*=34/L}
       wh.style.transform=`translate(${dx}px,${dy}px) rotate(${dx*4}deg)`;v.l=dx<-11?1:0;v.r=dx>11?1:0;v.u=dy<-18?1:0;v.d=dy>18?1:0;if(v.u)LT['p'+sl+'u']=performance.now()};
     const end=()=>{on=false;wh.style.transform='';v.l=v.r=v.u=v.d=0};
