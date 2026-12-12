@@ -1841,6 +1841,7 @@ const AFL=[
 const ABIL={};
 AK.forEach((K,ki)=>AFL.forEach((F2,fi)=>{const id='ab'+ki+'_'+fi,i=fi,p=1+i*.07;
   ABIL[id]={id,ki,fi,k:K.k,cat:F2[3],n:K.n+' '+F2[0],e:F2[1]+K.ic,col:F2[2],pw:p,d:K.d(p,i),price:Math.round((350+i*i*20+ki*70)/50)*50}}));
+const abPw=a=>Math.round(a.price/10);
 const abOwned=id=>!!(S.master||(S.abOwn||[]).includes(id));
 const abOf=sl=>{const id=S.abil&&S.abil[sl];return id&&ABIL[id]&&abOwned(id)?ABIL[id]:null};
 const abQ=[];
@@ -1964,8 +1965,8 @@ function renderChars(){
     h+=`<button class="${AT?'sel':''}" data-ct="${s}|abil">🌀<small> ${Object.keys(ABIL).filter(abOwned).length}/200</small></button>`
     h+=`</div><div class="tg" data-tb="${tab}">`;
     if(AT){const eq=(S.abil&&S.abil[s])||'';h+=`<div class="tile ${!eq?'sel':''}" data-ab="${s}|" title="بدون" style="display:flex;align-items:center;justify-content:center;font-size:20px">🚫</div>`;
-      const L=Object.values(ABIL).sort((x,y)=>(abOwned(y.id)-abOwned(x.id))||(x.price-y.price));
-      for(const a of L){const o=abOwned(a.id);h+=`<div class="tile ${eq===a.id?'sel':''}" data-ab="${s}|${a.id}" title="${a.n}" style="display:flex;align-items:center;justify-content:center;font-size:22px;${o?'':'opacity:.35;filter:grayscale(1)'}">${a.e}</div>`}}
+      const L=Object.values(ABIL).sort((x,y)=>S.rank?(y.price-x.price):((abOwned(y.id)-abOwned(x.id))||(x.price-y.price)));
+      L.forEach((a,ri)=>{const o=abOwned(a.id);h+=`<div class="tile ${eq===a.id?'sel':''}" data-ab="${s}|${a.id}" title="${a.n} — ⚡ القوة ${abPw(a)}" style="position:relative;display:flex;align-items:center;justify-content:center;font-size:22px;${o?'':'opacity:.35;filter:grayscale(1)'}">${a.e}${S.rank?`<span style="position:absolute;top:0;left:2px;font-size:${ri<3?15:10}px;font-weight:bold;color:#ffd23f;text-shadow:0 0 3px #000;filter:none">${ri<3?['🥇','🥈','🥉'][ri]:ri+1}</span>`:''}</div>`})}
     else if(PT){const eq=(S.pet&&S.pet[s])||'';h+=`<div class="tile ${!eq?'sel':''}" data-pt="${s}|" title="بدون" style="display:flex;align-items:center;justify-content:center;font-size:20px">🚫</div>`;rankPets().forEach((k,ri)=>{const o=(S.pets||[]).includes(k)||S.master;h+=`<div class="tile ${eq===k?'sel':''}" data-pt="${s}|${k}" title="${PETS[k].n}" style="display:flex;align-items:center;justify-content:center;font-size:30px;${o?'':'opacity:.35;filter:grayscale(1)'}">${PETS[k].e}</div>`})}
     else if(!AT)rankIds(tab,Object.keys(CAT[tab])).forEach((k,ri)=>{let t=tile(tab,k,{sel:view[s][tab]===k,lock:!owned(tab,k),title:CAT[tab][k].n});if(S.rank)t=t.replace(/<\/div>$/,`<span style="position:absolute;top:0;left:2px;font-size:${ri<3?15:10}px;font-weight:bold;color:#ffd23f;text-shadow:0 0 3px #000">${ri<3?['🥇','🥈','🥉'][ri]:ri+1}</span></div>`);h+=t});
     if(AT){const a=ABIL[(S.abil&&S.abil[s])||''];h+=`</div><div class="info"><div style="color:#ffe066;font-size:13px">💰 رصيد ${pname(s)}: <b>${S.wal[s]}</b></div>`+(a&&abOwned(a.id)?`<b>${a.e} ${a.n}</b> <span>${a.d}</span> <em>✔ مجهّزة</em>`:'<b>بدون قدرة</b> <span>اختر قدرة تُفعَّل بزر الضربة الخاصة 🔥</span>')+` <small style="color:#aab">(المقفل: اشتره من المتجر 🌀 القدرات)</small></div></div></div>`;prevList.push({id:'pv'+s,sl:s,lo:(i=>()=>view[i])(s)});continue}
@@ -2104,10 +2105,10 @@ function renderShop(){
   if(shopTab==='abil'){const sl=upP,eq=S.abil&&S.abil[sl],own=Object.keys(ABIL).filter(abOwned).length;
     h+=shopSel()+`<div style="font-size:13px;color:#ffe066;margin:4px">🌀 200 قدرة — تُفعَّل بزر <b>🔥 الضربة الخاصة</b> (تستهلك نصف شريط الطاقة) · عندك ${own}/200 · ${eq&&ABIL[eq]?'مجهّز لـ'+pname(sl)+': <b>'+ABIL[eq].e+' '+ABIL[eq].n+'</b>':'لا يوجد قدرة مجهّزة لـ'+pname(sl)}</div><div class="tabs">`;
     for(const [k,n] of [['all','الكل (200)'],['a','🎌 على طراز الأنمي (100)'],['o','✨ من صنعي (100)']])h+=`<button class="b xs ${abSub===k?'gr':'dk'}" data-abf="${k}">${n}</button>`;
-    h+=`</div><div class="tabs">`+AK.map((K,ki)=>`<button class="b xs ${abKind===ki?'gr':'dk'}" data-abk="${ki}">${K.ic} ${K.n}</button>`).join('')+`<button class="b xs ${abKind<0?'gr':'dk'}" data-abk="-1">كل الأنواع</button></div><div class="grid2">`;
+    h+=`</div><div class="tabs">`+AK.map((K,ki)=>`<button class="b xs ${abKind===ki?'gr':'dk'}" data-abk="${ki}">${K.ic} ${K.n}</button>`).join('')+`<button class="b xs ${abKind<0?'gr':'dk'}" data-abk="-1">كل الأنواع</button></div><div class="tabs">${rankBtn()}<small style="color:#aab;align-self:center">${S.rank?'🥇 مرتبة من الأقوى للأضعف':'شغّله عشان ترتب القدرات من الأقوى'}</small></div><div class="grid2">`;
     const L=Object.values(ABIL).filter(a=>(abSub==='all'||a.cat===abSub)&&(abKind<0||a.ki===abKind)).sort((x,y)=>S.rank?y.price-x.price:x.price-y.price);
     let ra=0;for(const a of L){const ok=abOwned(a.id),on=eq===a.id;
-      h+=`<div class="it2 ${ok?'own':''}" style="padding:8px"><div style="font-size:34px">${a.e}</div>${rkB(ra++)}<b>${a.n}</b><small>${a.d}</small><small style="color:#aab">${a.cat==='a'?'🎌 أنمي':'✨ صنعي'}</small>`+(ok?(on?`<button class="b xs dk" data-abe="">✔ مجهّزة — إزالة</button>`:`<button class="b xs gr" data-abe="${a.id}">تجهيز</button>`):`<button class="b xs" data-abb="${a.id}">شراء ${a.price}💰</button>`)+`</div>`}
+      h+=`<div class="it2 ${ok?'own':''}" style="padding:8px"><div style="font-size:34px">${a.e}</div>${rkB(ra++)}<b>${a.n}</b><small style="color:#ff9a3a;font-weight:bold">⚡ القوة: ${abPw(a)}</small><small>${a.d}</small><small style="color:#aab">${a.cat==='a'?'🎌 أنمي':'✨ صنعي'}</small>`+(ok?(on?`<button class="b xs dk" data-abe="">✔ مجهّزة — إزالة</button>`:`<button class="b xs gr" data-abe="${a.id}">تجهيز</button>`):`<button class="b xs" data-abb="${a.id}">شراء ${a.price}💰</button>`)+`</div>`}
     h+=`</div>`;$('shop').innerHTML=h;coinsUpdate();return}
   if(shopTab==='pets'||shopTab==='pots'){h+=`<div class="tabs">`;for(let i=0;i<4;i++)h+=`<button class="b sm ${upP===i?'gr':'dk'}" data-up="${i}">${pname(i)} · 💰${S.wal[i]}</button>`;h+=rankBtn()+`<button class="b xs gr" data-best="${upP}">⭐ جهّز الأقوى من الكل لـ${pname(upP)}</button><button class="b xs" data-buybest="${upP}" style="border-color:#ffd23f">💰 اشترِ الأقوى بفلوسي</button></div>`;
     if(shopTab==='pots')h+=`<div style="margin-top:14px">${potRow(upP)}<div style="font-size:13px;color:#aab;margin-top:8px">الجرعة تُستخدم في قتال البوتات (مفتاح الهيل) وتشفيك وتشفي زملاءك</div></div>`;
