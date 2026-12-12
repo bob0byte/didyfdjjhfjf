@@ -2234,7 +2234,7 @@ function renderModeP(){
   if(expl){
     h+=`<div style="margin:6px 0 4px;font-size:14px">🌍 ادخل العالم وامشِ فيه وقاتل الوحوش الصغيرة واستكشف 22 منطقة — كنوز · جدران مكسورة · وحشان كبيران · وزعيم واحد. العب حتى 4 لاعبين! اهزم الزعيم لتفتح العالم الذي بعده.</div><div class="places">`;
     WORLD_ORDER.forEach(id=>{if((id==='hack'||id==='dream')&&!xOpen(id))return;const p=PLACES[id],ok=xOpen(id),xp=xpw(id);
-      h+=`<div class="pl ${ok?'':'lock'}" data-wx="${id}"><img src="${placeThumb(id)}" alt=""><span>${p.e} ${p.n}</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${ok?(xp.k>=5?'🔰 مختوم':xp.k+'/5'):'🔒'}</small>${ok?'':'<div class="lk">🔒</div>'}</div>`});
+      h+=`<div class="pl ${ok?'':'lock'}" data-wx="${id}"><img src="${placeThumb(id)}" alt=""><span>${p.e} ${p.n}</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${ok?(xp.k>=5?'🔰 مختوم':xp.k+'/5')+(xp.cp&&xp.cp.r>=1?' · 💾'+(xp.cp.r+1):''):'🔒'}</small>${ok?'':'<div class="lk">🔒</div>'}</div>`});
     h+=trCard()+`</div>`}
   else if(camp){
     h+=`<div style="margin:6px 0 4px;font-size:14px">🗺️ (نمط الخريطة) اختر عالماً لتستكشفه — في كل عالم 25 منطقة: وحوش · كنوز · جدران مكسورة · وزعيم واحد. اهزم زعيم العالم لتفتح الذي بعده.</div><div class="places">`;
@@ -2543,7 +2543,7 @@ function endMash(ok){if(phase!=='mash')return;const win=ok!==false&&mash.cnt>=ma
 function toMatchEnd(){phase='matchend';phaseT=0;rwFlush();while(pendingRw.length)pendingRw.shift()()}
 $('mbtns').addEventListener('pointerdown',e=>{const mf=e.target.closest('[data-mf]');if(mf){e.preventDefault();const sl=+mf.dataset.mf;S.pflip=S.pflip||[0,0,0,0];S.pflip[sl]=S.pflip[sl]?0:1;persist();mashLay();return}const b=e.target.closest('[data-ms]');if(b){e.preventDefault();mashPress(+b.dataset.ms)}});
 $('mSkip').onclick=()=>endMash(false);
-function leaveMatch(){if(curMode==='explore'){stopMusic();phase='menu';slowT=0;mash.on=false;$('mash').classList.remove('on');kitOff();rwHold=false;touchShow(false);LIM.lo=40;LIM.hi=W-40;LIM.mlo=40;LIM.mhi=W-40;LIM.ww=W-40;battle.type='explore';showPanel('modeP');rwFlush();return}
+function leaveMatch(){if(curMode==='explore'){if((X.maxRoom||0)>=1&&!(F.find(f=>f.finalBoss&&f.ko))){xpw(X.w).cp={t:X.tier,r:X.maxRoom};persist();setTimeout(()=>toast('💾 انحفظ مكانك: منطقة '+(X.maxRoom+1)+' — لما ترجع لنفس العالم اضغط «💾 كمّل»',4500),300)}stopMusic();phase='menu';slowT=0;mash.on=false;$('mash').classList.remove('on');kitOff();rwHold=false;touchShow(false);LIM.lo=40;LIM.hi=W-40;LIM.mlo=40;LIM.mhi=W-40;LIM.ww=W-40;battle.type='explore';showPanel('modeP');rwFlush();return}
   if(battle.enc&&curMode==='boss'){stopMusic();phase='menu';slowT=0;mash.on=false;$('mash').classList.remove('on');kitOff();rwHold=false;touchShow(false);openWorld(battle.enc.w);rwFlush()}else toMenu()}
 THEMES.worldP=THEMES.modeP;
 
@@ -2624,7 +2624,7 @@ function exStep(){
       for(const f of F){if(f.team!==0||f.ko||!f.ground&&f.y<G-26)continue;if(f.spCD>0)continue;if(Math.abs(f.x-sp.x)<sp.w/2+8&&f.y>=G-26){
         if(cheatFor(f)&&S.cheat.god)continue;f.spCD=90;const d=Math.max(4,f.maxHp*.07);f.hp-=d;f.flash=8;f.vy=-10;f.vx=-f.facing*3;f.stun=8;snd('hit',12);spark(f.x,G-10,'#ff5a5a',10);floatT(f.x,f.y-120*f.sc,'🌵 -'+Math.round(d),'#ff8a8a');if(f.hp<=0)f.die(-f.facing)}}}
     for(const f of F)if(f.spCD>0)f.spCD--}
-  if(phase==='fight'&&hs.length)X.maxRoom=Math.max(X.maxRoom||0,Math.min(NRM-1,Math.floor(lead/RW)));
+  if(phase==='fight'&&hs.length){const mr0=X.maxRoom||0;X.maxRoom=Math.max(mr0,Math.min(NRM-1,Math.floor(lead/RW)));if(X.maxRoom>mr0&&X.maxRoom>=1&&phase==='fight'){xpw(X.w).cp={t:X.tier,r:X.maxRoom};persist()}};
   if(X.msgT>0)X.msgT--;for(const q of X.floats){q.y-=.6;q.l--}X.floats=X.floats.filter(q=>q.l>0);
   if(phase!=='fight')return;
   kitCheck();if(phase!=='fight')return;
