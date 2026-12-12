@@ -2129,7 +2129,7 @@ const KN=c=>{const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'
   if(m[c])return m[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'Num'+c.slice(6);return c};
 function renderSets(){
   if(!document.querySelector('#sets.on'))resetAsk=false;
-  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}${S.chatOn?`<div style="margin:4px"><button class="b sm" id="sChat" style="background:#d97757;box-shadow:0 3px 0 #8a3f25">💬 الانتقال لمحادثة Claude</button></div>`:''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
+  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}<div style="margin:4px"><button class="b sm gr" id="sRestart">🔄 إعادة تشغيل اللعبة</button></div>${S.chatOn?`<div style="margin:4px"><button class="b sm" id="sChat" style="background:#d97757;box-shadow:0 3px 0 #8a3f25">💬 الانتقال لمحادثة Claude</button></div>`:''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
   for(let i=0;i<4;i++)h+=`<button class="b sm alt ${setTab===i?'sel':''}" data-st="${i}">أزرار لاعب ${i+1}</button>`;
   h+=`</div><div style="font-size:13px;color:#aab">🎮 تغيير مكان الأزرار: اضغط على أي زر ثم اضغط المفتاح الجديد (Esc للإلغاء). الأحمر = مكرر.</div><div id="binds">`;
   const used={};S.binds.forEach((b,pi)=>ACTS.forEach(a=>{const k=b[a];used[k]=(used[k]||0)+1}));
@@ -2866,6 +2866,15 @@ const CHAT_URL='https://claude.ai/code/session_017ZjALnUhwgcHbNJM4vVAwP';
 $('sets').addEventListener('click',e=>{if(!e.target.closest('#sChat'))return;persist();
   try{if(window.HilbaApp){if(HilbaApp.openUrl){HilbaApp.openUrl(CHAT_URL)}else toast('📲 لازم تنزّل نسخة التطبيق الجديدة عشان يشتغل هالزر (نفس رابط التحميل)',4500);return}}catch(_){}
   const w=window.open(CHAT_URL,'_blank');if(!w)location.href=CHAT_URL});
+
+
+/* ---- 🔄 إعادة تشغيل اللعبة ---- */
+function gameRestart(){persist();try{stopMusic()}catch(e){}
+  const ov=document.createElement('div');ov.id='rsOv';ov.style.cssText='position:absolute;inset:0;z-index:120;background:#07070e;display:flex;align-items:center;justify-content:center;color:#ffe066;font:bold 32px Tahoma,Arial';ov.textContent='🔄 جاري إعادة التشغيل…';stage.appendChild(ov);
+  setTimeout(()=>{try{if(window.HilbaApp){if(HilbaApp.restart){HilbaApp.restart();return}
+      try{toMenu()}catch(e){}showPanel('menu');setTimeout(()=>ov.remove(),500);return}}catch(e){}
+    location.reload()},700)}
+$('sets').addEventListener('click',e=>{if(e.target.closest('#sRestart'))gameRestart()});
 
 </script>
 </body>
