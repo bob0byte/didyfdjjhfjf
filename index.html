@@ -682,7 +682,7 @@ const vpad=[0,1,2,3].map(()=>({l:0,r:0,u:0,d:0,p:0,k:0,s:0,b:0,h:0}));
 const virt={l:0,r:0,u:0,d:0,p:0,k:0,s:0,b:0,h:0};
 addEventListener('keydown',e=>{
   if(capture){e.preventDefault();if(e.code!=='Escape'){S.binds[capture.slot][capture.act]=e.code;persist()}capture=null;renderSets();return}
-  if(document.activeElement&&document.activeElement.tagName==='INPUT'){if(e.code==='Enter'&&document.activeElement.id==='codeIn')$('codeOk').click();return}
+  if(document.activeElement&&(document.activeElement.tagName==='INPUT'||document.activeElement.tagName==='TEXTAREA')){if(e.code==='Enter'&&document.activeElement.id==='codeIn')$('codeOk').click();return}
   keys[e.code]=true;if(!e.repeat)LT['k'+e.code]=performance.now();
   if(phase==='kit'&&!e.repeat){e.preventDefault();kitKey(e.code);return}
   if(phase==='mash'&&!e.repeat){e.preventDefault();mash.w.forEach(sl=>{if(S.binds[sl].p===e.code)mashPress(sl)});return}
@@ -1785,7 +1785,8 @@ const cHack=()=>{if(S.owned.weapons.includes('hacker'))return'✅ عندك ال�
 const cCoin=()=>{S.wal=S.wal.map(x=>x+1000);persist();return'💰 أحسنت! +1000 فلوس!'};
 const cCheat=()=>{if(S.cheatsOn)return'✅ الهاكات مفعّلة مسبقاً';S.cheatsOn=true;S.cheatP=[true,true,true,true];for(const k in S.cheat)S.cheat[k]=true;persist();return'🎭 تم تفعيل الهاكات: ما تموت + طاقة لا نهائية + ضرر ×2 + سرعة! (تتحكم فيها من الإعدادات)'};
 const cMap=()=>{if(S.mapMode)return'✅ نمط الخريطة مفتوح مسبقاً';S.mapMode=true;persist();return'🗺️ تم فتح «نمط الخريطة» في قتال البوتات!'};
-const CODES={1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
+const cReq=()=>{const f=!S.reqOn;S.reqOn=true;persist();if(curPanel==='sets')renderSets();return f?'📝 تم فتح «اطلب تحديث» في الإعدادات! اكتب التحديث اللي تبغاه هناك':'✅ «اطلب تحديث» مفتوح مسبقاً — تلقاه في الإعدادات'};
+const CODES={2603881809519210:cReq,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
 const RIDDLES=[['🤖 يفتح وضع قتال البوتات','ليس لي قلب ولا دم، لا أتعب ولا أنام، وأقاتلك بتروسي وأسلاكي. من أنا؟'],['💚 يعطيك سلاح الهكر','أُمطر أحرفاً خضراء على الشاشة، ولي فيلم شهير باسمي، وسلاحي يخرج من الأصفار والآحاد. من أنا؟'],['💰 يعطيك 1000 فلوس','مستدير وصغير ولست كرة، أرنّ في الجيب، ولا يشتري أحدٌ شيئاً بدوني. من أنا؟']];
 $('riddleBtn').onclick=()=>{const b=$('riddles');b.style.display=b.style.display==='block'?'none':'block';b.innerHTML=RIDDLES.map(x=>`<div class="rd"><b>${x[0]}</b><br>${x[1]}</div>`).join('')+'<div class="rd" style="opacity:.7">👑 والكود الكبير... لا لغز له، فقط من يعرفه.</div>'};
 $('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),k=hsh(norm($('codeIn').value));const fn=CODES[k];ensureAudio();
@@ -2126,7 +2127,7 @@ const KN=c=>{const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'
   if(m[c])return m[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'Num'+c.slice(6);return c};
 function renderSets(){
   if(!document.querySelector('#sets.on'))resetAsk=false;
-  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
+  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}<div style="margin:4px"><button class="b sm dk" id="sCode">🔑 إدخال كود</button></div>${S.reqOn?reqBox():''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
   for(let i=0;i<4;i++)h+=`<button class="b sm alt ${setTab===i?'sel':''}" data-st="${i}">أزرار لاعب ${i+1}</button>`;
   h+=`</div><div style="font-size:13px;color:#aab">🎮 تغيير مكان الأزرار: اضغط على أي زر ثم اضغط المفتاح الجديد (Esc للإلغاء). الأحمر = مكرر.</div><div id="binds">`;
   const used={};S.binds.forEach((b,pi)=>ACTS.forEach(a=>{const k=b[a];used[k]=(used[k]||0)+1}));
@@ -2849,6 +2850,26 @@ function updTry(){if(!updQ||$('updBox'))return;if(phase!=='menu'||curPanel==='st
   $('updN').onclick=()=>{d.remove();toast('👍 تمام — بنسألك مرة ثانية لما تفتح اللعبة',3000)}}
 function hilbaUpdErr(){const d=$('updBox');if(d)d.remove();toast('❌ ما قدرت أحدّث — تأكد من الإنترنت وجرّب بعدين',3500)}
 try{if(window.HilbaApp){const v=HilbaApp.ver(),lv=+(LS.getItem('fg_appv')||0);if(lv&&v>lv)setTimeout(()=>toast('✅ تم تحديث اللعبة للنسخة '+v,4500),800);LS.setItem('fg_appv',String(v))}}catch(e){}
+
+
+/* =================== 📝 اطلب تحديث =================== */
+function reqBox(){const L=(S.reqs||[]);const es=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<div style="width:92%;margin:6px auto;padding:10px;border:2px solid #9dd8ff;border-radius:14px;background:#10204088;text-align:center"><div style="font-size:17px;color:#9dd8ff;font-weight:bold">📝 اطلب تحديث</div>
+  <div style="font-size:13px;color:#cde;margin:4px 0">اكتب التحديث اللي تبغاه، اضغط «📋 نسخ الطلب»، والصقه لـ Claude في المحادثة. لما يخلّصه يجيك إشعار التحديث في اللعبة 📢</div>
+  <textarea id="reqT" rows="3" style="width:96%;font:15px Tahoma;border-radius:10px;padding:8px;background:#0b1024;color:#fff;border:1px solid #fff4;touch-action:auto;user-select:text;-webkit-user-select:text" placeholder="مثال: ضيف عالم جديد اسمه عالم الديناصورات…">${es(S.reqDraft||'')}</textarea>
+  <div style="margin-top:6px"><button class="b sm gr" data-rq="copy">📋 نسخ الطلب</button> <button class="b sm alt" data-rq="save">💾 احفظه في القائمة</button></div>
+  ${L.length?`<div style="margin-top:8px;text-align:right;font-size:13px">`+L.map((q,i)=>`<div style="background:#0004;border-radius:8px;padding:5px 8px;margin:3px 0;display:flex;gap:6px;align-items:center"><span style="flex:1">${q.done?'✅':'🕐'} ${es(q.t)}</span><button class="b xs alt" data-rq="cp${i}">📋</button><button class="b xs dk" data-rq="dn${i}">${q.done?'↩':'✔'}</button><button class="b xs" data-rq="rm${i}">🗑</button></div>`).join('')+`</div>`:''}</div>`}
+function reqCopy(t){const ver=(()=>{try{return window.HilbaApp?HilbaApp.ver():''}catch(e){return''}})();const msg='طلب تحديث للعبة «حلبة الأساطير»'+(ver?' (النسخة '+ver+')':'')+':\n'+t;
+  const ok=()=>{snd('coin');toast('📋 تم النسخ! الحين الصقه لـ Claude في المحادثة',3500)};
+  const fb=()=>{const ta=document.createElement('textarea');ta.value=msg;ta.style.cssText='position:fixed;left:-9999px;top:0';document.body.appendChild(ta);ta.focus();ta.select();let r=false;try{r=document.execCommand('copy')}catch(e){}ta.remove();if(r)ok();else{const T=$('reqT');if(T){T.value=msg;T.focus();T.select()}toast('حدّدت لك النص — اضغط عليه مطوّل واختر «نسخ»',4000)}};
+  try{if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(msg).then(ok,fb);else fb()}catch(e){fb()}}
+$('sets').addEventListener('input',e=>{if(e.target.id==='reqT'){S.reqDraft=e.target.value;persist()}});
+$('sets').addEventListener('click',e=>{if(e.target.closest('#sCode')){openCodeBox();return}
+  const b=e.target.closest('[data-rq]');if(!b)return;const a=b.dataset.rq,T=$('reqT'),t=T?T.value.trim():'';S.reqs=S.reqs||[];
+  if(a==='copy'){if(!t){snd('err');toast('✏️ اكتب التحديث اللي تبغاه أول');return}reqCopy(t);return}
+  if(a==='save'){if(!t){snd('err');toast('✏️ اكتب التحديث اللي تبغاه أول');return}S.reqs.unshift({t,done:0});S.reqs=S.reqs.slice(0,15);S.reqDraft='';persist();snd('buy');toast('💾 انحفظ في القائمة');renderSets();return}
+  const i=+a.slice(2),q=S.reqs[i];if(!q)return;
+  if(a.startsWith('cp'))reqCopy(q.t);else if(a.startsWith('dn')){q.done=q.done?0:1;persist();renderSets()}else if(a.startsWith('rm')){S.reqs.splice(i,1);persist();renderSets()}});
 
 </script>
 </body>
