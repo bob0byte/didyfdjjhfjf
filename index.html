@@ -92,7 +92,7 @@ button.sel{outline:3px solid #ffcf33}
 .pg{position:absolute;display:flex;gap:8px;align-items:center;pointer-events:none}
 .pg.R{flex-direction:row-reverse}
 .pf{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:#ffcf33;color:#000;border:0;border-radius:10px;padding:4px 10px;font:bold 13px Tahoma;cursor:pointer;display:none;z-index:5;white-space:nowrap}
-#pads.edit .pf{display:block}
+#pads.edit .pf{display:block}.pf.pc3{top:auto;bottom:-30px;left:auto;right:-6px;transform:none;background:#7fe0ff}
 .pf.pc2{left:auto;right:-6px;top:-30px;transform:none;background:#fff}#pads.edit .pb{pointer-events:auto;outline:2px dashed #fff8;border-radius:12px;cursor:move;touch-action:none}
 .pd{position:relative;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.1);border:3px solid var(--pc);box-shadow:inset 0 0 20px #0006,0 0 12px var(--pc);pointer-events:auto;touch-action:none}
 .pd:before{content:'';position:absolute;inset:14px;border-radius:50%;border:1px dashed rgba(255,255,255,.3)}
@@ -2292,12 +2292,12 @@ function touchEdit(v){tEdit=v;$('tbar').classList.toggle('on',v);
 $('tSw').onclick=()=>{S.p2on=!S.p2on;persist();editBuild()};
 $('tSz').oninput=e=>{const z=e.target.value/100;if(S.p2on){S.psz=z;document.querySelectorAll('#pads .pg').forEach(g=>padPlace(g,+g.dataset.sl))}else{S.tsz=z;tLayout()}persist()};
 $('tOk').onclick=()=>touchEdit(false);
-const LAYK=['p2on','tpos','tsz','ppos','pbo','pbi','pcol','pflip','psz'];
+const LAYK=['p2on','tpos','tsz','ppos','pbo','pbi','pbm','pcol','pflip','psz'];
 function laySave(w){S.lay=S.lay||{};const o={};LAYK.forEach(k=>o[k]=S[k]===undefined?null:JSON.parse(JSON.stringify(S[k])));S.lay[w]=o;persist();snd('buy');toast(w==='p1'?'💾 انحفظ «وضع اللاعب الأول» 👤':'💾 انحفظ «وضع اللاعبين» 👥',3000)}
 function layApply(w){const o=S.lay&&S.lay[w];if(!o){snd('err');toast('ما حفظت هذا الوضع للحين — رتّب الأزرار من «📱 تغيير مكان الأزرار» واضغط «💾 احفظ»',4500);return}
   LAYK.forEach(k=>{const v=o[k];S[k]=v==null?((k==='tsz'||k==='psz')?1:(k==='p2on'?false:null)):JSON.parse(JSON.stringify(v))});persist();try{tLayout()}catch(e){}snd('buy');toast(w==='p1'?'👤 حطيت «وضع اللاعب الأول» ✔':'👥 حطيت «وضع اللاعبين» ✔',3000);if(curPanel==='sets')renderSets()}
 $('tL1').onclick=()=>laySave('p1');$('tL2').onclick=()=>laySave('all');
-$('tDef').onclick=()=>{if(S.p2on){S.ppos=[null,null,null,null];S.pbo=[null,null,null,null];S.pbi=null;S.psz=1}else{S.tpos=null;S.tsz=1;tLayout()}$('tSz').value=100;persist();if(S.p2on)editBuild()};
+$('tDef').onclick=()=>{if(S.p2on){S.ppos=[null,null,null,null];S.pbo=[null,null,null,null];S.pbi=null;S.pbm=null;S.psz=1}else{S.tpos=null;S.tsz=1;tLayout()}$('tSz').value=100;persist();if(S.p2on)editBuild()};
 let paused=false;const exB=$('exitB'),xm=$('xm');
 function exitShow(v){exB.style.display=v?'flex':'none';if(!v)xmClose()}
 function xmClose(){paused=false;xm.classList.remove('on')}
@@ -2313,7 +2313,7 @@ function padsBuild(v,edit){const el=$('pads');el.innerHTML='';vpad.forEach(o=>{f
   for(const sl of hs){const R=(sl%2===1)!==!!(S.pflip&&S.pflip[sl]),g=document.createElement('div');g.className='pg'+(R?' R':'');g.dataset.sl=sl;padPlace(g,sl);g.style.setProperty('--pc',(S.pcol&&S.pcol[sl])||PCOL[sl]);if(edit)g.style.zIndex=String(10-sl);
     g.innerHTML=`<div class="pd"><div class="pn">لاعب ${sl+1}</div><div class="wh"></div></div><div class="pb"><div data-a="p">👊</div><div data-a="k">🦵</div><div data-a="s">🔥</div><div data-a="b">🛡</div>${(edit||curMode!=='duel')?'<div data-a="h">💊</div>':''}</div>`;
     const pd=g.querySelector('.pd'),wh=g.querySelector('.wh'),v=vpad[sl];let on=false;
-    {const pb=g.querySelector('.pb'),off=(S.pbo&&S.pbo[sl])||[0,0];pb.style.transform='translate('+off[0]+'px,'+off[1]+'px)';
+    {const pb=g.querySelector('.pb'),off=(S.pbo&&S.pbo[sl])||[0,0];pb.style.transform='translate('+off[0]+'px,'+off[1]+'px)';if(S.pbm&&S.pbm[sl])pb.style.direction=getComputedStyle(el).direction==='rtl'?'ltr':'rtl';
      if(edit){let d2=null;pb.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();const o=(S.pbo&&S.pbo[sl])||[0,0];d2={x:e.clientX,y:e.clientY,o:o.slice()};try{pb.setPointerCapture(e.pointerId)}catch(_){}});
       pb.addEventListener('pointermove',e=>{if(!d2)return;const r=stage.getBoundingClientRect(),k=r.width/960*(S.psz||1);const nx=Math.max(-700,Math.min(700,Math.round(d2.o[0]+(e.clientX-d2.x)/k))),ny=Math.max(-420,Math.min(420,Math.round(d2.o[1]+(e.clientY-d2.y)/k)));
         S.pbo=S.pbo||[null,null,null,null];S.pbo[sl]=[nx,ny];pb.style.transform='translate('+nx+'px,'+ny+'px)'});
@@ -2336,6 +2336,9 @@ function padsBuild(v,edit){const el=$('pads');el.innerHTML='';vpad.forEach(o=>{f
     if(edit){const fb=document.createElement('button');fb.className='pf';fb.textContent='⇄ اعكس';g.appendChild(fb);
       const cb=document.createElement('button');cb.className='pf pc2';cb.textContent='🎨 لون';g.appendChild(cb);
       cb.addEventListener('pointerdown',e=>{e.stopPropagation()});cb.addEventListener('click',e=>{e.stopPropagation();const L=['#ff5a5a','#ff8a1f','#ffd23a','#9be03a','#5ddf6a','#18c6b0','#4aa8ff','#6a4de8','#b04de8','#ff5ab0','#ffffff','#9aa3ad'];S.pcol=S.pcol||[null,null,null,null];const cur=S.pcol[sl]||PCOL[sl];S.pcol[sl]=L[(L.indexOf(cur)+1)%L.length];g.style.setProperty('--pc',S.pcol[sl]);persist()});
+      const mb=document.createElement('button');mb.className='pf pc3';mb.textContent='⇆ اعكس الأزرار';g.appendChild(mb);
+      mb.addEventListener('pointerdown',e=>{e.stopPropagation()});mb.addEventListener('click',e=>{e.stopPropagation();S.pbm=S.pbm||[0,0,0,0];S.pbm[sl]=S.pbm[sl]?0:1;
+        const m=S.pbi&&S.pbi[sl];if(m)for(const a in m)if(m[a])m[a]=[-m[a][0],m[a][1]];persist();editBuild();toast(S.pbm[sl]?'⇆ انعكست أزرار لاعب '+(sl+1):'⇆ رجعت الأزرار مثل ما كانت')});
       fb.addEventListener('pointerdown',e=>{e.stopPropagation()});fb.addEventListener('click',e=>{e.stopPropagation();S.pflip=S.pflip||[0,0,0,0];S.pflip[sl]=S.pflip[sl]?0:1;g.classList.toggle('R');persist()});
       let dg=null;g.addEventListener('pointerdown',e=>{const r=stage.getBoundingClientRect(),k=r.width/960,q=(S.ppos&&S.ppos[sl])||PPOS[sl];dg={dx:(e.clientX-r.left)/k-q[0],dy:(e.clientY-r.top)/k-q[1]};g.setPointerCapture(e.pointerId);e.preventDefault()});
       g.addEventListener('pointermove',e=>{if(!dg)return;const r=stage.getBoundingClientRect(),k=r.width/960,z=S.psz||1;
