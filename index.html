@@ -235,7 +235,7 @@ body.hack .coin{color:#3dff7a}
 <div id="mash"><div class="mt">اضغط!!!!</div><div id="mtm" style="font-size:24px;font-weight:bold;color:#ffe066"></div><div class="mb"><i id="mbf"></i></div><div id="mc" style="font-size:18px"></div><small style="color:#cfd3e6">كل ضغطة = 0.3 عملة 💰 — كمّل العدّاد قبل ما يخلص الوقت وإلا تضيع العملات!</small><br><button class="b xs dk" id="mSkip" style="margin-top:6px">تخطي</button></div><div id="mbtns"></div><div id="kit"><div class="kt" id="kT"></div><div id="kM" style="font-size:16px;margin:2px"></div><div class="mb"><i id="kB1"></i></div><div class="mb" id="kW2" style="display:none"><i id="kB2" style="background:linear-gradient(90deg,#4aa8ff,#9be0ff)"></i></div><div id="kTm" style="font-size:20px;color:#ffe066;font-weight:bold"></div></div><div id="kbtns"></div>
 <div id="exitB">✖</div>
 <div id="xm"><h3>⏸ توقف</h3><button class="b" id="xResume">▶ متابعة</button><button class="b alt" id="xRestart">🔄 إعادة اللعبة</button><button class="b dk" id="xExit">🚪 الخروج من اللعبة</button></div>
-<div id="tbar"><span id="tHint">📱 اسحب كل زر إلى المكان اللي تبيه</span><label>الحجم <input type="range" id="tSz" min="60" max="160" value="100"></label><button class="b sm gr" id="tOk">✔ حفظ</button><button class="b sm dk" id="tDef">↺ الافتراضي</button><button class="b sm alt" id="tSw" style="display:none"></button></div>
+<div id="tbar"><span id="tHint">📱 اسحب كل زر إلى المكان اللي تبيه</span><label>الحجم <input type="range" id="tSz" min="60" max="160" value="100"></label><button class="b sm gr" id="tOk">✔ حفظ</button><button class="b sm dk" id="tDef">↺ الافتراضي</button><button class="b sm alt" id="tSw" style="display:none"></button><button class="b sm" id="tL1" style="background:#d9822b">💾 احفظ كـ«وضع اللاعب الأول»</button><button class="b sm" id="tL2" style="background:#8a4de8">💾 احفظ كـ«وضع اللاعبين»</button></div>
 <div id="toast"></div>
 
 <div class="panel on" id="menu">
@@ -2140,7 +2140,8 @@ function renderSets(){
    <label class="vol">🎵 الموسيقى <input type="range" id="vM" min="0" max="100" value="${Math.round(S.vMusic*100)}"></label>
    <label class="vol">💥 الضربات والمؤثرات <input type="range" id="vS" min="0" max="100" value="${Math.round(S.vSfx*100)}"></label>
    <button class="b sm dk" id="sRst">↺ استعادة أزرار هذا اللاعب</button>
-   <button class="b sm alt" id="sTE">📱 تغيير مكان الأزرار (كل اللاعبين)</button>`;
+   <button class="b sm alt" id="sTE">📱 تغيير مكان الأزرار (كل اللاعبين)</button>
+   <div style="width:100%;margin:6px 0;padding:6px;border:2px dashed #ffcf3388;border-radius:12px">🎮 الأوضاع المحفوظة: <button class="b sm" id="sL1" style="background:#d9822b;${S.lay&&S.lay.p1?'':'opacity:.5'}">👤 حط وضع اللاعب الأول</button> <button class="b sm" id="sL2" style="background:#8a4de8;${S.lay&&S.lay.all?'':'opacity:.5'}">👥 حط وضع اللاعبين</button><div style="font-size:12px;color:#aab">رتّب الأزرار من «📱 تغيير مكان الأزرار» واضغط «💾 احفظ» هناك — بعدين تحطه هنا بضغطة</div></div>`;
   if(S.p2u)h+=`<button class="b sm alt" id="sPE">🎛 حرّك ولوّن أزرار الدائرة</button>`;
   if(S.p2u)h+=`<button class="b sm gr" id="sP2">🎛 النمط الثاني: ${S.p2on?'يعمل':'متوقف'}</button>`;
   if(S.master||S.hackBought)h+=`<button class="b sm gr" id="sTh">💻 ثيم الهكر: ${S.theme?'يعمل':'متوقف'}</button>`;
@@ -2160,6 +2161,7 @@ function renderSets(){
   $('sPN').oninput=e=>{S.names=S.names||['','','',''];S.names[setTab]=e.target.value.slice(0,14);persist()};
   $('sTE').onclick=()=>touchEdit(true);
   $('sRst').onclick=()=>{S.binds[setTab]=clone(DEF_BINDS[setTab]);persist();renderSets()};
+  $('sL1').onclick=()=>layApply('p1');$('sL2').onclick=()=>layApply('all');
   if($('sPE'))$('sPE').onclick=()=>{S.p2on=true;persist();touchEdit(true)};
   if($('sP2'))$('sP2').onclick=()=>{S.p2on=!S.p2on;persist();renderSets()};
   if($('sTh'))$('sTh').onclick=()=>{S.theme=!S.theme;persist();applyTheme();renderSets()};
@@ -2261,6 +2263,11 @@ function touchEdit(v){tEdit=v;$('tbar').classList.toggle('on',v);
 $('tSw').onclick=()=>{S.p2on=!S.p2on;persist();editBuild()};
 $('tSz').oninput=e=>{const z=e.target.value/100;if(S.p2on){S.psz=z;document.querySelectorAll('#pads .pg').forEach(g=>padPlace(g,+g.dataset.sl))}else{S.tsz=z;tLayout()}persist()};
 $('tOk').onclick=()=>touchEdit(false);
+const LAYK=['p2on','tpos','tsz','ppos','pbo','pbi','pcol','pflip','psz'];
+function laySave(w){S.lay=S.lay||{};const o={};LAYK.forEach(k=>o[k]=S[k]===undefined?null:JSON.parse(JSON.stringify(S[k])));S.lay[w]=o;persist();snd('buy');toast(w==='p1'?'💾 انحفظ «وضع اللاعب الأول» 👤':'💾 انحفظ «وضع اللاعبين» 👥',3000)}
+function layApply(w){const o=S.lay&&S.lay[w];if(!o){snd('err');toast('ما حفظت هذا الوضع للحين — رتّب الأزرار من «📱 تغيير مكان الأزرار» واضغط «💾 احفظ»',4500);return}
+  LAYK.forEach(k=>{const v=o[k];S[k]=v==null?((k==='tsz'||k==='psz')?1:(k==='p2on'?false:null)):JSON.parse(JSON.stringify(v))});persist();try{tLayout()}catch(e){}snd('buy');toast(w==='p1'?'👤 حطيت «وضع اللاعب الأول» ✔':'👥 حطيت «وضع اللاعبين» ✔',3000);if(curPanel==='sets')renderSets()}
+$('tL1').onclick=()=>laySave('p1');$('tL2').onclick=()=>laySave('all');
 $('tDef').onclick=()=>{if(S.p2on){S.ppos=[null,null,null,null];S.pbo=[null,null,null,null];S.pbi=null;S.psz=1}else{S.tpos=null;S.tsz=1;tLayout()}$('tSz').value=100;persist();if(S.p2on)editBuild()};
 let paused=false;const exB=$('exitB'),xm=$('xm');
 function exitShow(v){exB.style.display=v?'flex':'none';if(!v)xmClose()}
