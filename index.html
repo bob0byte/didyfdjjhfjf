@@ -2887,13 +2887,13 @@ $('xtra').addEventListener('click',e=>{const q=s=>e.target.closest(s);let el;
 
 /* =================== التحديث التلقائي داخل التطبيق =================== */
 let updQ=null;
-function hilbaUpd(v,notes){updQ={v,notes};updTry()}
+function hilbaUpd(v,notes,poll){if(!poll&&LS.getItem('fg_autoacc')===String(v)){LS.removeItem('fg_autoacc');const o=document.createElement('div');o.id='updBox';o.style.cssText='position:absolute;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;color:#ffe066;font:bold 28px Tahoma';o.textContent='⏳ جاري التحديث…';stage.appendChild(o);try{HilbaApp.accept()}catch(e){hilbaUpdErr()}return}updQ={v,notes,poll};updTry()}
 function updTry(){if(!updQ||$('updBox'))return;if(phase!=='menu'||curPanel==='stars'||curPanel==='trap'||(typeof paused!=='undefined'&&paused)){setTimeout(updTry,1500);return}const q=updQ;updQ=null;
   const es=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const d=document.createElement('div');d.id='updBox';d.style.cssText='position:absolute;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center';
   d.innerHTML=`<div style="background:#1b1440;border:3px solid #ffcf33;border-radius:16px;padding:18px 22px;max-width:540px;text-align:center;color:#fff"><div style="font-size:26px;color:#ffe066;font-weight:bold">📢 سيتم تحديث اللعبة الآن</div><div style="margin:6px 0;color:#9dd8ff">النسخة الجديدة: ${q.v}</div>${q.notes?`<div style="font-size:15px;margin:8px 0;white-space:pre-line;text-align:right;max-height:170px;overflow:auto;background:#0004;border-radius:10px;padding:8px">${es(q.notes)}</div>`:''}<div style="font-size:13px;color:#aab;margin-bottom:10px">تقدمك وفلوسك ما راح تروح 💾</div><button class="b gr" id="updY">✔ قبول</button> <button class="b dk" id="updN">✖ رفض</button></div>`;
   stage.appendChild(d);
-  $('updY').onclick=()=>{const b=$('updY');b.disabled=true;b.textContent='⏳ جاري التحديث…';$('updN').style.display='none';persist();try{HilbaApp.accept()}catch(e){hilbaUpdErr()}};
+  $('updY').onclick=()=>{const b=$('updY');b.disabled=true;b.textContent='⏳ جاري التحديث…';$('updN').style.display='none';persist();try{if(q.poll){LS.setItem('fg_autoacc',String(q.v));HilbaApp.restart()}else HilbaApp.accept()}catch(e){hilbaUpdErr()}};
   $('updN').onclick=()=>{d.remove();toast('👍 تمام — بنسألك مرة ثانية لما تفتح اللعبة',3000);try{notify('⏳','التحديث '+q.v+' ما نزل — رفضته، وبنسألك مرة ثانية لما تفتح اللعبة',{silent:true})}catch(_){}}}
 function hilbaUpdErr(){const d=$('updBox');if(d)d.remove();toast('❌ ما قدرت أحدّث — تأكد من الإنترنت وجرّب بعدين',3500);try{notify('❌','التحديث ما نزل — صارت مشكلة بالإنترنت، جرّب بعدين',{silent:true})}catch(_){}}
 try{if(window.HilbaApp){const v=HilbaApp.ver(),lv=+(LS.getItem('fg_appv')||0);if(lv&&v>lv)setTimeout(()=>{toast('✅ تم تحديث اللعبة للنسخة '+v,4500);try{notify('✅','نزل التحديث ✔ — اللعبة صارت على النسخة '+v)}catch(_){}},800);LS.setItem('fg_appv',String(v))}}catch(e){}
@@ -3121,7 +3121,10 @@ function notify(e,txt,o={}){const t=ntEsc(txt);if(!t)return;const L=ntL();L.unsh
 if(!Array.isArray(S.ntf)){S.ntf=[{e:'🔔',t:'هنا تلقى كل الإشعارات: التحديثات والجوائز والأسرار',at:Date.now(),u:1}];persist()}
 ntBadge();
 {const _rw=reward;reward=function(title,name,o){_rw(title,name,o||{});try{notify((o&&o.emoji)||'🎁',ntEsc(title)+' — '+ntEsc(name),{silent:true})}catch(_){}}}
-{const _hu=hilbaUpd;hilbaUpd=function(v,notes){try{if(S.ntUpdV!==v){S.ntUpdV=v;notify('📢','فيه تحديث جديد للعبة (النسخة '+v+')'+(ntInGame()?' — بيطلع لك لما تخلص':''),{silent:!ntInGame()})}}catch(_){}return _hu(v,notes)}}
+{const _hu=hilbaUpd;hilbaUpd=function(v,notes,poll){try{if(S.ntUpdV!==v){S.ntUpdV=v;persist();notify('📢','صار فيه تحديث جديد (النسخة '+v+') — تقدر تحدّث الحين!'+(ntInGame()?' بيطلع لك لما تخلص القيم':''))}}catch(_){}return _hu(v,notes,poll)}}
+{const asked={};const poll=()=>{try{if(!window.HilbaApp||!HilbaApp.ver)return;const cur=HilbaApp.ver();
+  fetch('https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{const v=+j.v;if(v>cur&&!asked[v]&&S.ntUpdV!==v){asked[v]=1;hilbaUpd(v,j.notes||'',true)}}).catch(()=>{})}catch(_){}};
+ setTimeout(poll,8000);setInterval(poll,120000)}
 
 /* =================== 😈 العالم المخادع (منصات بفخاخ مفاجئة) =================== */
 const TRG=440;
@@ -3205,13 +3208,13 @@ function trStep(){if(TR.edit)return;TR.t++;if(TR.msgT>0)TR.msgT--;if(TR.flash>0)
   const cx=Math.max(...A.map(p=>p.x+p.w/2)),near=(x0,d)=>A.some(p=>Math.abs(x0-(p.x+p.w/2))<d);
   for(const o of TR.o){
     if(o.drop!=null&&!o.falling&&(o.rearm?A.some(p=>p.pcx!=null&&p.pcx<=o.drop&&p.x+p.w/2>o.drop):cx>o.drop))o.falling=true;
-    if(o.falling){if(o.oy==null)o.oy=TRG;o.ft=(o.ft||0)+1;if(o.y<700){o.vy+=.8;o.y+=o.vy}if(o.ft>=600){o.falling=false;o.ft=0;o.vy=0;o.y=o.oy;o.rearm=true;o.back=40}}
+    if(o.falling){if(o.oy==null)o.oy=TRG;o.ft=(o.ft||0)+1;if(o.y<700){o.vy+=.8;o.y+=o.vy}if(o.ft>=300){o.falling=false;o.ft=0;o.vy=0;o.y=o.oy;o.rearm=true;o.back=40}}
     if(o.back>0)o.back--;
     if(o.k==='spk'&&o.at!=null&&cx>o.at&&o.h<o.H)o.h=Math.min(o.H,o.h+5);
-    if(o.k==='cl'){if(!o.fall&&cx>o.at)o.fall=true;if(o.fall&&!o.land){o.vy+=o.g;o.y+=o.vy;if(o.y+o.h>=TRG){o.y=TRG-o.h;o.land=true;TR.flash=Math.max(TR.flash,3);for(const p of trAct())if(trHit(trPR(p),o))trDie(p)}}}
+    if(o.k==='cl'){if(!o.fall&&(o.rearm?A.some(p=>p.pcx!=null&&p.pcx<=o.at&&p.x+p.w/2>o.at):cx>o.at))o.fall=true;if(o.land&&++o.lt>=300){o.land=false;o.fall=false;o.y=-90;o.vy=0;o.lt=0;o.rearm=true}if(o.fall&&!o.land){o.vy+=o.g;o.y+=o.vy;if(o.y+o.h>=TRG){o.y=TRG-o.h;o.land=true;o.lt=0;TR.flash=Math.max(TR.flash,3);for(const p of trAct())if(trHit(trPR(p),o))trDie(p)}}}
     if(o.k==='saw'){if(!o.act&&cx>o.at)o.act=true;if(o.act){o.x+=o.vx;o.a+=.35}}
     if(o.k==='rev'&&!o.done&&cx>o.at){o.done=true;TR.rev=true;TR.msg='😈 انعكست الأزرار!';TR.msgT=90}
-    if(o.van&&o.vt>0){o.vt++;if(o.vt>14)o.gone=true;if(o.vt>=614){o.gone=false;o.vt=0;o.back=40}}
+    if(o.van&&o.vt>0){o.vt++;if(o.vt>14)o.gone=true;if(o.vt>=314){o.gone=false;o.vt=0;o.back=40}}
     if(o.k==='door'){if(o.tx!=null){const dx=o.tx-o.x,dy=o.ty-o.y,L=Math.hypot(dx,dy);if(L<14){o.x=o.tx;o.y=o.ty;o.tx=null}else{o.x+=dx/L*14;o.y+=dy/L*14}}
       else if(o.run.length&&near(o.x+o.w/2,o.run[0][2])){const r=o.run.shift();o.tx=r[0];o.ty=r[1]-56;TR.msg=['😝 باي!','🏃 لحّقني!','هههه 😈'][Math.random()*3|0];TR.msgT=50}}}
   for(const p of A)p.pcx=p.x+p.w/2;
@@ -3261,7 +3264,7 @@ function trBtnDefs(n){const L=[];if(n===1){L.push({sl:0,k:'l',ic:'◀',x:18,y:42
   else for(let k=0;k<n;k++){const x0=TRCX[k];[['l','◀',0],['r','▶',70],['j','⬆',140]].forEach(([kk,ic,dx])=>L.push({sl:k,k:kk,ic,x:x0+dx,y:468,z:62}))}
   const bp=trSv().bp||{};L.forEach(d=>{const q=bp[n+'_'+d.sl+'_'+d.k];if(q){d.x=q[0];d.y=q[1]}});return L}
 function trUI(){const u=$('trUI');if(!u)return;const s=trSv(),n=s.n;
-  let h=`<button class="b sm dk" data-go="modeP" style="position:absolute;right:10px;top:44px;z-index:3">↩ رجوع</button><div style="position:absolute;left:10px;top:44px;z-index:3;display:flex;flex-direction:column;gap:5px;align-items:flex-start"><div style="display:flex;gap:6px"><button class="b xs ${TR.lv>0?'':'dk'}" id="trPv">▶ السابقة</button><button class="b xs ${TR.lv<s.u?'':'dk'}" id="trNx">التالية ◀</button><button class="b xs alt" id="trLvB">📋 المراحل</button>${isTouch?`<button class="b xs ${TR.edit?'gr':''}" id="trEd" style="${TR.edit?'':'background:#7fe0ff;color:#000'}">${TR.edit?'✔ خلصت':'✋ حرّك الأزرار'}</button>`:''}</div>
+  let h=`<button class="b sm dk" data-go="modeP" style="position:absolute;right:10px;top:44px;z-index:3">↩ رجوع</button><div style="position:absolute;left:10px;top:44px;z-index:3;display:flex;flex-direction:column;gap:5px;align-items:flex-start"><div style="display:flex;gap:6px"><button class="b xs ${TR.lv>0?'':'dk'}" id="trPv">▶ السابقة</button><button class="b xs ${TR.lv<s.u?'':'dk'}" id="trNx">التالية ◀</button><button class="b xs alt" id="trLvB">📋 المراحل</button><button class="b xs" id="trRs" style="background:#ff7aa8;color:#000">🔁 إعادة</button>${isTouch?`<button class="b xs ${TR.edit?'gr':''}" id="trEd" style="${TR.edit?'':'background:#7fe0ff;color:#000'}">${TR.edit?'✔ خلصت':'✋ حرّك الأزرار'}</button>`:''}</div>
   <div style="display:flex;gap:4px;align-items:center;background:#0006;border-radius:10px;padding:3px 6px"><span style="font-size:12px;color:#ffd23f">👥 اللاعبين:</span>${[1,2,3,4].map(k=>`<button class="b xs ${k===n?'gr':'dk'}" data-trn="${k}" style="min-width:30px;padding:3px 7px">${k}</button>`).join('')}</div>
   <div style="display:flex;gap:4px;align-items:center;background:#0006;border-radius:10px;padding:3px 6px"><span style="font-size:12px;color:#ffd23f">🎨 اللون:</span>${TR.ps.map(p=>`<button class="b xs" data-trc="${p.sl}" title="${pname(p.sl)}" style="min-width:34px;padding:3px 6px;background:${trCol(p.sl)};color:#000;border:2px solid #fff">${n>1?'P'+(p.sl+1):'🎨'}</button>`).join('')}</div></div>`;
   if(TR.edit)h+=`<div style="position:absolute;top:250px;left:0;right:0;z-index:4;pointer-events:none;color:#7fe0ff;font:bold 18px Tahoma;text-shadow:0 0 6px #000">✋ اسحب أي زر للمكان اللي تبيه</div><button class="b xs dk" id="trEdR" style="position:absolute;top:280px;left:50%;transform:translateX(-50%);z-index:4">↺ رجّع الأماكن الأصلية</button>`;
@@ -3272,7 +3275,7 @@ function trUI(){const u=$('trUI');if(!u)return;const s=trSv(),n=s.n;
     TRL.map((L,i)=>{const ok=i<=s.u,dn=!!s.c[i];return `<button class="b xs ${i===TR.lv?'gr':dn?'alt':ok?'':'dk'}" data-trl="${i}" title="${L.n}" style="min-width:46px;padding:5px 4px;${i>=12&&!dn&&ok?'border-color:#ff5a8a':''}">${ok?(dn?'✔':'')+(i+1):'🔒'}</button>`}).join('')+`</div></div>`}
   u.innerHTML=h;
   $('trPv').onclick=()=>{if(TR.lv>0)trLoad(TR.lv-1)};$('trNx').onclick=()=>{if(TR.lv<s.u)trLoad(TR.lv+1);else{snd('err');toast('🔒 خلّص هذي المرحلة أول')}};
-  $('trLvB').onclick=()=>{TR.pick=!TR.pick;trUI()};
+  $('trLvB').onclick=()=>{TR.pick=!TR.pick;trUI()};$('trRs').onclick=()=>{TR.pick=false;TR.tch=[{},{},{},{}];snd('coin');trLoad(TR.lv)};
   if($('trPkX'))$('trPkX').onclick=()=>{TR.pick=false;trUI()};
   u.querySelectorAll('[data-trl]').forEach(b=>b.onclick=()=>{const i=+b.dataset.trl;if(i>s.u){snd('err');toast('🔒 خلّص المراحل اللي قبلها أول');return}TR.pick=false;trLoad(i)});
   if($('trEd'))$('trEd').onclick=()=>{TR.edit=!TR.edit;TR.tch=[{},{},{},{}];snd('coin');trUI()};
