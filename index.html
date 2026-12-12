@@ -1785,7 +1785,8 @@ const cHack=()=>{if(S.owned.weapons.includes('hacker'))return'✅ عندك ال�
 const cCoin=()=>{S.wal=S.wal.map(x=>x+1000);persist();return'💰 أحسنت! +1000 فلوس!'};
 const cCheat=()=>{if(S.cheatsOn)return'✅ الهاكات مفعّلة مسبقاً';S.cheatsOn=true;S.cheatP=[true,true,true,true];for(const k in S.cheat)S.cheat[k]=true;persist();return'🎭 تم تفعيل الهاكات: ما تموت + طاقة لا نهائية + ضرر ×2 + سرعة! (تتحكم فيها من الإعدادات)'};
 const cMap=()=>{if(S.mapMode)return'✅ نمط الخريطة مفتوح مسبقاً';S.mapMode=true;persist();return'🗺️ تم فتح «نمط الخريطة» في قتال البوتات!'};
-const CODES={1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
+const cChat=()=>{const f=!S.chatOn;S.chatOn=true;persist();if(curPanel==='sets')renderSets();return f?'💬 تم فتح زر «الانتقال لمحادثة Claude» في الإعدادات!':'✅ زر «الانتقال لمحادثة Claude» مفتوح مسبقاً — تلقاه في الإعدادات'};
+const CODES={8776065482776578:cChat,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
 const RIDDLES=[['🤖 يفتح وضع قتال البوتات','ليس لي قلب ولا دم، لا أتعب ولا أنام، وأقاتلك بتروسي وأسلاكي. من أنا؟'],['💚 يعطيك سلاح الهكر','أُمطر أحرفاً خضراء على الشاشة، ولي فيلم شهير باسمي، وسلاحي يخرج من الأصفار والآحاد. من أنا؟'],['💰 يعطيك 1000 فلوس','مستدير وصغير ولست كرة، أرنّ في الجيب، ولا يشتري أحدٌ شيئاً بدوني. من أنا؟']];
 $('riddleBtn').onclick=()=>{const b=$('riddles');b.style.display=b.style.display==='block'?'none':'block';b.innerHTML=RIDDLES.map(x=>`<div class="rd"><b>${x[0]}</b><br>${x[1]}</div>`).join('')+'<div class="rd" style="opacity:.7">👑 والكود الكبير... لا لغز له، فقط من يعرفه.</div>'};
 $('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),k=hsh(norm($('codeIn').value));const fn=CODES[k];ensureAudio();
@@ -2128,7 +2129,7 @@ const KN=c=>{const m={ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'
   if(m[c])return m[c];if(c.startsWith('Key'))return c.slice(3);if(c.startsWith('Digit'))return c.slice(5);if(c.startsWith('Numpad'))return'Num'+c.slice(6);return c};
 function renderSets(){
   if(!document.querySelector('#sets.on'))resetAsk=false;
-  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
+  let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>⚙️ الإعدادات</h2><span class="coin">💰 <b class="cc"></b></span></div><div style="margin:4px">🔥 صعوبة اللعبة (الوحوش في قتال البوتات): ${['عادي','صعب','أسطوري'].map((n,i)=>`<button class="b xs ${(S.hard==null?1:S.hard)===i?'gr':'dk'}" data-hard="${i}">${n}</button>`).join(' ')}</div>${window.HilbaApp?`<div style="font-size:12px;color:#9dd8ff">📦 نسخة اللعبة: ${(()=>{try{return HilbaApp.ver()}catch(e){return '?'}})()} — التحديثات تجيك تلقائياً</div>`:''}${S.chatOn?`<div style="margin:4px"><button class="b sm" id="sChat" style="background:#d97757;box-shadow:0 3px 0 #8a3f25">💬 الانتقال لمحادثة Claude</button></div>`:''}<div style="margin:4px"><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 أوضاع مجنونة · ✨ مؤثرات · 🎁 هدايا الحلبة</button></div><div class="tabs">`;
   for(let i=0;i<4;i++)h+=`<button class="b sm alt ${setTab===i?'sel':''}" data-st="${i}">أزرار لاعب ${i+1}</button>`;
   h+=`</div><div style="font-size:13px;color:#aab">🎮 تغيير مكان الأزرار: اضغط على أي زر ثم اضغط المفتاح الجديد (Esc للإلغاء). الأحمر = مكرر.</div><div id="binds">`;
   const used={};S.binds.forEach((b,pi)=>ACTS.forEach(a=>{const k=b[a];used[k]=(used[k]||0)+1}));
@@ -2851,6 +2852,13 @@ function updTry(){if(!updQ||$('updBox'))return;if(phase!=='menu'||curPanel==='st
   $('updN').onclick=()=>{d.remove();toast('👍 تمام — بنسألك مرة ثانية لما تفتح اللعبة',3000)}}
 function hilbaUpdErr(){const d=$('updBox');if(d)d.remove();toast('❌ ما قدرت أحدّث — تأكد من الإنترنت وجرّب بعدين',3500)}
 try{if(window.HilbaApp){const v=HilbaApp.ver(),lv=+(LS.getItem('fg_appv')||0);if(lv&&v>lv)setTimeout(()=>toast('✅ تم تحديث اللعبة للنسخة '+v,4500),800);LS.setItem('fg_appv',String(v))}}catch(e){}
+
+
+/* ---- 💬 الانتقال لمحادثة Claude ---- */
+const CHAT_URL='https://claude.ai/code/session_017ZjALnUhwgcHbNJM4vVAwP';
+$('sets').addEventListener('click',e=>{if(!e.target.closest('#sChat'))return;persist();
+  try{if(window.HilbaApp){if(HilbaApp.openUrl){HilbaApp.openUrl(CHAT_URL)}else toast('📲 لازم تنزّل نسخة التطبيق الجديدة عشان يشتغل هالزر (نفس رابط التحميل)',4500);return}}catch(_){}
+  const w=window.open(CHAT_URL,'_blank');if(!w)location.href=CHAT_URL});
 
 </script>
 </body>
