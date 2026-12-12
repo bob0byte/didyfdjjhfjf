@@ -1477,7 +1477,7 @@ const SEC=[
  {id:'hut',n:'الكوخ المنسي',h:'في أسفل القائمة شيء صغير يحب النقر'},
  {id:'konami',n:'الحركات القديمة',h:'أعلى أعلى · أسفل أسفل · يسار يمين يسار يمين (في القائمة)'},
  {id:'diff',n:'لغز الصعوبة',h:'غيّر الصعوبة بنمط: طرف · طرف · طرف · طرف · وسط'},
- {id:'type',n:'الكلمة السحرية',h:'اكتب بلوحة المفاتيح في القائمة كلمة تعني «أسطورة» بالإنجليزية'},
+ {id:'type',n:'الكلمة السحرية',h:'اكتب كلمة تعني «أسطورة» بالإنجليزية — بالكيبورد في القائمة، أو بالجوال في خانة اسم اللاعب'},
  {id:'sets',n:'سر الإعدادات',h:'عنوان الإعدادات يحب النقر السريع'},
  {id:'hold',n:'ثقل الذهب',h:'رصيدك لا يحب أن يُترك… اضغط عليه طويلاً'},
  {id:'stars',n:'ملك النجوم',h:'تفوق في أول لعبة سرية: ٢٥ نجمة فأكثر'}];
@@ -1496,6 +1496,7 @@ makeDrag($('sw1'),null,el=>{const d=Math.hypot(el._c?el._c.x:0,el._c?el._c.y:0);
  const tH=tapper(3,1500,()=>foundSecret('hut'));$('menu').addEventListener('click',e=>{const b=stage.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*960,y=(e.clientY-b.top)/b.height*540;if(x>900&&y>490)tH()});
  const KON='u,u,d,d,l,r,l,r';let kb=[];const kpush=d=>{kb.push(d);if(kb.length>8)kb.shift();if(kb.join()===KON){kb=[];foundSecret('konami')}};
  let tb='';addEventListener('keydown',e=>{if(curPanel!=='menu'||SG.on)return;const m={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r'}[e.code];if(m)kpush(m);if(/^Key[A-Z]$/.test(e.code)){tb=(tb+e.code[3]).slice(-6);if(tb==='LEGEND')foundSecret('type')}});
+ document.addEventListener('input',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/legend/i.test(t.value||''))foundSecret('type')},true);
  let sx=0,sy=0;const swEnd=(x,y)=>{const dx=x-sx,dy=y-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<45)return;const d=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');kpush(d);swFb(d)};
  const swFb=d=>{let f=$('swFb');if(!f){f=document.createElement('div');f.id='swFb';f.style.cssText='position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:22px;opacity:0;transition:opacity .4s;pointer-events:none;z-index:50;letter-spacing:4px;direction:ltr;unicode-bidi:isolate;color:#ffd23f;text-shadow:0 0 6px #000';$('menu').appendChild(f)}f.textContent=kb.map(k=>({u:'⬆',d:'⬇',l:'⬅',r:'➡'})[k]).join('');f.style.opacity=kb.length?.8:0;clearTimeout(f._t);f._t=setTimeout(()=>f.style.opacity=0,1500)};
  const inM=()=>curPanel==='menu'&&!(typeof SG!=='undefined'&&SG.on);let tid=null,lx=0,ly=0,tdn=false;
