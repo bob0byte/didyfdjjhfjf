@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 48</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 49</div>
 </div></div>
 </div></div>
 
@@ -4001,6 +4001,59 @@ const _st=step;step=function(){const r=_st();if(!sgOn())return r;SGE.t++;
   hzStep();return r};
 const _sg=startGame;startGame=function(m){SGE.hz=[];SGE.q=[];return _sg(m)};
 })()}catch(e){console.error('sig',e)}
+
+try{(function(){
+/* =================== ✨ تحسينات عامة =================== */
+const I=()=>(S.imp=S.imp||{shk:1,vib:1,fps:0,low:1,ap:1,big:0,brk:1,clk:0,esc:1,rt:1});
+const on=k=>{const v=I()[k];return v===undefined?1:v};
+let fpsV=60,fpsN=0,fpsT=performance.now(),playMin=0;
+/* 1) هزة الشاشة + 2) عداد FPS + 3) تحذير الصحة المنخفضة + 4) ساعة */
+const _dr=draw;draw=function(){if(!on('shk'))shake=0;const r=_dr();
+  fpsN++;const n=performance.now();if(n-fpsT>=1000){fpsV=fpsN;fpsN=0;fpsT=n}
+  try{if(phase!=='menu'){
+    if(on('low')&&phase==='fight'){const me=F.filter(f=>f.ctrl==='h'&&!f.ko&&f.team===0);const lo=me.find(f=>f.hp<f.maxHp*.25);
+      if(lo){const a=.25+.15*Math.sin(frame*.2),g=ctx.createRadialGradient(480,270,200,480,270,560);g.addColorStop(0,'rgba(255,0,0,0)');g.addColorStop(1,'rgba(255,0,0,'+a+')');ctx.save();ctx.setTransform(R,0,0,R,0,0);ctx.fillStyle=g;ctx.fillRect(0,0,960,540);ctx.restore()}}}
+    if(on('fps')||I().clk){ctx.save();ctx.setTransform(R,0,0,R,0,0);ctx.font='bold 13px sans-serif';ctx.textAlign='left';ctx.fillStyle='#0008';ctx.fillRect(4,520,on('fps')&&I().clk?120:60,18);ctx.fillStyle=fpsV>=50?'#7dffa0':fpsV>=30?'#ffe066':'#ff6a6a';
+      let t=on('fps')?fpsV+' FPS':'';if(I().clk){const d=new Date();t+=(t?'  ':'')+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}ctx.fillText(t,8,534);ctx.restore()}}catch(e){}
+  return r};
+/* 5) اهتزاز الجوال لما تنضرب */
+const _th=Fighter.prototype.takeHit;Fighter.prototype.takeHit=function(dmg,...a){const r=_th.call(this,dmg,...a);
+  try{if(on('vib')&&this.ctrl==='h'&&!this.net&&navigator.vibrate&&dmg>0)navigator.vibrate(Math.min(60,15+dmg*2))}catch(e){}return r};
+/* 6) إيقاف تلقائي لما تطلع من اللعبة */
+document.addEventListener('visibilitychange',()=>{try{if(document.hidden&&on('ap')&&phase!=='menu'&&!(window.NET&&NET.inGame)&&!paused){paused=true;xm.classList.add('on')}if(document.hidden)persist()}catch(e){}});
+/* 7) حفظ تلقائي كل دقيقة + 8) وقت اللعب + 9) تذكير بالاستراحة */
+setInterval(()=>{try{if(phase!=='menu'&&!paused){S.playT=(S.playT||0)+1;playMin++;if(on('brk')&&playMin>0&&playMin%60===0)toast('⏰ صار لك ساعة تلعب — خذ استراحة شوي وارجع 😊',5000)}persist()}catch(e){}},60000);
+/* 10) زر Esc يرجع للقائمة من أي صفحة */
+document.addEventListener('keydown',e=>{if(e.key!=='Escape'||!on('esc'))return;try{if(phase==='menu'){if($('dlg').classList.contains('on')){dlgClose();return}if(curPanel&&curPanel!=='menu'&&!['thief','trap','stars'].includes(curPanel))showPanel('menu')}}catch(_){}});
+/* 11) أزرار لمس كبيرة */
+const st=document.createElement('style');st.textContent='body.bigT #touch button,body.bigT #touch .tb{transform:scale(1.18)}';document.head.appendChild(st);
+const bigA=()=>document.body.classList.toggle('bigT',!!I().big);bigA();
+/* 12) مكافأة الدخول اليومي المتتالي */
+setTimeout(()=>{try{const d=new Date(),k=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(),y=new Date(d-864e5),ky=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+  if(S.lgD!==k&&!(typeof TESTM!=='undefined'&&TESTM)){S.lgS=S.lgD===ky?Math.min(30,(S.lgS||0)+1):1;S.lgD=k;const c=Math.min(600,40+S.lgS*20);S.wal[0]+=c;persist();
+    setTimeout(()=>toast('📅 دخول يومي — اليوم '+S.lgS+' ورا بعض! +'+c+'💰 (ارجع بكرة عشان تزيد)',5000),2500)}}catch(e){}},1500);
+/* 13) نسخ الحفظ واسترجاعه */
+function expSave(){const t='HILBA1:'+btoa(unescape(encodeURIComponent(JSON.stringify(S))));
+  dlg(`<h2>💾 نسخة من حفظك</h2><div style="font-size:13px;color:#ffe066">انسخ هذا الكلام واحفظه عندك (ملاحظات الجوال مثلاً). لو انمسحت اللعبة، الصقه في «استرجاع الحفظ».</div><textarea id="svT" style="width:100%;height:120px;direction:ltr;font-size:10px" readonly>${t}</textarea><button class="b gr" id="svC">📋 نسخ</button> <button class="b dk" onclick="dlgClose()">إغلاق</button>`);
+  $('svC').onclick=()=>{try{navigator.clipboard.writeText(t).then(()=>toast('✅ انسخ'),()=>{$('svT').select();document.execCommand('copy');toast('✅ انسخ')})}catch(e){$('svT').select();document.execCommand('copy');toast('✅ انسخ')}}}
+function impSave(){dlg(`<h2>📥 استرجاع الحفظ</h2><div style="font-size:13px;color:#ffb060">⚠️ هذا بيستبدل حفظك الحالي كله</div><textarea id="svI" style="width:100%;height:120px;direction:ltr;font-size:11px" placeholder="الصق نسخة الحفظ هنا"></textarea><button class="b gr" id="svL">📥 استرجع</button> <button class="b dk" onclick="dlgClose()">إلغاء</button>`);
+  $('svI').addEventListener('keydown',e=>e.stopPropagation());
+  $('svL').onclick=()=>{try{let t=$('svI').value.trim();if(!t.startsWith('HILBA1:'))throw 0;const o=JSON.parse(decodeURIComponent(escape(atob(t.slice(7)))));if(!o||!o.slots||!o.wal)throw 0;
+    for(const k of Object.keys(S))delete S[k];Object.assign(S,o);persist();toast('✅ رجع حفظك! أعيد تشغيل اللعبة…');setTimeout(()=>location.reload(),900)}catch(e){snd('err');toast('❌ هذي مو نسخة حفظ صحيحة')}}}
+/* 14) إحصائيات */
+function statsH(){const st=S.st||{},m=S.playT||0;return `⏱ وقت اللعب: ${m>=60?Math.floor(m/60)+' ساعة و ':''}${m%60} دقيقة · 📅 أيام ورا بعض: ${S.lgS||0} · 🔥 أغراض مدموجة: ${(S.fused||[]).length} · 🦹 مراحل الحرامي: ${(()=>{const c=(S.thief||{}).c;return typeof c==='number'?c:c&&c.length?c.length:Object.keys(c||{}).length})()}/100`}
+/* واجهة في الإعدادات */
+const OPTS=[['shk','📳 هزة الشاشة'],['vib','📱 اهتزاز الجوال لما تنضرب'],['low','❤️ تحذير أحمر لما صحتك قليلة'],['fps','📊 عداد السرعة FPS'],['clk','🕐 ساعة في الزاوية'],['ap','⏸ إيقاف تلقائي لما تطلع من اللعبة'],['big','🖐 أزرار لمس أكبر'],['brk','⏰ تذكير بالاستراحة كل ساعة'],['esc','⌨️ زر Esc يرجع للقائمة'],['looks','👹 أشكال الوحوش الخاصة']];
+const _rs=renderSets;renderSets=function(){const r=_rs.apply(this,arguments);try{const p=$('sets');const d=document.createElement('div');d.className='impBox';d.style.cssText='margin:8px 4px;padding:8px;border:2px solid #4aa8ff;border-radius:12px;background:#0003';
+  let h='<div style="font-size:16px;color:#7dd3ff;margin-bottom:4px">✨ تحسينات</div><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center">';
+  for(const [k,n] of OPTS){const v=k==='looks'?S.monLooks!==false:!!on(k);h+=`<button class="b xs ${v?'gr':'dk'}" data-imp="${k}">${v?'✅':'⬜'} ${n}</button>`}
+  h+=`</div><div class="row" style="margin-top:6px;gap:6px;justify-content:center"><button class="b xs alt" id="impE">💾 نسخة من الحفظ</button><button class="b xs alt" id="impI">📥 استرجاع الحفظ</button></div><div style="font-size:12px;color:#aab;margin-top:4px">${statsH()}</div>`;
+  d.innerHTML=h;const lr=p.querySelector('.langRow'),ph=p.querySelector('.ph');(lr||ph)?(lr||ph).after(d):p.prepend(d);
+  $('impE').onclick=expSave;$('impI').onclick=impSave}catch(e){console.error(e)}return r};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(!b)return;const k=b.dataset.imp;
+  if(k==='looks')S.monLooks=S.monLooks===false?true:false;else{const v=on(k);I()[k]=v?0:1}
+  persist();bigA();try{snd('buy')}catch(_){}const sc=$('sets').scrollTop;showPanel('sets');$('sets').scrollTop=sc});
+})()}catch(e){console.error('imp',e)}
 
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
