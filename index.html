@@ -285,6 +285,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
 <div class="panel" id="stars" style="padding:0;background:#070716"><canvas id="sgc" width="960" height="540" style="width:100%;height:100%;touch-action:none;display:block"></canvas><button class="b sm dk" id="sgX" style="position:absolute;left:10px;bottom:8px;z-index:5">✖ خروج</button></div>
 <div class="panel" id="trap" style="padding:0;background:#1a0614"><canvas id="trc" width="960" height="540" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div id="trUI"></div></div>
 <div class="panel" id="onl"></div>
+<div class="panel" id="thief" style="padding:0;background:#05070d"><canvas id="thc" width="960" height="540" style="width:100%;height:100%;touch-action:none;display:block"></canvas><div id="thUI"></div></div>
 <div class="panel" id="upg"></div>
 <div class="panel" id="sets"></div>
 <div class="panel" id="modeP"></div>
@@ -296,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 43</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 44</div>
 </div></div>
 </div></div>
 
@@ -1503,7 +1504,7 @@ function draw(){
 let last=performance.now(),acc=0;
 let ema=16,slowN=0;
 function adapt(dt){ema=ema*.93+Math.min(dt,120)*.07;if(phase==='fight'&&ema>24){if(++slowN>100){slowN=0;ema=16;if(R>1.05){QF=Math.max(.3,QF*.75);try{LS.setItem('fg_q',QF)}catch(e){}fit()}else if(!lite){lite=true;try{LS.setItem('fg_lite','1')}catch(e){}}}}else if(slowN>0)slowN--}
-function loop(t){adapt(t-last);acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}if((curPanel!=='trap'&&curPanel!=='stars'||phase!=='menu')&&(phase!=='menu'||!(frame&1)||QF>=1&&!lite))draw();animPrev();requestAnimationFrame(loop)}
+function loop(t){adapt(t-last);acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}if((curPanel!=='trap'&&curPanel!=='stars'&&curPanel!=='thief'||phase!=='menu')&&(phase!=='menu'||!(frame&1)||QF>=1&&!lite))draw();animPrev();requestAnimationFrame(loop)}
 
 /* =================== UI =================== */
 function fit(){const s=Math.min(innerWidth/960,innerHeight/540);stage.style.transform='scale('+s+')';
@@ -2281,12 +2282,12 @@ function renderModeP(){
     h+=`<div style="margin:6px 0 4px;font-size:14px">🌍 ادخل العالم وامشِ فيه وقاتل الوحوش الصغيرة واستكشف 22 منطقة — كنوز · جدران مكسورة · وحشان كبيران · وزعيم واحد. العب حتى 4 لاعبين! اهزم الزعيم لتفتح العالم الذي بعده.</div><div class="places">`;
     WORLD_ORDER.forEach(id=>{if((id==='hack'||id==='dream'||id==='dream2')&&!xOpen(id))return;const p=PLACES[id],ok=xOpen(id),xp=xpw(id);
       h+=`<div class="pl ${ok?'':'lock'}" data-wx="${id}"><img src="${placeThumb(id)}" alt=""><span>${p.e} ${p.n}</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${ok?(xp.k>=5?'🔰 مختوم':xp.k+'/5')+(xp.cp&&xp.cp.r>=1?' · 💾'+(xp.cp.r+1):''):'🔒'}</small>${ok?'':'<div class="lk">🔒</div>'}</div>`});
-    h+=trCard()+`</div>`}
+    h+=trCard()+(window.thCard?thCard():'')+`</div>`}
   else if(camp){
     h+=`<div style="margin:6px 0 4px;font-size:14px">🗺️ (نمط الخريطة) اختر عالماً لتستكشفه — في كل عالم 25 منطقة: وحوش · كنوز · جدران مكسورة · وزعيم واحد. اهزم زعيم العالم لتفتح الذي بعده.</div><div class="places">`;
     WORLD_ORDER.forEach(id=>{if((id==='hack'||id==='dream'||id==='dream2')&&!worldOpen(id))return;const p=PLACES[id],ok=worldOpen(id),st=worldStats(id);
       h+=`<div class="pl ${ok?'':'lock'}" data-wd="${id}"><img src="${placeThumb(id)}" alt=""><span>${p.e} ${p.n}</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${ok?st.dn+'/24 · 🔰'+st.sl:'🔒'}</small>${ok?'':'<div class="lk">🔒</div>'}</div>`});
-    h+=trCard()+`</div>`}
+    h+=trCard()+(window.thCard?thCard():'')+`</div>`}
   else if(boss){
     h+=`<div style="margin:6px 0 3px;font-size:14px">اختر المكان (لكل مكان وحوشه)</div><div class="places">`;
     for(const id in PLACES){if(id==='dojo')continue;const p=PLACES[id],ok=placeOk(id);
@@ -3687,6 +3688,97 @@ const _nmNR=newRound;newRound=function(){const r=_nmNR();try{if(curMode==='duel'
 if(TESTM){const tb=document.createElement('div');tb.id='testB';tb.style.cssText='position:absolute;left:10px;bottom:10px;z-index:40;background:#2a0a4add;border:2px solid #c06aff;border-radius:14px;padding:5px 10px;color:#fff;font:bold 14px Tahoma;display:flex;gap:8px;align-items:center';
  tb.innerHTML='🧪 وضع تجريبي — ما ينحفظ شي <button class="b xs" style="background:#e8452c">🔙 اطلع</button>';tb.querySelector('button').onclick=()=>{ensureAudio&&ensureAudio();testExit()};stage.appendChild(tb);
  setInterval(()=>{tb.style.display=phase==='menu'?'flex':'none'},400)}
+try{(function(){
+/* =================== THIEF GAME (stealth, 100 levels) =================== */
+const TH={on:false,lv:0,g:null,p:null,keys:{},t:0,msg:'',msgT:0,cau:0,win:0,acc:0,last:0,tv:{}};window.TH=TH;
+const THC=24,THR=12,THT=40,THY=60;
+function thSv(){if(!S.thief)S.thief={u:0,c:[],d:0};return S.thief}
+function thRng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const thIdx=(c,r)=>r*THC+c;
+function thBfs(g,blk,sc,sr){const d=new Int16Array(THC*THR).fill(-1),q=[thIdx(sc,sr)];d[q[0]]=0;for(let h=0;h<q.length;h++){const i=q[h],c=i%THC,r=(i/THC)|0;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=THC||nr>=THR)continue;const j=thIdx(nc,nr);if(d[j]>=0||g[j]||(blk&&blk[j]))continue;d[j]=d[i]+1;q.push(j)}}return d}
+function thPath(g,a,b){const d=thBfs(g,null,b%THC,(b/THC)|0);if(d[a]<0)return null;const p=[a];let i=a;while(i!==b){const c=i%THC,r=(i/THC)|0;let best=-1;for(const [dc,dr] of [[1,0],[-1,0],[0,1],[0,-1]]){const nc=c+dc,nr=r+dr;if(nc<0||nr<0||nc>=THC||nr>=THR)continue;const j=thIdx(nc,nr);if(d[j]>=0&&d[j]===d[i]-1){best=j;break}}if(best<0)return null;p.push(best);i=best}return p}
+const thCx=i=>(i%THC)*THT+THT/2,thCy=i=>((i/THC)|0)*THT+THT/2+THY;
+function thGen(lv){for(let sub=0;sub<80;sub++){const R=thRng(9001+lv*7919+sub*104729),ri=n=>R()*n|0;const g=new Uint8Array(THC*THR);
+  for(let c=0;c<THC;c++){g[thIdx(c,0)]=1;g[thIdx(c,THR-1)]=1}for(let r=0;r<THR;r++){g[thIdx(0,r)]=1;g[thIdx(THC-1,r)]=1}
+  const nb=6+Math.min(14,lv/6|0)+ri(4);for(let k=0;k<nb;k++){const hz=R()<.5,len=2+ri(hz?6:4),c0=2+ri(THC-4),r0=2+ri(THR-4);for(let q=0;q<len;q++){const c=hz?c0+q:c0,r=hz?r0:r0+q;if(c>0&&r>0&&c<THC-1&&r<THR-1)g[thIdx(c,r)]=1}}
+  const S0=thIdx(1,1+ri(THR-2)),E0=thIdx(THC-2,1+ri(THR-2));g[S0]=0;g[E0]=0;g[S0+1]=0;g[E0-1]=0;
+  const d0=thBfs(g,null,S0%THC,(S0/THC)|0);if(d0[E0]<0)continue;
+  const fl=[];for(let i=0;i<THC*THR;i++)if(!g[i]&&d0[i]>=0)fl.push(i);for(let i=0;i<THC*THR;i++)if(!g[i]&&d0[i]<0)g[i]=1;
+  const far=fl.filter(i=>d0[i]>8&&Math.abs((i%THC)-(E0%THC))>3);if(!far.length)continue;const V0=far[ri(far.length)];
+  const nl=lv<4?0:Math.min(6,1+(lv/14|0)+ri(2)),lamps=[],blk=new Uint8Array(THC*THR);
+  for(let k=0;k<nl;k++){const i=fl[ri(fl.length)];if(d0[i]<4||i===V0||i===E0||Math.abs(i-E0)<2)continue;const L={x:thCx(i),y:thCy(i),r:THT*(1.1+R()*.5)};lamps.push(L);for(const j of fl)if(Math.hypot(thCx(j)-L.x,thCy(j)-L.y)<L.r+14)blk[j]=1}
+  const dS=thBfs(g,blk,S0%THC,(S0/THC)|0);if(dS[V0]<0||dS[E0]<0)continue;
+  const ng=Math.min(7,1+(lv/9|0)+(lv>3?1:0)),guards=[];let ok=true;
+  for(let k=0;k<ng&&ok;k++){let wp=[];for(let t=0;t<30&&wp.length<2+ri(3);t++){const i=fl[ri(fl.length)];if(d0[i]>5&&!blk[i])wp.push(i)}if(wp.length<2){ok=false;break}
+    let route=[];for(let w=0;w<wp.length;w++){const pth=thPath(g,wp[w],wp[(w+1)%wp.length]);if(!pth){route=null;break}route=route.concat(pth.slice(0,-1))}
+    if(!route||route.length<2){ok=false;break}if(route.some(i=>d0[i]<4))continue;
+    guards.push({route,ri:0,x:thCx(route[0]),y:thCy(route[0]),dir:0,wait:0,ko:false,key:false,spd:.85+Math.min(1.1,lv*.012)+R()*.2,len:THT*(2.6+Math.min(3,lv/30)),fov:.5+Math.min(.25,lv/400)})}
+  if(!ok||!guards.length)continue;
+  const kg=guards.find(G=>G.route.some(i=>dS[i]>=0));if(!kg)continue;kg.key=true;
+  const cams=[];if(lv>=25){const nc=Math.min(4,(lv-15)/20|0);for(let k=0;k<nc;k++){const wl=[];for(let i=0;i<THC*THR;i++)if(g[i]&&(i%THC)>0&&(i%THC)<THC-1){const c=i%THC,r=(i/THC)|0;if(r>0&&!g[thIdx(c,r+1)]&&r<THR-1)wl.push(i)}if(!wl.length)break;const w=wl[ri(wl.length)];const cx=thCx(w),cy=thCy(w)+THT/2;if(Math.hypot(cx-thCx(S0),cy-thCy(S0))<THT*4)continue;cams.push({x:cx,y:cy,a0:Math.PI/2,sw:.9,sp:.012+R()*.01,ph:R()*6,len:THT*(3+Math.min(2,lv/50)),fov:.32})}}
+  return {g,S0,E0,V0,lamps,guards,cams,sub}}
+  return null}
+const thWall=(g,x,y)=>{const c=Math.floor(x/THT),r=Math.floor((y-THY)/THT);if(c<0||r<0||c>=THC||r>=THR)return true;return !!g[thIdx(c,r)]};
+function thLos(g,x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let k=1;k<n;k++){const u=k/n;if(thWall(g,x0+(x1-x0)*u,y0+(y1-y0)*u))return false}return true}
+function thLoad(lv){const L=thGen(lv);if(!L){TH.msg='⚠️ مرحلة خربانة — جرّب اللي بعدها';TH.msgT=200;return}TH.lv=lv;TH.L=L;TH.p={x:thCx(L.S0),y:thCy(L.S0),key:false,loot:false,face:0,walk:0};TH.cau=0;TH.win=0;TH.t=0;TH.msg='🦹 المرحلة '+(lv+1)+(lv===0?' — امشِ بالأسهم، وتجنّب الضوء 💡':'');TH.msgT=lv===0?260:120;thUI()}
+function thCaught(why){if(TH.cau||TH.win)return;TH.cau=1;const s=thSv();s.d=(s.d||0)+1;persist();snd('err');TH.msg=why||'🚨 مسكوك!';TH.msgT=70;setTimeout(()=>{if(TH.on)thLoad(TH.lv)},1100)}
+function thWin(){if(TH.win)return;TH.win=1;const s=thSv(),i=TH.lv;snd('win');let g=0;if(!s.c[i]){s.c[i]=1;g=40+i*3;S.wal[0]+=g;coinsUpdate();notify('🦹','لعبة الحرامي: خلصت المرحلة '+(i+1)+' +'+g+' 💰',{silent:true})}
+  TH.msg='💰 هربت بالفلوس!'+(g?' +'+g+' 💰':'');TH.msgT=90;s.u=Math.max(s.u,Math.min(99,i+1));
+  if(s.c.filter(Boolean).length>=100&&!s.all){s.all=1;S.wal[0]+=3000;setTimeout(()=>reward('🦹👑 أسطورة الحرامية!','خلصت كل الـ100 مرحلة',{emoji:'🦹',sub:'+3000 💰'}),800)}
+  persist();setTimeout(()=>{if(TH.on)thLoad(Math.min(99,i+1))},1300)}
+function thStep(){const L=TH.L,p=TH.p;if(!L||!p)return;TH.t++;if(TH.msgT>0)TH.msgT--;if(TH.cau||TH.win)return;
+  const k=TH.keys,kb=keys;let dx=(k.r||kb.ArrowRight||kb.KeyD?1:0)-(k.l||kb.ArrowLeft||kb.KeyA?1:0),dy=(k.d||kb.ArrowDown||kb.KeyS?1:0)-(k.u||kb.ArrowUp||kb.KeyW?1:0);
+  if(dx||dy){const n=Math.hypot(dx,dy),sp=2.5;const nx=p.x+dx/n*sp,ny=p.y+dy/n*sp,r=11;if(!thWall(L.g,nx+Math.sign(dx)*r,p.y-r+2)&&!thWall(L.g,nx+Math.sign(dx)*r,p.y+r-2))p.x=nx;if(!thWall(L.g,p.x-r+2,ny+Math.sign(dy)*r)&&!thWall(L.g,p.x+r-2,ny+Math.sign(dy)*r))p.y=ny;p.face=Math.atan2(dy,dx);p.walk++}
+  for(const G of L.guards){if(G.ko){G.zz=(G.zz||0)+1;continue}if(G.wait>0){G.wait--;G.dir+=Math.sin(TH.t*.05)*.03;continue}
+    const tg=G.route[(G.ri+1)%G.route.length],tx=thCx(tg),ty=thCy(tg),ddx=tx-G.x,ddy=ty-G.y,d=Math.hypot(ddx,ddy);
+    if(d<=G.spd){G.x=tx;G.y=ty;G.ri=(G.ri+1)%G.route.length;const nx=G.route[(G.ri+1)%G.route.length];const na=Math.atan2(thCy(nx)-G.y,thCx(nx)-G.x);if(Math.abs(((na-G.dir+9.42)%6.283)-3.14)<2.5)G.wait=25}
+    else{G.x+=ddx/d*G.spd;G.y+=ddy/d*G.spd;const ta=Math.atan2(ddy,ddx);let da=((ta-G.dir+Math.PI*3)%(Math.PI*2))-Math.PI;G.dir+=da*.25}}
+  for(const C of L.cams)C.dir=C.a0+Math.sin(TH.t*C.sp+C.ph)*C.sw;
+  const seen=(o,dir)=>{const ddx=p.x-o.x,ddy=p.y-o.y,d=Math.hypot(ddx,ddy);if(d>o.len)return false;if(d<14)return true;let da=Math.abs(((Math.atan2(ddy,ddx)-dir+Math.PI*3)%(Math.PI*2))-Math.PI);return da<o.fov&&thLos(L.g,o.x,o.y,p.x,p.y)};
+  for(const G of L.guards)if(!G.ko&&seen(G,G.dir)){thCaught('🚨 الشرطي شافك!');return}
+  for(const C of L.cams)if(seen(C,C.dir)){thCaught('📹 الكاميرا صوّرتك!');return}
+  for(const Lm of L.lamps)if(Math.hypot(p.x-Lm.x,p.y-Lm.y)<Lm.r){thCaught('💡 دخلت في الضوء!');return}
+  if(!p.loot&&Math.hypot(p.x-thCx(L.V0),p.y-thCy(L.V0))<24){if(p.key){p.loot=true;snd('coin');spark&&0;TH.msg='💰 أخذت الفلوس! روح للباب 🚪';TH.msgT=120}else if(TH.msgT<20){TH.msg='🔒 الخزنة مقفلة — نوّم الشرطي اللي معه 🔑';TH.msgT=90}}
+  if(Math.hypot(p.x-thCx(L.E0),p.y-thCy(L.E0))<22){if(p.loot)thWin();else if(TH.msgT<20){TH.msg='🚪 لازم تاخذ الفلوس من الخزنة أول';TH.msgT=90}}}
+function thAct(){const L=TH.L,p=TH.p;if(!L||!p||TH.cau||TH.win)return;let best=null,bd=40;for(const G of L.guards){if(G.ko)continue;const d=Math.hypot(G.x-p.x,G.y-p.y);if(d<bd){bd=d;best=G}}
+  if(!best){TH.msg='💤 ما فيه شرطي قريب منك';TH.msgT=50;return}
+  const da=Math.abs(((Math.atan2(p.y-best.y,p.x-best.x)-best.dir+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<best.fov+.2){thCaught('🚨 الشرطي شافك وأنت جاي!');return}
+  best.ko=true;snd('hit',20);if(best.key){p.key=true;TH.msg='😴 نام الشرطي! أخذت المفتاح 🔑 — روح للخزنة 💰';TH.msgT=130}else{TH.msg='😴 نام الشرطي 💤';TH.msgT=70}}
+function thDraw(){const cv=$('thc');if(!cv)return;const c=cv.getContext('2d'),sc=cv.width/960;c.setTransform(sc,0,0,sc,0,0);const L=TH.L,p=TH.p;c.fillStyle='#05070d';c.fillRect(0,0,960,540);if(!L)return;
+  for(let i=0;i<THC*THR;i++){const x=(i%THC)*THT,y=((i/THC)|0)*THT+THY;if(L.g[i]){c.fillStyle='#2a2f45';c.fillRect(x,y,THT,THT);c.fillStyle='#3a4060';c.fillRect(x,y,THT,5)}else{c.fillStyle=((i%THC)+((i/THC)|0))%2?'#101524':'#121a2a';c.fillRect(x,y,THT,THT)}}
+  const cone=(o,dir,col)=>{c.save();c.fillStyle=col;c.beginPath();c.moveTo(o.x,o.y);const n=18;for(let k=0;k<=n;k++){const a=dir-o.fov+2*o.fov*k/n;let d=8;while(d<o.len&&!thWall(L.g,o.x+Math.cos(a)*d,o.y+Math.sin(a)*d))d+=6;c.lineTo(o.x+Math.cos(a)*d,o.y+Math.sin(a)*d)}c.closePath();c.fill();c.restore()};
+  for(const Lm of L.lamps){const g=c.createRadialGradient(Lm.x,Lm.y,2,Lm.x,Lm.y,Lm.r);g.addColorStop(0,'rgba(255,240,150,.75)');g.addColorStop(1,'rgba(255,220,90,.18)');c.fillStyle=g;c.beginPath();c.arc(Lm.x,Lm.y,Lm.r,0,7);c.fill();c.font='16px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('💡',Lm.x,Lm.y)}
+  for(const C of L.cams){cone(C,C.dir,'rgba(255,60,60,.28)');c.font='18px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('📹',C.x,C.y-6)}
+  for(const G of L.guards)if(!G.ko)cone(G,G.dir,'rgba(255,240,140,.30)');
+  c.font='26px serif';c.textAlign='center';c.textBaseline='middle';c.fillText(p.loot?'📭':'💰',thCx(L.V0),thCy(L.V0));if(!p.loot){c.font='13px serif';c.fillText(p.key?'🔓':'🔒',thCx(L.V0)+13,thCy(L.V0)+12)}
+  c.font='28px serif';c.fillText('🚪',thCx(L.E0),thCy(L.E0));if(!p.loot){c.font='13px serif';c.fillText('🔒',thCx(L.E0)+12,thCy(L.E0)+12)}
+  for(const G of L.guards){c.save();c.translate(G.x,G.y);c.fillStyle=G.ko?'#556':'#2a5ad8';c.beginPath();c.arc(0,0,13,0,7);c.fill();c.fillStyle=G.ko?'#334':'#0e2a6a';c.beginPath();c.arc(Math.cos(G.dir)*4,Math.sin(G.dir)*4,8,0,7);c.fill();if(!G.ko){c.fillStyle='#ffe066';c.fillRect(Math.cos(G.dir)*9-2,Math.sin(G.dir)*9-2,4,4)}c.restore();
+    c.font='14px serif';if(G.ko)c.fillText('💤',G.x+12,G.y-16-Math.sin(TH.t*.08)*3);else c.fillText('👮',G.x,G.y-20);if(G.key&&!G.ko)c.fillText('🔑',G.x+14,G.y+10)}
+  if(p){c.save();c.translate(p.x,p.y);c.fillStyle='#111';c.beginPath();c.arc(0,0,12,0,7);c.fill();c.strokeStyle='#7affe8';c.lineWidth=2;c.stroke();c.fillStyle='#fff';const fx=Math.cos(p.face),fy=Math.sin(p.face);c.beginPath();c.arc(fx*5-fy*4,fy*5+fx*4,2.2,0,7);c.arc(fx*5+fy*4,fy*5-fx*4,2.2,0,7);c.fill();c.restore();c.font='14px serif';c.fillText(p.loot?'💰':'🦹',p.x,p.y-20);if(p.key&&!p.loot)c.fillText('🔑',p.x+15,p.y+8)}
+  const s=thSv();c.fillStyle='#000a';c.fillRect(0,0,960,THY-4);c.font='bold 20px Tahoma';c.fillStyle='#ffe066';c.textAlign='center';c.fillText('🦹 لعبة الحرامي — المرحلة '+(TH.lv+1)+'/100',480,20);c.font='14px Tahoma';c.fillStyle='#cfd3e6';
+  c.fillText((p&&p.key?'🔑 معك المفتاح':'🔑 نوّم الشرطي اللي معه المفتاح')+'  ·  '+(p&&p.loot?'💰 معك الفلوس — اهرب من 🚪':'💰 خذ الفلوس من الخزنة')+'  ·  💀 '+(s.d||0),480,44);
+  if(TH.msgT>0&&TH.msg){c.globalAlpha=Math.min(1,TH.msgT/20);c.font='bold 26px Tahoma';c.lineWidth=5;c.strokeStyle='#000';c.strokeText(TH.msg,480,300);c.fillStyle=TH.cau?'#ff5a5a':'#fff';c.fillText(TH.msg,480,300);c.globalAlpha=1}
+  if(TH.cau){c.fillStyle='rgba(255,0,0,'+(.15+.15*Math.sin(TH.t*.6))+')';c.fillRect(0,0,960,540)}}
+function thUI(){const u=$('thUI');if(!u)return;const s=thSv();
+  u.innerHTML=`<button class="b sm dk" data-go="modeP" style="position:absolute;right:10px;top:4px;z-index:3;font-size:13px">↩ رجوع</button><div style="position:absolute;left:8px;top:4px;z-index:3;display:flex;gap:5px"><button class="b xs ${TH.lv>0?'':'dk'}" id="thPv">▶ السابقة</button><button class="b xs ${TH.lv<s.u?'':'dk'}" id="thNx">التالية ◀</button><button class="b xs alt" id="thLs">📋 المراحل</button><button class="b xs" id="thRs" style="background:#ff7aa8;color:#000">🔁</button></div>`+
+   `<div id="thPad" style="position:absolute;left:14px;bottom:14px;z-index:3;display:${isTouch?'grid':'none'};grid-template-columns:62px 62px 62px;grid-template-rows:62px 62px;gap:4px">`+[['','u','⬆'],['l','d','r']].map((row,ri)=>(ri?['l','d','r']:['','u','']).map(k=>k?`<div data-thk="${k}" style="background:#ffffff22;border:2px solid #fff6;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;touch-action:none">${{u:'⬆',d:'⬇',l:'⬅',r:'➡'}[k]}</div>`:'<div></div>').join('')).join('')+`</div>`+
+   `<div id="thA" style="position:absolute;right:20px;bottom:20px;z-index:3;width:96px;height:96px;border-radius:50%;background:#6a3fd0cc;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:40px;touch-action:none;cursor:pointer" title="نوّم الشرطي">💤</div>`+
+   (!isTouch?`<div style="position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:12px;color:#aab;z-index:3">⬅➡⬆⬇ أو WASD للمشي · Space أو E عشان تنوّم الشرطي من وراه</div>`:'');
+  $('thPv').onclick=()=>{if(TH.lv>0)thLoad(TH.lv-1)};$('thNx').onclick=()=>{if(TH.lv<s.u)thLoad(TH.lv+1)};$('thRs').onclick=()=>thLoad(TH.lv);
+  $('thLs').onclick=()=>{let h='<h2>🦹 مراحل الحرامي</h2><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:300px;overflow:auto">';for(let i=0;i<100;i++){const ok=i<=s.u||TESTM;h+=`<button class="b xs ${s.c[i]?'gr':ok?'':'dk'}" ${ok?`data-thl="${i}"`:'disabled'} style="min-width:42px">${s.c[i]?'✔':ok?'':'🔒'}${i+1}</button>`}h+='</div><button class="b sm dk" id="thLX" style="margin-top:8px">إغلاق</button>';dlg(h);
+    $('dlgB').querySelectorAll('[data-thl]').forEach(b=>b.onclick=()=>{dlgClose();thLoad(+b.dataset.thl)});$('thLX').onclick=dlgClose};
+  u.querySelectorAll('[data-thk]').forEach(b=>{const k=b.dataset.thk,on=v=>e=>{e.preventDefault();TH.keys[k]=v;b.style.background=v?'#ffffff55':'#ffffff22'};b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointercancel',on(0));b.addEventListener('pointerleave',on(0))});
+  $('thA').addEventListener('pointerdown',e=>{e.preventDefault();thAct()})}
+addEventListener('keydown',e=>{if(curPanel!=='thief')return;if(e.code==='Space'||e.code==='KeyE'){e.preventDefault();thAct()}if(e.code.startsWith('Arrow'))e.preventDefault()});
+function thLoop(t){requestAnimationFrame(thLoop);if(curPanel!=='thief'){TH.on=false;return}if(!TH.on){TH.on=true;TH.last=t;TH.acc=0;const s=thSv();thLoad(Math.min(s.u,TH.lvSel!=null?TH.lvSel:s.u));try{const cv=$('thc'),q=Math.min(2,(devicePixelRatio||1)*.75+.5);cv.width=Math.round(960*q);cv.height=Math.round(540*q)}catch(_){}}
+  TH.acc+=Math.min(100,t-TH.last);TH.last=t;while(TH.acc>=1000/60){thStep();TH.acc-=1000/60}thDraw()}
+requestAnimationFrame(thLoop);
+function thCard(){const s=thSv(),dn=s.c.filter(Boolean).length;return `<div class="pl" data-thief="1" style="border-color:#7affe8"><div style="height:64px;display:flex;align-items:center;justify-content:center;font-size:42px;background:radial-gradient(#2a3a5a,#05070d)">🦹</div><span>🦹 لعبة الحرامي</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${s.all?'🏆 مختوم':dn+'/100'}</small></div>`}
+$('modeP').addEventListener('click',e=>{if(e.target.closest('[data-thief]')){e.stopPropagation();try{ensureAudio()}catch(_){}showPanel('thief')}},true);
+THEMES.thief=genCfg(111,{sc:[0,3,5,6,7,10],root:65.4,tempo:92,wv:'triangle',bw:'sine',prog:[0,0,5,3],dens:.4,vol:.7,kick:false,hat:true,menu:true});
+window.thCard=thCard;window.thGen=thGen;window.thLoad=thLoad;window.thSv=thSv;
+
+})()}catch(e){console.error('thief',e)}
 try{(function(){
 /* =================== LANGUAGE (Arabic / English) =================== */
 const LANG=(()=>{try{return LS.getItem('fg_lang')==='en'?'en':'ar'}catch(_){return 'ar'}})();window.LANG=LANG;
