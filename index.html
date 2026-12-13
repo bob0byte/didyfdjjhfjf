@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 47</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 48</div>
 </div></div>
 </div></div>
 
@@ -1172,7 +1172,7 @@ function healStep(){
 }
 function potHud(f,x,y){if(f.ctrl!=='h')return;ctx.globalAlpha=f.potT>0?.75:1;txt(potTxt(f),x,y,12,f.potT>0?'#ffb0a0':'#8dffa8','left');ctx.globalAlpha=1}
 function pname(i){return((S.names&&S.names[i])||'').trim()||'لاعب '+(i+1)}
-function activeSlots(){let a=[0,1,2,3].filter(i=>S.slots[i].type!=='off');return a}
+function activeSlots(){if(window.NET&&NET.starting&&NET.coop)return[0,1];let a=[0,1,2,3].filter(i=>S.slots[i].type!=='off');return a}
 function mkFighter(slot,ctrl,team){const sl=S.slots[slot];const f=new Fighter({slot,ctrl,team,lo:sl.lo,name:ctrl==='h'?pname(slot):'🤖 روبوت '+(slot+1)});f.setup();return f}
 function startGame(mode){
   curMode=mode;F=[];projs=[];parts=[];fl=[];earned=0;teamWins={};comboN=0;stopMusic();arena='dojo';endTitle=null;stageMsg='';
@@ -3436,36 +3436,43 @@ function netJoin(code){code=(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g
 function netErr(e){const t=e&&e.type;netSt(t==='peer-unavailable'?'❌ ما فيه غرفة بهذا الكود':t==='network'||t==='server-error'||t==='socket-error'?'❌ ما فيه نت أو السيرفر ما يرد، جرّب بعدين':'❌ صار خطأ في الاتصال ('+(t||'?')+')','#ff7070');
   if(NET.inGame)netLeaveLocal('❌ انقطع الاتصال');netReset(true)}
 function netBind(c){NET.conn=c;
-  c.on('open',()=>{clearTimeout(NET.to);NET.on=true;netSend({t:'hi',st:netMyStats(),v:NET.NV});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});
+  c.on('open',()=>{clearTimeout(NET.to);NET.on=true;netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});
   c.on('data',d=>{try{netOn(d)}catch(e){}});
   c.on('close',()=>{if(NET.conn!==c)return;const g=NET.inGame;if(g)netLeaveLocal('🔌 صاحبك طلع من القيم');const r=NET.role;NET.conn=null;NET.on=false;NET.rst=null;
     if(r==='host'&&NET.peer&&!NET.peer.destroyed){NET.role='host';netSt('🔌 صاحبك طلع. الكود: <b style="direction:ltr;display:inline-block">'+NET.code+'</b> — أنتظر أحد يدخل…','#ffb060')}else{netReset(true);netSt('🔌 انقطع الاتصال','#ffb060')}netUI()});
   c.on('error',()=>{})}
 function netOn(d){
-  if(d.t==='hi'){NET.rst=d.st;if(d.v&&d.v!==NET.NV)toast('⚠️ نسختكم من اللعبة مختلفة — حدّثوا الاثنين لنفس النسخة',4500);
+  if(d.t==='hi'){NET.rst=d.st;NET.rdv=d.dv||'?';NET.rcpm=d.cpm||{};if(d.v&&d.v!==NET.NV)toast('⚠️ نسختكم من اللعبة مختلفة — حدّثوا الاثنين لنفس النسخة',4500);
     netSt('✅ متصل مع <b>'+String(d.st.name||'؟').replace(/</g,'&lt;')+'</b>'+(NET.role==='host'?' — اضغط «ابدأ القتال»':' — أنتظر صاحب الغرفة يبدأ'),'#7dffa0');netUI();snd('buy')}
   else if(d.t==='full'){netSt('❌ الغرفة فيها لاعبين خلاص','#ff7070');netReset(true)}
-  else if(d.t==='go'&&NET.role==='guest'){netStartGame()}
+  else if(d.t==='go'&&NET.role==='guest'){NET.coop=!!d.co;NET.cst=d.st|0;netStartGame(NET.coop)}
   else if(d.t==='i'&&NET.role==='host'){NET.rin=d.i;for(const a of LATA)if(d.i[a])NET.rl[a]=frame+5}
-  else if(d.t==='s'&&NET.role==='guest'){if(!NET.inGame)netStartGame();netApply(d)}
+  else if(d.t==='s'&&NET.role==='guest'){if(!NET.inGame)netStartGame(NET.coop);netApply(d)}
+  else if(d.t==='aw'&&NET.role==='guest'&&d.co){earned=0;if(d.w===0){S.wal[0]+=d.c;earned=d.c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,d.ns);stageMsg=d.sm||'';persist();snd('coin')}}
   else if(d.t==='aw'&&NET.role==='guest'){earned=0;if(d.w===1&&d.c>0){S.wal[0]+=d.c;earned=d.c;persist();snd('coin')}}
   else if(d.t==='left'){if(NET.inGame)netLeaveLocal('🚪 صاحبك طلع من القتال')}}
-function netStartGame(){if(!NET.rst){toast('⏳ لسا ما وصلت بيانات صاحبك');return}
-  NET.starting=true;try{startGame('duel')}finally{NET.starting=false}
+function coDev(){if(!S.devId){S.devId=Math.random().toString(36).slice(2,10);persist()}return S.devId}
+function coKey(){return [coDev(),NET.rdv||'?'].sort().join('_')}
+let _COL=null;function COOPL(){if(!_COL)_COL=MONS.filter(m=>!m.ult&&!m.secret&&PLACES[m.place]&&PLACES[m.place].mons).sort((a,b)=>a.hp-b.hp);return _COL}
+function coStage(mineOnly){const k=coKey(),a=(S.coopP||{})[k]||0;if(mineOnly)return a;return Math.max(a,(NET.rcpm||{})[k]||0)%COOPL().length}
+window.COOPL=COOPL;
+function netStartGame(co){if(!NET.rst){toast('⏳ لسا ما وصلت بيانات صاحبك');return}
+  NET.coop=!!co;if(co){if(NET.role==='host')NET.cst=coStage();const m=COOPL()[NET.cst%COOPL().length];battle.mon=m.id;battle.enc=null;battle.free=true;battle.type='boss'}
+  NET.starting=true;try{startGame(co?'boss':'duel')}finally{NET.starting=false}
   nHuman=1;NET.inGame=true;NET.rin={};NET.rl={};NET.lastI='';try{touchShow(true)}catch(_){}
-  if(NET.role==='host')netSend({t:'go'})}
-function netLeaveLocal(m){NET.inGame=false;stopMusic();phase='menu';slowT=0;paused=false;try{$('xm').style.display='none'}catch(_){}mash.on=false;$('mash').classList.remove('on');kitOff();rwHold=false;touchShow(false);showPanel('onl');if(m)toast(m,3500)}
+  if(NET.role==='host')netSend({t:'go',co:NET.coop?1:0,st:NET.cst})}
+function netLeaveLocal(m){NET.inGame=false;NET.coop=false;stopMusic();phase='menu';slowT=0;paused=false;try{$('xm').style.display='none'}catch(_){}mash.on=false;$('mash').classList.remove('on');kitOff();rwHold=false;touchShow(false);showPanel('onl');if(m)toast(m,3500)}
 const NSKIP=new Set(['w','lo','ab','up','hitSet','mon','ai','prev','xpu','name','col','dark','net','ctrl','slot','team','maxHp','spd','pow','hk']);
 const nR=v=>typeof v==='number'?Math.round(v*100)/100:v;
 function nClean(v,d){if(v===null||typeof v!=='object')return nR(v);if(v instanceof Fighter)return F.indexOf(v);if(v instanceof Set||d>3)return undefined;if(Array.isArray(v))return v.map(x=>nClean(x,d+1));const o={};for(const k in v){const x=v[k];if(typeof x==='function')continue;const c=nClean(x,d+1);if(c!==undefined)o[k]=c}return o}
 function netSnap(){const Fs=F.map(f=>{const o={};for(const k in f){if(NSKIP.has(k))continue;const v=f[k];if(typeof v==='function')continue;const c=nClean(v,0);if(c!==undefined)o[k]=c}return o});
   const P=projs.map(p=>{const o=nClean(p,1);o.o=F.indexOf(p.o);return o});
   const pa=parts.slice(-70).map(p=>[nR(p.x),nR(p.y),nR(p.vx),nR(p.vy),nR(p.l),p.c,p.sz?nR(p.sz):0]);
-  netSend({t:'s',F:Fs,P,pa,fl:fl.map(q=>nClean(q,1)),g:{ph:phase,pt:phaseT,rd:round,tm:timer,m:msg,m2:msg2,wt:winTeam,tw:teamWins,sh:nR(shake),ar:arena,et:endTitle,nw:needWins,mt:maxTimer,ct:typeof comboT!=='undefined'?comboT:0,cn:typeof comboN!=='undefined'?comboN:0},sq:NET.sndQ.splice(0)})}
+  netSend({t:'s',F:Fs,P,pa,fl:fl.map(q=>nClean(q,1)),g:{hz:window.SGE?SGE.hz.map(h=>[h.k,nR(h.x||0),nR(h.y||0),nR(h.r||0),h.col,h.t||0,h.warn||0,h.ww||0,h.h||0,h.b?F.indexOf(h.b):-1,h.em||'']):0,ph:phase,pt:phaseT,rd:round,tm:timer,m:msg,m2:msg2,wt:winTeam,tw:teamWins,sh:nR(shake),ar:arena,et:endTitle,nw:needWins,mt:maxTimer,ct:typeof comboT!=='undefined'?comboT:0,cn:typeof comboN!=='undefined'?comboN:0},sq:NET.sndQ.splice(0)})}
 function netApply(d){const now=performance.now();
   d.F.forEach((s,i)=>{const f=F[i];if(!f)return;const px=f.x,py=f.y;Object.assign(f,s);f._px=px==null?s.x:px;f._py=py==null?s.y:py;f._tx=s.x;f._ty=s.y;f.x=f._px;f.y=f._py});NET.arr=now;
   projs=d.P.map(p=>Object.assign(p,{o:F[p.o]||F[0]}));parts=d.pa.map(a=>{const p={x:a[0],y:a[1],vx:a[2],vy:a[3],l:a[4],c:a[5]};if(a[6])p.sz=a[6];return p});fl=d.fl||[];
-  const g=d.g;const was=phase;phase=g.ph;phaseT=g.pt;round=g.rd;timer=g.tm;msg=g.m;msg2=g.m2;winTeam=g.wt;teamWins=g.tw;shake=g.sh;arena=g.ar;endTitle=g.et;needWins=g.nw;maxTimer=g.mt;try{comboT=g.ct;comboN=g.cn}catch(_){}
+  const g=d.g;const was=phase;if(window.SGE)SGE.hz=(g.hz||[]).map(a=>({k:a[0],x:a[1],y:a[2],r:a[3],col:a[4],t:a[5],warn:a[6],ww:a[7],h:a[8],b:F[a[9]],em:a[10]}));phase=g.ph;phaseT=g.pt;round=g.rd;timer=g.tm;msg=g.m;msg2=g.m2;winTeam=g.wt;teamWins=g.tw;shake=g.sh;arena=g.ar;endTitle=g.et;needWins=g.nw;maxTimer=g.mt;try{comboT=g.ct;comboN=g.cn}catch(_){}
   if(phase==='matchend'&&was!=='matchend')snd('coin');
   for(const q of d.sq||[])try{_netSnd(q[0],q[1])}catch(_){}}
 const _netSnd=snd;snd=function(t,v){if(NET.inGame&&NET.role==='host'&&NET.sndQ.length<12)NET.sndQ.push([t,v]);return _netSnd(t,v)};
@@ -3477,27 +3484,30 @@ const _netStep=step;step=function(){
 const _netDraw=draw;draw=function(){if(NET.inGame&&NET.role==='guest'&&phase!=='menu'){const a=Math.min(1,(performance.now()-NET.arr)/34);for(const f of F)if(f._tx!=null){f.x=f._px+(f._tx-f._px)*a;f.y=f._py+(f._ty-f._py)*a}}const r=_netDraw();if(NET.inGame&&phase!=='menu'&&phase!=='matchend'){const me=F[NET.role==='host'?0:1];if(me&&!me.ko){ctx.setTransform(R,0,0,R,0,0);const y=me.y-(me.sc||1)*175-8+Math.sin(frame*.15)*4;ctx.font='bold 17px Tahoma';ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#000';ctx.strokeText('⬇ أنت',me.x,y);ctx.fillStyle='#7dffa0';ctx.fillText('⬇ أنت',me.x,y)}}return r};
 const _netHI=humanInput;humanInput=function(f){if(f&&f.net){const i={l:0,r:0,u:0,d:0,p:0,k:0,s:0,b:0,h:0};for(const a in i)i[a]=(NET.rin[a]||(NET.rl[a]>frame))?1:0;i.h=0;return i}return _netHI(f)};
 const _netMk=mkFighter;_mkO=_netMk;mkFighter=function(slot,ctrl,team){if(NET.starting&&(slot===0||slot===1)){const me=netMyStats();
-  if(NET.role==='host'){const f=slot===0?netF(me,0,0,'h'):netF(NET.rst,1,1,'h');if(slot===1)f.net=true;return f}
-  return slot===0?netF(NET.rst,0,0,'x'):netF(me,1,1,'x')}return _netMk(slot,ctrl,team)};
+  if(NET.role==='host'){const f=slot===0?netF(me,0,0,'h'):netF(NET.rst,1,NET.coop?0:1,'h');if(slot===1)f.net=true;return f}
+  return slot===0?netF(NET.rst,0,0,'x'):netF(me,1,NET.coop?0:1,'x')}return _netMk(slot,ctrl,team)};
 const _netSG=startGame;startGame=function(m){if(NET.on&&!NET.starting&&NET.inGame){if(NET.role==='host')netStartGame();return}return _netSG(m)};
 const _netAw=award;award=function(){if(!(NET.inGame&&NET.role==='host'))return _netAw();
+  if(NET.coop){const L=COOPL().length,st=NET.cst,first=st>=coStage(true);const c=winTeam===0?Math.round((80+st*25)*(first?1:.4)):0;earned=c;let ns=st;
+    if(winTeam===0){ns=st+1;S.wal[0]+=c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,ns);stageMsg=ns>=L&&first?'🏆 ختمتوا كل مراحل التعاون مع بعض!':'🤝 انفتحت مرحلة التعاون '+(Math.min(ns,L-1)+1);persist();snd('coin')}
+    netSend({t:'aw',w:winTeam,c,co:1,ns,sm:stageMsg});return}
   const c=winTeam>=0?100+20*Math.min(3,teamWins[winTeam]||0):0;earned=winTeam===0?c:0;if(winTeam===0){S.wal[0]+=c;persist();snd('coin')}netSend({t:'aw',w:winTeam,c})};
 const _netMW=mashWanted;mashWanted=function(){return NET.inGame?false:_netMW()};
 const _netLM=leaveMatch;leaveMatch=function(){if(NET.inGame){netSend({t:'left'});netLeaveLocal();return}return _netLM()};
 function netUI(){const h=$('onHost'),j=$('onJoinR'),go=$('onGo'),x=$('onX');if(!h)return;const busy=!!NET.role;
-  h.style.display=busy?'none':'';j.style.display=busy?'none':'';x.style.display=busy?'':'none';go.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none'}
-$('onl').innerHTML=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🌐 أونلاين — 1 ضد 1</h2><span class="coin">💰 <b class="cc"></b></span></div>
+  h.style.display=busy?'none':'';j.style.display=busy?'none':'';x.style.display=busy?'':'none';{const co=$('onCo');if(co){co.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none';if(NET.rst)co.textContent='🤝 العبوا مع بعض — مرحلة '+(Math.min(coStage(),COOPL().length-1)+1)+'/'+COOPL().length}}go.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none'}
+$('onl').innerHTML=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🌐 أونلاين مع صاحبك</h2><span class="coin">💰 <b class="cc"></b></span></div>
 <div style="font-size:14px;color:#aab;margin:4px 0 10px">العب ضد صاحبك من جواله. واحد يسوّي غرفة ويعطي الثاني الكود. لازم يكون عندكم نت — أحسن شي تكونون على نفس الواي فاي.</div>
 <div id="onSt" style="min-height:70px;font-size:18px;margin:8px 0"></div>
 <div class="row" id="onNmR">✏️ اسمك: <input id="onNm" maxlength="16" placeholder="اسمك" autocomplete="off" style="font-size:18px;width:200px;padding:5px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"></div>
 <div class="row"><button class="b gr" id="onHost">🏠 سوّ غرفة</button></div>
 <div class="row" id="onJoinR" style="margin-top:10px"><input id="onCode" maxlength="6" placeholder="الكود" autocomplete="off" style="font-size:22px;width:150px;text-align:center;direction:ltr;text-transform:uppercase;padding:6px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"><button class="b alt" id="onJoin">🚪 ادخل الغرفة</button></div>
-<div class="row" style="margin-top:10px"><button class="b gr" id="onGo" style="display:none;font-size:22px">▶ ابدأ القتال</button><button class="b dk" id="onX" style="display:none">✖ قطع الاتصال</button></div>
-<div style="font-size:12px;color:#889;margin-top:14px">الفايز يكسب فلوس 💰. كل واحد يلعب بشخصيته وأغراضه.</div>`;
-{const ni=$('onNm');ni.addEventListener('keydown',e=>e.stopPropagation());ni.addEventListener('input',()=>{if(!S.names)S.names=['','','',''];S.names[0]=ni.value.slice(0,16);persist();if(NET.on&&NET.rst)netSend({t:'hi',st:netMyStats(),v:NET.NV})})}
+<div class="row" style="margin-top:10px"><button class="b gr" id="onGo" style="display:none;font-size:22px">▶ ابدأ القتال</button><button class="b" id="onCo" style="display:none;font-size:20px;background:linear-gradient(90deg,#1fa37f,#4aa8ff)">🤝 العبوا مع بعض</button><button class="b dk" id="onX" style="display:none">✖ قطع الاتصال</button></div>
+<div style="font-size:12px;color:#889;margin-top:14px">⚔️ ابدأ القتال = ضد بعض، الفايز يكسب فلوس 💰<br>🤝 العبوا مع بعض = أنتم الاثنين ضد الوحوش، مراحل تعاون لها حفظ خاص فيكم أنتم الاثنين بس — تكملون من وين وقفتوا كل ما تلعبون مع بعض. كل واحد يلعب بشخصيته وأغراضه.</div>`;
+{const ni=$('onNm');ni.addEventListener('keydown',e=>e.stopPropagation());ni.addEventListener('input',()=>{if(!S.names)S.names=['','','',''];S.names[0]=ni.value.slice(0,16);persist();if(NET.on&&NET.rst)netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}})})}
 $('onHost').onclick=()=>{ensureAudio();netHost()};$('onJoin').onclick=()=>{ensureAudio();netJoin($('onCode').value)};
 $('onCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin($('onCode').value)});
-$('onGo').onclick=()=>{ensureAudio();if(NET.on&&NET.rst)netStartGame()};$('onX').onclick=()=>{netSend({t:'left'});netReset()};
+$('onCo').onclick=()=>{ensureAudio();if(NET.on&&NET.rst)netStartGame(true)};$('onGo').onclick=()=>{ensureAudio();if(NET.on&&NET.rst)netStartGame()};$('onX').onclick=()=>{netSend({t:'left'});netReset()};
 const _netSP=showPanel;showPanel=function(id){const r=_netSP(id);if(id==='onl'){coinsUpdate();netUI();$('onNm').value=(S.names&&S.names[0])||''}return r};
 
 })()}catch(e){console.error('net',e)}
@@ -3900,7 +3910,7 @@ try{(function(){
 /* =================== 👹 ضربة خاصة + شكل خاص لكل وحش =================== */
 const SGE={hz:[],q:[],t:0};window.SGE=SGE;
 const hsh2=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;return h};
-const sgOn=()=>phase==='fight'&&!paused&&!(typeof nmAct==='function'&&nmAct());
+const sgOn=()=>phase==='fight'&&!paused&&!(window.NET&&NET.inGame&&NET.role==='guest')&&!(typeof nmAct==='function'&&nmAct());
 const sgP=()=>F.filter(f=>f.team===0&&!f.ko&&!f.hide);
 const near=b=>{let o=null,d=1e9;for(const p of sgP()){const k=Math.abs(p.x-b.x);if(k<d){d=k;o=p}}return o};
 const later=(dt,fn)=>SGE.q.push({at:SGE.t+dt,fn});
