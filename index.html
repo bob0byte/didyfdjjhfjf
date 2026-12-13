@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 44</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 45</div>
 </div></div>
 </div></div>
 
@@ -708,6 +708,18 @@ const itemLocked=(c,id)=>!S.master&&itemReq(c,id)>worldsBeaten();
 function owned(c,id){const d=CAT[c][id];if(!d)return false;if(itemLocked(c,id))return false;return d.price===0||S.master||S.owned[c].includes(id)}
 function fixLoadouts(){S.slots.forEach(s=>{for(const c in CAT)if(!CAT[c][s.lo[c]]||!owned(c,s.lo[c]))s.lo[c]=Object.keys(CAT[c]).find(k=>CAT[c][k].price===0)})}
 if(!S.creator||S.creator==='X55719 / أحمد طاهر')S.creator='ملك القصص الغريبه';
+function fuseMake(f){const A=CAT[f.c][f.a],B=CAT[f.c][f.b];if(!A||!B)return;
+  const sc=d=>f.c==='weapons'?(d.dmg||0)*3+(d.rng||0)/4:f.c==='chars'?(d.hp||0)/10+(d.pow||0)*20+(d.spd||0)*10:((d.ab&&d.ab.v)||0)+((d.ab2&&d.ab2.v)||0);
+  const [H,L]=sc(A)>=sc(B)?[A,B]:[B,A];const o=Object.assign({},H);
+  o.n='🔥 '+H.n.replace(/^[^؀-ۿA-Za-z]+/,'')+' × '+L.n.replace(/^[^؀-ۿA-Za-z]+/,'');o.price=-3;o.fu=1;o.fa=f.a;o.fb=f.b;
+  if(f.c==='weapons'){o.dmg=Math.round((H.dmg||0)*1.1+(L.dmg||0)*.3+1);o.rng=Math.max(H.rng||0,L.rng||0);o.slow=Math.min(H.slow||0,L.slow||0);if(H.gp)o.gp=Object.assign({},H.gp,{glow:true,c2:(L.gp&&L.gp.c1)||H.gp.c2})}
+  if(f.c==='chars'){o.hp=Math.round(Math.max(H.hp,L.hp)*1.1+Math.min(H.hp,L.hp)*.15);o.spd=+(Math.max(H.spd,L.spd)*1.05).toFixed(2);o.pow=+(Math.max(H.pow,L.pow)*1.08).toFixed(2)}
+  const abs=[H.ab,H.ab2,L.ab,L.ab2].filter(Boolean);if(abs.length){o.ab={t:abs[0].t,v:Math.min(95,Math.round(abs[0].v*1.25))};const x=abs.find(a=>a.t!==abs[0].t);o.ab2=x?{t:x.t,v:Math.min(95,Math.round(x.v*1.15))}:undefined}
+  else if(f.c!=='chars'){o.ab={t:Object.keys(ABN)[(f.id.length*7+f.a.length)%Object.keys(ABN).length],v:12}}
+  if(f.c==='outfits'&&L.gc)o.gc2=L.gc;
+  CAT[f.c][f.id]=o}
+function fuseReg(){(S.fused||[]).forEach(f=>{try{fuseMake(f)}catch(e){}})}
+fuseReg();
 fixLoadouts();
 
 /* =================== AUDIO =================== */
@@ -2152,7 +2164,7 @@ function shopSel(){let h=`<div class="tabs">`;for(let i=0;i<4;i++)h+=`<button cl
 function renderShop(){
   let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🛒 المتجر</h2><span class="coin">💰 <b class="cc"></b></span></div><div class="tabs">`;
   for(const c in CAT)h+=`<button class="b sm alt ${shopTab===c?'sel':''}" data-tab="${c}">${CATT[c]}</button>`;
-  h+=`<button class="b sm alt ${shopTab==='leg'?'sel':''}" data-tab="leg" style="border-color:#ffd23f">👑 الأساطير</button><button class="b sm alt ${shopTab==='pets'?'sel':''}" data-tab="pets">🐾 الحيوانات</button><button class="b sm alt ${shopTab==='pots'?'sel':''}" data-tab="pots">💊 الأدوية</button><button class="b sm alt ${shopTab==='abil'?'sel':''}" data-tab="abil" style="border-color:#ff9a3a">🌀 القدرات</button><button class="b sm gr ${shopTab==='modes'?'sel':''}" data-tab="modes">🎮 الأوضاع</button><button class="b sm gr" data-xopen="tv">🎖 الألقاب</button><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 مجنون</button><button class="b sm alt" data-xopen="ad">🏅 تحديات</button><button class="b sm" data-cos="a" style="background:linear-gradient(90deg,#4aa8ff,#c06aff)">✨ المظاهر</button></div>`;
+  h+=`<button class="b sm alt ${shopTab==='leg'?'sel':''}" data-tab="leg" style="border-color:#ffd23f">👑 الأساطير</button><button class="b sm alt ${shopTab==='pets'?'sel':''}" data-tab="pets">🐾 الحيوانات</button><button class="b sm alt ${shopTab==='pots'?'sel':''}" data-tab="pots">💊 الأدوية</button><button class="b sm alt ${shopTab==='abil'?'sel':''}" data-tab="abil" style="border-color:#ff9a3a">🌀 القدرات</button><button class="b sm gr ${shopTab==='modes'?'sel':''}" data-tab="modes">🎮 الأوضاع</button><button class="b sm gr" data-xopen="tv">🎖 الألقاب</button><button class="b sm" data-xopen="mfp" style="background:linear-gradient(90deg,#ff5ab0,#ffb347)">🎲 مجنون</button><button class="b sm alt" data-xopen="ad">🏅 تحديات</button><button class="b sm" data-fuse="1" style="background:linear-gradient(90deg,#ff5a1a,#ffd23f);color:#2a0a00">🔥 دمج</button><button class="b sm" data-cos="a" style="background:linear-gradient(90deg,#4aa8ff,#c06aff)">✨ المظاهر</button></div>`;
   if(shopTab==='leg'){h+=`<div style="font-size:13px;color:#ffe066;margin:4px">👑 ${Object.keys(CAT).reduce((n,c)=>n+Object.keys(CAT[c]).filter(k=>CAT[c][k].leg&&owned(c,k)).length,0)}/${Object.keys(CAT).reduce((n,c)=>n+Object.keys(CAT[c]).filter(k=>CAT[c][k].leg).length,0)} — 🔱 الخارقة أقوى من الأساطير — أقوى أغراض في اللعبة، بعضها يُفتح بالأسرار 🤫<br>🌍 كل ما تخلص عالم في قتال البوتات تنفتح أغراض أقوى — خلصت <b>${worldsBeaten()}</b> عوالم</div>${shopSel()}`;
     for(const c of ['chars','skins','outfits','weapons']){h+=`<div style="width:100%;text-align:right;color:#ffd23f;font-size:15px;margin:6px 4px 2px">${CATT[c]}</div><div class="grid2" style="flex:none;max-height:none;overflow:visible">`;
       let rl=0;for(const id of rankIds(c,Object.keys(CAT[c]).filter(k=>CAT[c][k].leg))){const d=CAT[c][id];const ok=owned(c,id);h+=`<div class="it2 ${ok?'own':''}">${tile(c,id,{lg:1,lock:!ok})}${rkB(rl++)}<b>${d.n}</b><small>${itemInfo(c,id)}</small>`+(itemLocked(c,id)?`<button class="b xs dk" data-lb="${c}|${id}">🔒 خلّص ${itemReq(c,id)} عوالم</button>`:ok?`<button class="b xs gr" data-lq="${c}|${id}">تجهيز لـ${pname(upP)}</button>`:`<button class="b xs" data-lb="${c}|${id}">شراء ${d.price}💰</button>`)+`</div>`}
@@ -3825,6 +3837,45 @@ function langBtn(){const b=document.createElement('button');b.className='b xs';b
 const _lgRS=renderSets;renderSets=function(){const r=_lgRS.apply(this,arguments);{try{const p=$('sets');if(!p.querySelector('.langRow')){const d=document.createElement('div');d.className='langRow';d.style.margin='4px 0';d.appendChild(langBtn());const ph=p.querySelector('.ph');ph?ph.after(d):p.prepend(d)}}catch(_){}}return r};
 
 })()}catch(e){console.error('i18n',e)}
+try{(function(){
+/* =================== 🔥 دمج الأغراض =================== */
+let fc='weapons',fsel=[];
+const FCN={weapons:'⚔️ الأسلحة',outfits:'👕 الملابس',chars:'👤 الشخصيات'};
+const val=(c,id)=>{const d=CAT[c][id];return d.price>0?d.price:d.fu?4000:3000};
+const cost=()=>fsel.length<2?0:Math.min(25000,300+Math.round((val(fc,fsel[0])+val(fc,fsel[1]))*.15));
+function elig(c){return Object.keys(CAT[c]).filter(k=>{const d=CAT[c][k];return d.price!==0&&k!=='none'&&owned(c,k)})}
+function fuseUI(){const L=elig(fc);fsel=fsel.filter(k=>L.includes(k));
+  let h=`<h2 style="margin:0 0 6px">🔥 دمج الأغراض</h2><div style="font-size:13px;color:#ffe066;margin-bottom:6px">اختر غرضين من نفس النوع تملكهم — يختفون ويطلع غرض واحد أقوى منهم الاثنين 💥</div><div class="tabs">`;
+  for(const c in FCN)h+=`<button class="b xs ${fc===c?'gr':'dk'}" data-fuc="${c}">${FCN[c]}</button>`;
+  h+=`</div><div style="max-height:230px;overflow:auto;display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:6px 0">`;
+  if(!L.length)h+=`<div style="color:#aab;padding:12px">ما عندك أغراض تقدر تدمجها هنا — اشترِ من المتجر أول 🛒</div>`;
+  L.forEach(k=>{const i=fsel.indexOf(k);h+=`<button class="b xs ${i>=0?'gr':'alt'}" data-fus="${k}" style="max-width:200px">${i>=0?(i+1)+'️⃣ ':''}${CAT[fc][k].n}</button>`});
+  h+=`</div>`;
+  if(fsel.length===2){const tmp={c:fc,a:fsel[0],b:fsel[1],id:'__prev'};fuseMake(tmp);const d=CAT[fc].__prev;
+    h+=`<div style="background:#0006;border:2px solid #ffb347;border-radius:12px;padding:8px;margin:6px 0"><img src="${iconURL(fc,'__prev')}" style="width:56px;height:56px;border-radius:10px;vertical-align:middle"> <b>${d.n}</b><br><small>${itemInfo(fc,'__prev')}</small></div>`;
+    delete CAT[fc].__prev;try{delete iconCache[fc+':__prev']}catch(e){}
+    h+=`<button class="b gr" data-fugo="1">🔥 ادمج (${cost()}💰)</button> `}
+  else h+=`<div style="color:#aab;font-size:13px">اختار ${2-fsel.length} ${fsel.length?'غرض ثاني':'غرضين'}</div>`;
+  h+=` <button class="b dk" data-fux="1">إغلاق</button>`;dlg(h)}
+window.fuseOpen=()=>{fsel=[];fuseUI()};
+function fuseDo(){if(fsel.length!==2)return;const c=cost(),sl=upP||0;
+  if(S.wal[sl]<c){snd('err');toast('💰 فلوس '+pname(sl)+' لا تكفي! تحتاج '+(c-S.wal[sl])+' إضافية');return}
+  S.wal[sl]-=c;S.fuseN=(S.fuseN||0)+1;const id='F_'+fc[0]+'_'+S.fuseN,f={c:fc,a:fsel[0],b:fsel[1],id};
+  (S.fused=S.fused||[]).push(f);fuseMake(f);
+  S.owned[fc]=S.owned[fc].filter(k=>k!==f.a&&k!==f.b);S.owned[fc].push(id);
+  S.slots.forEach(s=>{if(s.lo[fc]===f.a||s.lo[fc]===f.b)s.lo[fc]=id});fixLoadouts();
+  persist();dlgClose();snd('buy');try{coinsUpdate()}catch(e){}
+  rewardItem(fc,id,'🔥 دمجت غرضين في غرض واحد أقوى!');fsel=[];
+  try{if(curPanel==='shop')renderShop()}catch(e){}}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-fuse],[data-fuc],[data-fus],[data-fugo],[data-fux]');if(!t)return;
+  try{ensureAudio()}catch(_){}
+  if(t.dataset.fuse){fuseOpen();return}
+  if(t.dataset.fux){dlgClose();return}
+  if(t.dataset.fuc){fc=t.dataset.fuc;fsel=[];snd('swing');fuseUI();return}
+  if(t.dataset.fus){const k=t.dataset.fus,i=fsel.indexOf(k);if(i>=0)fsel.splice(i,1);else{if(fsel.length>=2)fsel.shift();fsel.push(k)}snd('swing');fuseUI();return}
+  if(t.dataset.fugo)fuseDo()});
+})()}catch(e){console.error('fuse',e)}
+
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
