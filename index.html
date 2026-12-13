@@ -1583,10 +1583,11 @@ $('secrets').addEventListener('click',e=>{ensureAudio();
   if(e.target.closest('[data-dream]')){if(!xOpen('dream')){snd('err');toast('🔒 تحتاج 100 إنجاز: '+things()+'/100')}else{ensureAudio();snd('code');worldCard('dream')}return}
   const sg=e.target.closest('[data-sg]');if(sg){if(playedToday(sg.dataset.sg)){snd('err');toast('✔ لعبتها اليوم — ارجع بكرة');return}startSG(sg.dataset.sg);return}
   if(e.target.closest('[data-gift]')){claimCal();renderHub();return}
-  if(e.target.closest('[data-wheel]')){S.wheelT=Date.now();const T=[[50,30],[100,25],[200,20],[300,12],[500,7],[1000,3],['pet',2.5],['leg',.5]];let x=Math.random()*100,pz=T[0][0];for(const [v,w] of T){if(x<w){pz=v;break}x-=w}
+  if(e.target.closest('[data-wheel]')){if(document.getElementById('whO')&&$('whO').style.display==='flex')return;S.wheelT=Date.now();persist();const T=[[50,30],[100,25],[200,20],[300,12],[500,7],[1000,3],['pet',2.5],['leg',.5]];let x=Math.random()*100,pz=T[0][0];for(const [v,w] of T){if(x<w){pz=v;break}x-=w}
+    const WS=[{t:'50',e:'💰'},{t:'100',e:'💰'},{t:'200',e:'💰'},{t:'300',e:'💰'},{t:'500',e:'💎'},{t:'1000',e:'💎'},{t:'حيوان',e:'🐾',r:'حيوان أليف!'},{t:'أسطوري',e:'👑',r:'غرض أسطوري!!'}];renderHub();spinWheel('🎡 عجلة الحظ',WS,T.findIndex(q=>q[0]===pz),()=>{
     let txt,emo='🎡';if(pz==='pet'){const un=Object.keys(PETS).filter(k=>!(S.pets||[]).includes(k));if(un.length){const k=un[Math.random()*un.length|0];S.pets=S.pets||[];S.pets.push(k);txt='حيوان أليف: '+PETS[k].n+' '+PETS[k].e;emo=PETS[k].e}else{pz=300}}
     if(pz==='leg'){const un=[];for(const c in CAT)for(const k in CAT[c])if(CAT[c][k].leg&&!S.owned[c].includes(k))un.push([c,k]);if(un.length){const [c,k]=un[Math.random()*un.length|0];S.owned[c].push(k);persist();rewardItem(c,k,'🎡 جائزة العجلة الكبرى!');renderHub();return}else pz=1000}
-    if(typeof pz==='number'){giveCoins(pz);txt='+'+pz+' 💰 لكل لاعب'}persist();snd('win');reward('🎡 عجلة الحظ',txt,{emoji:emo});renderHub();return}
+    if(typeof pz==='number'){giveCoins(pz);txt='+'+pz+' 💰 لكل لاعب'}persist();snd('win');reward('🎡 عجلة الحظ',txt,{emoji:emo});renderHub()});return}
   const q=e.target.closest('[data-q]');if(q){const m=q.dataset.q;if(m==='auto'){QF=1;lite=false}else if(m==='low'){QF=.5;lite=true}else{QF=1;lite=false}try{LS.setItem('fg_q',QF);LS.setItem('fg_lite',lite?'1':'0')}catch(_){}fit();toast('✔ تم ضبط الجودة: '+(m==='low'?'منخفضة':m==='hi'?'عالية':'تلقائي'));return}
   const bk=e.target.closest('[data-bk]');if(bk){const ta=$('bk');if(bk.dataset.bk==='exp'){try{ta.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));ta.select();(navigator.clipboard&&navigator.clipboard.writeText(ta.value).catch(()=>{}));toast('📤 الكود جاهز — انسخه واحفظه')}catch(_){toast('تعذّر إنشاء الكود')}}
     else{try{const o=JSON.parse(decodeURIComponent(escape(atob(ta.value.trim()))));if(!o||typeof o!=='object'||!o.owned||!o.wal)throw 0;LS.setItem('fg_save2',JSON.stringify(o));toast('✔ تم الاسترجاع — جاري إعادة التحميل');setTimeout(()=>location.reload(),700)}catch(_){snd('err');toast('❌ الكود غير صالح')}}}});
@@ -2398,6 +2399,30 @@ function padsBuild(v,edit){const el=$('pads');el.innerHTML='';vpad.forEach(o=>{f
     el.appendChild(g)}}
 function touchShow(v){exitShow(v);if(tEls.h)tEls.h.style.display=(curMode==='duel'&&!tEdit)?'none':'';touchEl.style.display=(v&&isTouch&&!S.p2on&&!autoPads())?'block':'none';padsBuild(v)}
 
+
+/* =================== REAL SPINNING WHEEL =================== */
+const WHC=['#ff5a5a','#ffb347','#ffd23a','#5ddf6a','#18c6b0','#4aa8ff','#b04de8','#ff5ab0','#ff8a2a','#7affe8'];
+function spinWheel(title,segs,idx,done){let o=document.getElementById('whO');
+  if(!o){o=document.createElement('div');o.id='whO';o.style.cssText='position:absolute;inset:0;z-index:80;background:radial-gradient(#2a1450ee,#07071aee);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none';
+    o.innerHTML='<div id="whT" style="font:bold 30px Tahoma;color:#ffe066;text-shadow:0 0 10px #000;margin-bottom:4px"></div><canvas id="whC" width="840" height="840" style="width:360px;height:360px"></canvas><div id="whR" style="font:bold 26px Tahoma;color:#fff;min-height:40px;margin-top:4px;text-shadow:0 0 8px #000"></div><button class="b gr" id="whOk" style="display:none;font-size:22px">✔ تمام</button>';
+    stage.appendChild(o)}
+  o.style.display='flex';$('whT').textContent=title;$('whR').textContent='🎡 تدور…';const ok=$('whOk');ok.style.display='none';
+  const cv2=$('whC'),c=cv2.getContext('2d'),n=segs.length,a=Math.PI*2/n,R2=400,C2=420;
+  const end=-Math.PI/2-(idx+.5)*a+(Math.random()-.5)*a*.6+Math.PI*2*7,start=performance.now(),dur=5200;let lastSeg=-1,win=false;
+  const drawW=(rot,glow)=>{c.clearRect(0,0,840,840);c.save();c.translate(C2,C2);
+    c.fillStyle='#ffcf33';c.beginPath();c.arc(0,0,R2+14,0,7);c.fill();c.fillStyle='#7a4a00';c.beginPath();c.arc(0,0,R2+4,0,7);c.fill();
+    for(let i=0;i<n;i++){const a0=rot+i*a;c.fillStyle=segs[i].c||WHC[i%WHC.length];c.beginPath();c.moveTo(0,0);c.arc(0,0,R2,a0,a0+a);c.closePath();c.fill();
+      if(glow&&i===idx){c.fillStyle='rgba(255,255,255,'+(.35+.25*Math.sin(performance.now()*.012))+')';c.fill()}
+      c.strokeStyle='#fff8';c.lineWidth=4;c.stroke();
+      c.save();c.rotate(a0+a/2);c.textAlign='center';c.textBaseline='middle';c.font='64px serif';c.fillText(segs[i].e||'',R2*.72,0);
+      c.font='bold 34px Tahoma';c.lineWidth=7;c.strokeStyle='#0008';c.strokeText(segs[i].t,R2*.42,0);c.fillStyle='#fff';c.fillText(segs[i].t,R2*.42,0);c.restore()}
+    for(let i=0;i<n*2;i++){const aa=rot+i*a/2;c.fillStyle=i%2?'#fff':'#ffe066';c.beginPath();c.arc(Math.cos(aa)*(R2+9),Math.sin(aa)*(R2+9),6,0,7);c.fill()}
+    const g=c.createRadialGradient(0,-10,5,0,0,70);g.addColorStop(0,'#fff6c0');g.addColorStop(1,'#c88a00');c.fillStyle=g;c.beginPath();c.arc(0,0,64,0,7);c.fill();c.font='56px serif';c.textAlign='center';c.textBaseline='middle';c.fillText('🎡',0,4);c.restore();
+    c.save();c.translate(C2,22);c.fillStyle='#ff3a3a';c.strokeStyle='#fff';c.lineWidth=6;c.beginPath();c.moveTo(-34,0);c.lineTo(34,0);c.lineTo(0,62);c.closePath();c.fill();c.stroke();c.restore()};
+  const fr=t=>{const u=Math.min(1,(t-start)/dur),e=1-Math.pow(1-u,4),rot=end*e;
+    const sg=Math.floor(((-Math.PI/2-rot)%(Math.PI*2)+Math.PI*4)%(Math.PI*2)/a);if(sg!==lastSeg){lastSeg=sg;try{tone('square',900+Math.random()*80,25,.03,.18)}catch(_){}}
+    drawW(rot,u>=1);if(u<1)requestAnimationFrame(fr);else if(!win){win=true;snd('win');$('whR').innerHTML=(segs[idx].e||'')+' '+(segs[idx].r||segs[idx].t);ok.style.display='';ok.onclick=()=>{o.style.display='none';done&&done()};(function gl(){if(o.style.display==='flex'&&win){drawW(rot,true);requestAnimationFrame(gl)}})()}};
+  requestAnimationFrame(fr)}
 /* =================== REWARD POPUP =================== */
 let rwQ=[],rwOn=false,rwHold=false;
 function reward(title,name,o={}){rwQ.push({title,name,o});if(!rwOn&&!rwHold)rwNext()}
@@ -2928,8 +2953,8 @@ $('xtra').addEventListener('click',e=>{const q=s=>e.target.closest(s);let el;
   if(el=q('[data-xv]')){S.xv[xPl]=+el.dataset.xv;snd('buy');persist();renderX();return}
   if(el=q('[data-xa]')){const a=XA.find(x=>x[0]===el.dataset.xa);if(a&&!S.xa[a[0]]&&xs(a[2])>=a[3]){S.xa[a[0]]=1;giveCoins(a[4]);snd('coin');toast('🏅 تحدي: '+a[1]+' — +'+a[4]+' 💰')}renderX();return}
   if(q('[data-xdl]')){const t=xDayK();if(S.xdl.last===t)return;S.xdl.streak=S.xdl.last===xDayK(1)?S.xdl.streak%7+1:1;S.xdl.last=t;XS('dmax',S.xdl.streak);const r=XDR[S.xdl.streak-1];giveCoins(r);snd('coin');toast('🎁 هدية اليوم '+S.xdl.streak+': +'+r+' 💰 لكل لاعب');renderX();return}
-  if(q('[data-xw]')){if(xSpin||S.xw===xDayK())return;xSpin=true;const i=(Math.random()*XWP.length)|0,base=S.xwa||0,tgt=base-(base%360)+360*5+(360-(i*45+22.5));S.xwa=tgt;const w=$('xwh');if(w)w.style.transform='rotate('+tgt+'deg)';snd('swing');
-    setTimeout(()=>{xSpin=false;const p=XWP[i];XS('wheel');if(p==='🔄'){toast('🔄 دوّر مرة ثانية!');}else{S.xw=xDayK();giveCoins(p);snd('coin');toast('🎡 ربحت '+p+' 💰 لكل لاعب!')}persist();if(curPanel==='xtra')renderX()},3100);return}
+  if(q('[data-xw]')){if(xSpin||S.xw===xDayK())return;xSpin=true;const i=(Math.random()*XWP.length)|0;snd('swing');
+    spinWheel('🎡 عجلة اليوم',XWP.map(p=>({t:String(p),e:p==='🔄'?'':'💰',r:p==='🔄'?'دوّر مرة ثانية!':'+'+p+' 💰'})),i,()=>{xSpin=false;const p=XWP[i];XS('wheel');if(p==='🔄'){toast('🔄 دوّر مرة ثانية!');}else{S.xw=xDayK();giveCoins(p);snd('coin');toast('🎡 ربحت '+p+' 💰 لكل لاعب!')}persist();if(curPanel==='xtra')renderX()});return}
 });
 
 /* =================== التحديث التلقائي داخل التطبيق =================== */
