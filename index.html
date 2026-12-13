@@ -296,7 +296,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 41</div>
 </div></div>
 </div></div>
 
@@ -1864,7 +1864,7 @@ const cTest=()=>{if(TESTM){testExit();return'🔙 طلعت من الوضع ال�
 const CODES={7688896900910053:cTest,1725818709786714:cTest,3115357286204224:cTest,4187968200114525:cTest,4706331572627790:cCreator,8776065482776578:cChat,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
 const RIDDLES=[['🤖 يفتح وضع قتال البوتات','ليس لي قلب ولا دم، لا أتعب ولا أنام، وأقاتلك بتروسي وأسلاكي. من أنا؟'],['💚 يعطيك سلاح الهكر','أُمطر أحرفاً خضراء على الشاشة، ولي فيلم شهير باسمي، وسلاحي يخرج من الأصفار والآحاد. من أنا؟'],['💰 يعطيك 1000 فلوس','مستدير وصغير ولست كرة، أرنّ في الجيب، ولا يشتري أحدٌ شيئاً بدوني. من أنا؟']];
 $('riddleBtn').onclick=()=>{const b=$('riddles');b.style.display=b.style.display==='block'?'none':'block';b.innerHTML=RIDDLES.map(x=>`<div class="rd"><b>${x[0]}</b><br>${x[1]}</div>`).join('')+'<div class="rd" style="opacity:.7">👑 والكود الكبير... لا لغز له، فقط من يعرفه.</div>'};
-$('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),dg=v=>v.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let k=hsh(norm($('codeIn').value));if(!CODES[k])k=hsh(norm(dg($('codeIn').value)));const fn=CODES[k];ensureAudio();
+$('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),dg=v=>v.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let k=hsh(norm($('codeIn').value));if(!CODES[k])k=hsh(norm(dg($('codeIn').value)));const fn=CODES[k];ensureAudio();
   if(fn){const m=fn();snd('code');reward('🔑 كود صحيح! مبروك',`الكود: <b dir="auto">${raw.replace(/</g,'&lt;')}</b>`,{emoji:'🔑',sub:m});$('codeMsg').textContent=m;$('codeMsg').style.color='#7fff9a';coinsUpdate();renderMenu()}
   else{snd('err');$('codeMsg').textContent='❌ كود غير صحيح';$('codeMsg').style.color='#ff7a7a'}};
 
