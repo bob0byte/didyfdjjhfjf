@@ -296,7 +296,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 41</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 42</div>
 </div></div>
 </div></div>
 
@@ -2505,7 +2505,7 @@ function cellClick(i){const id=curW,c=layout(id)[i],ex=exw(id);ensureAudio();
   if(!cellAcc(id,i)){snd('err');toast(c.t==='boss'&&nbrs(i).some(n=>cellDone(id,n))?'👑 اهزم الوحشين الكبيرين ⭐ أولاً':'☁️ منطقة مجهولة — افتح منطقة مجاورة أولاً');return}
   if(c.t==='wall'){if(ex.d[i]){toast('💥 الجدار متحطم');return}wallDlg(i);return}
   if(c.t==='chest'){if(ex.d[i]){toast('📭 فتحته من قبل');return}openChest(i,false);return}
-  const k=ex.k[i]||0;if(k>=5){phaseDlg(i);return}
+  const k=ex.k[i]||0;if(k>=5||TESTM){phaseDlg(i);return}
   startEnc(i,k+1,false)}
 function openChest(i,rare){const id=curW,wi=WORLD_ORDER.indexOf(id),ex=exw(id);ex.d[i]=1;const coins=Math.round((rare?160:70)+wi*50+Math.random()*60);payAll(coins);persist();
   const it=lootItem(wi,rare);
@@ -2766,7 +2766,7 @@ const STORY={dream2:['بعد ما رجعت الأحلام لأصحابها… ا
 function worldCard(id){const xp=xpw(id),k=xp.k,P=PLACES[id],Wd=WORLDS[id],bm=monById(Wd.boss);
   let h=`<h2>${P.e} ${P.n}</h2><div style="font-size:14px;color:#cfd3e6;margin:6px 0">${NRM} منطقة تمشي فيها وتقاتل · وحوش صغيرة · كنوز 🎁 · جدران مكسورة 🧱 · ⭐ وحشان كبيران · 👑 زعيم واحد: <b>${bm.n}</b> (✨ ${SKN[bm.sk]})</div>
   <div style="font-size:13px;margin-bottom:6px">أنهيتم العالم <b>${k}</b>/5 مرات ${k>=5?'· 🔰 مختوم':''}</div>${STORY[id]?'<div style="font-size:13px;color:#ffc0f0;border:1px solid #ff9ad088;border-radius:10px;padding:6px 10px;margin-bottom:8px;line-height:1.7">📖 '+STORY[id].join('<br>')+'</div>':''}`;
-  if(true){for(let t=1;t<=5;t++)h+=`<div>${t>k+1?`<button class="b sm dk" disabled style="min-width:260px;opacity:.5">🔒 الطور ${t} — أنهِ الطور ${t-1} أولاً</button>`:`<button class="b sm ${t>k?'':'dk'}" data-xp="${t}" style="min-width:260px">${t>k?'🚪':'↻'} الطور ${t}${t>1?' — '+TN[t-1]:''}${t<=k?' ✔':''}</button>`}</div>`}
+  if(true){for(let t=1;t<=5;t++)h+=`<div>${(!TESTM&&t>k+1)?`<button class="b sm dk" disabled style="min-width:260px;opacity:.5">🔒 الطور ${t} — أنهِ الطور ${t-1} أولاً</button>`:`<button class="b sm ${t>k?'':'dk'}" data-xp="${t}" style="min-width:260px">${t>k?'🚪':'↻'} الطور ${t}${t>1?' — '+TN[t-1]:''}${t<=k?' ✔':''}</button>`}</div>`}
   else h+=`<button class="b" data-xp="${k+1}" style="font-size:20px;padding:10px 30px">🚪 ادخل العالم — الطور ${k+1}</button>${k?'<div style="font-size:12px;color:#aab;margin-top:4px">الوحوش أقوى وشكلها واسمها تغيّروا</div>':''}`;
   if(xp.cp&&xp.cp.r>=1)h+=`<div><button class="b" id="xRes" style="background:#1f8a4a;margin-top:6px;font-size:17px">💾 كمّل من منطقة ${xp.cp.r+1} (الطور ${xp.cp.t})</button></div>`;
   h+=`<div><button class="b sm dk" id="xX" style="margin-top:8px">إغلاق</button></div>`;dlg(h);
