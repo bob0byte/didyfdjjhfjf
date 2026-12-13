@@ -675,13 +675,14 @@ function defSave(){return{wal:[150,150,150,150],vMusic:.8,vSfx:1,cheatP:[true,tr
         {type:'b',lo:{chars:'ninja',skins:'blue',outfits:'gi',weapons:'none'}},
         {type:'off',lo:{chars:'samurai',skins:'green',outfits:'gi',weapons:'none'}},
         {type:'off',lo:{chars:'ninja',skins:'red',outfits:'plain',weapons:'none'}}]}}
+const TESTM=LS.getItem('fg_test')==='1',SAVEK=TESTM?'fg_save_test':'fg_save2';
 let S=defSave();
-try{const o=JSON.parse(LS.getItem('fg_save2')||'null');if(o&&typeof o==='object'){const d=defSave();S=Object.assign(d,o);S.cheat=Object.assign(d.cheat,o.cheat||{});S.owned=Object.assign(d.owned,o.owned||{});
+try{const o=JSON.parse(LS.getItem(SAVEK)||'null');if(o&&typeof o==='object'){const d=defSave();S=Object.assign(d,o);S.cheat=Object.assign(d.cheat,o.cheat||{});S.owned=Object.assign(d.owned,o.owned||{});
   {const d2=defSave();S.binds=d2.binds.map((b,i)=>Object.assign(b,(o.binds||[])[i]||{}))}
   S.slots=defSave().slots.map((s,i)=>{const q=(o.slots||[])[i]||{};return{type:q.type||s.type,lo:Object.assign(s.lo,q.lo||{})}})}}catch(e){}
 S.door=true;S.p2u=true;S.secretStar=true;
 if(!Array.isArray(S.wal)||S.wal.length<4){const o0=Array.isArray(S.wal)?S.wal:[];S.wal=[0,1,2,3].map(i=>o0[i]!=null?o0[i]:(i===0&&typeof S.coins==='number'?S.coins:150))}
-try{const _r=JSON.parse(LS.getItem('fg_save2')||'{}');if(!_r.wal&&typeof _r.coins==='number')S.wal[0]=_r.coins}catch(e){}
+try{const _r=JSON.parse(LS.getItem(SAVEK)||'{}');if(!_r.wal&&typeof _r.coins==='number')S.wal[0]=_r.coins}catch(e){}
 const PETS={cat:{e:'🐱',n:'قطة',fx:{regen:1.2},d:'+1.2% تجدد صحة/ثانية',p:600},dog:{e:'🐶',n:'كلب',fx:{coin:.2},d:'+20% فلوس من الوحوش',p:700},fox:{e:'🦊',n:'ثعلب',fx:{spd:8},d:'+8% سرعة',p:800},rab:{e:'🐰',n:'أرنب',fx:{spd:5,regen:.6},d:'+5% سرعة وتجدد خفيف',p:900},
  tur:{e:'🐢',n:'سلحفاة',fx:{dr:10},d:'-10% ضرر',p:1000},owl:{e:'🦉',n:'بومة',fx:{crit:10},d:'+10% ضربة حرجة',p:1300},dra:{e:'🐉',n:'تنين صغير',fx:{pw:10},d:'+10% قوة',p:1800},oct:{e:'🐙',n:'أخطبوط',fx:{ls:6},d:'+6% امتصاص حياة',p:1600},bot:{e:'🤖',n:'روبوت صغير',fx:{en:20,pw:5},d:'طاقة أسرع +20% وقوة +5%',p:2200}};
 (function(){
@@ -699,7 +700,7 @@ const humanSlots=()=>{const a=[0,1,2,3].filter(i=>S.slots[i].type==='h');return 
 const payAll=n=>(ST('earn',Math.round(n*.6)),0)||humanSlots().forEach(i=>{const pt=petOf(i);S.wal[i]+=Math.max(1,Math.round(n*.6*(1+((pt&&pt.fx.coin)||0))))});
 const cheatsOn=()=>!!(S.master||S.cheatsOn);
 const cheatFor=f=>cheatsOn()&&!!S.cheatP[f.slot];
-function persist(){try{LS.setItem('fg_save2',JSON.stringify(S))}catch(e){}}
+function persist(){try{LS.setItem(SAVEK,JSON.stringify(S))}catch(e){}}
 function worldsBeaten(){try{return WORLD_ORDER.filter(id=>(S.xp&&S.xp[id]&&S.xp[id].k>=1)||(S.ex&&S.ex[id]&&S.ex[id].k[BOSSI]>=1)).length}catch(e){return 99}}
 function itemReq(c,id){const d=CAT[c]&&CAT[c][id];if(!d)return 0;if(d.myth)return 3+Math.floor((d.mi||0)/2);if(d.leg&&d.price>0)return 1+Math.floor((d.li||0)/3);return 0}
 const itemLocked=(c,id)=>!S.master&&itemReq(c,id)>worldsBeaten();
@@ -1855,7 +1856,11 @@ const cCheat=()=>{if(S.cheatsOn)return'✅ الهاكات مفعّلة مسبق�
 const cMap=()=>{if(S.mapMode)return'✅ نمط الخريطة مفتوح مسبقاً';S.mapMode=true;persist();return'🗺️ تم فتح «نمط الخريطة» في قتال البوتات!'};
 const cChat=()=>{const f=!S.chatOn;S.chatOn=true;persist();if(curPanel==='sets')renderSets();return f?'💬 تم فتح زر «الانتقال لمحادثة Claude» في الإعدادات!':'✅ زر «الانتقال لمحادثة Claude» مفتوح مسبقاً — تلقاه في الإعدادات'};
 const cCreator=()=>{const f=!S.creatorOn;S.creatorOn=true;persist();return f?'👑 أهلاً يا صانع اللعبة! انفتحت لك ألقاب صانع اللعبة الخاصة — تلقاها في 🎖 الألقاب':'👑 ألقاب صانع اللعبة مفتوحة عندك من قبل'};
-const CODES={4706331572627790:cCreator,8776065482776578:cChat,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
+function testEnter(){try{const T=JSON.parse(JSON.stringify(S));Object.assign(T,{master:true,mode:true,cheatsOn:true,gifted:true,testMode:true,fin:true,cheatP:[true,true,true,true]});T.cheat=Object.assign({},S.cheat,{god:true});T.wal=[999999,999999,999999,999999];
+  LS.setItem('fg_save_test',JSON.stringify(T));LS.setItem('fg_test','1')}catch(e){toast('❌ ما قدرت أشغّل الوضع التجريبي');return}setTimeout(()=>location.reload(),1800)}
+function testExit(){LS.removeItem('fg_test');toast('🔙 رجعت لحفظك الحقيقي…');setTimeout(()=>location.reload(),900)}
+const cTest=()=>{if(TESTM){testExit();return'🔙 طلعت من الوضع التجريبي — ترجع لحفظك الحقيقي مثل ما كان'}testEnter();return'🧪 الوضع التجريبي اشتغل! كل شي مفتوح وما تنضرب — وما ينحفظ شي منه في حفظك الحقيقي. لحظة وتنفتح اللعبة…'};
+const CODES={7688896900910053:cTest,4706331572627790:cCreator,8776065482776578:cChat,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
 const RIDDLES=[['🤖 يفتح وضع قتال البوتات','ليس لي قلب ولا دم، لا أتعب ولا أنام، وأقاتلك بتروسي وأسلاكي. من أنا؟'],['💚 يعطيك سلاح الهكر','أُمطر أحرفاً خضراء على الشاشة، ولي فيلم شهير باسمي، وسلاحي يخرج من الأصفار والآحاد. من أنا؟'],['💰 يعطيك 1000 فلوس','مستدير وصغير ولست كرة، أرنّ في الجيب، ولا يشتري أحدٌ شيئاً بدوني. من أنا؟']];
 $('riddleBtn').onclick=()=>{const b=$('riddles');b.style.display=b.style.display==='block'?'none':'block';b.innerHTML=RIDDLES.map(x=>`<div class="rd"><b>${x[0]}</b><br>${x[1]}</div>`).join('')+'<div class="rd" style="opacity:.7">👑 والكود الكبير... لا لغز له، فقط من يعرفه.</div>'};
 $('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),k=hsh(norm($('codeIn').value));const fn=CODES[k];ensureAudio();
@@ -3654,6 +3659,9 @@ THEMES.onl=genCfg(99,{sc:[0,3,5,7,10,12],root:110,tempo:120,wv:'sawtooth',bw:'tr
 const _nmNR=newRound;newRound=function(){const r=_nmNR();try{if(curMode==='duel'||curMode==='ffa')startMusic(120+round*7+(arena||'').length*3)}catch(_){}return r};
 
 })()}catch(e){console.error('nm',e)}
+if(TESTM){const tb=document.createElement('div');tb.id='testB';tb.style.cssText='position:absolute;left:10px;bottom:10px;z-index:40;background:#2a0a4add;border:2px solid #c06aff;border-radius:14px;padding:5px 10px;color:#fff;font:bold 14px Tahoma;display:flex;gap:8px;align-items:center';
+ tb.innerHTML='🧪 وضع تجريبي — ما ينحفظ شي <button class="b xs" style="background:#e8452c">🔙 اطلع</button>';tb.querySelector('button').onclick=()=>{ensureAudio&&ensureAudio();testExit()};stage.appendChild(tb);
+ setInterval(()=>{tb.style.display=phase==='menu'?'flex':'none'},400)}
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
