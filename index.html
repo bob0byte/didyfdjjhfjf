@@ -3203,6 +3203,7 @@ function trIn(p){const K=TR.keys,T=TR.tch[p.sl]||{};let l,r,j;
   return{l:l||T.l,r:r||T.r,j:j||T.j}}
 function trStep(){if(TR.edit)return;TR.t++;if(TR.msgT>0)TR.msgT--;if(TR.flash>0)TR.flash--;if(TR.win||TR.resetting)return;
   for(const p of TR.ps)if(p.dead&&TR.ps.length>1&&++p.dt>45)Object.assign(p,trMk(p.sl));
+  if(TR.ps.length>1)for(const p of TR.ps){if(!p.inD){p.jw=1;continue}const k=trIn(p);if(k.j&&!p.jw){const d=TR.o.find(o=>o.k==='door'&&!o.fake);p.inD=false;p.x=Math.max(0,d.x-30);p.y=d.y+d.h-p.h;p.vx=0;p.vy=-6;p.og=false;p.helpT=60;TR.msg='🤝 '+pname(p.sl)+' طلع يساعد!';TR.msgT=60}p.jw=k.j?1:0}
   const A=trAct();if(!A.length)return;
   for(const p of A){const k=trIn(p);let ax=(k.r?1:0)-(k.l?1:0);if(TR.rev)ax=-ax;if(ax)p.f=ax;p.vx=ax*4.2;p.vy=Math.min(p.vy+.7,16);if(k.j&&p.og){p.vy=-12.5;p.og=false;try{snd('swing')}catch(_){}}}
   const cx=Math.max(...A.map(p=>p.x+p.w/2)),near=(x0,d)=>A.some(p=>Math.abs(x0-(p.x+p.w/2))<d);
@@ -3220,7 +3221,7 @@ function trStep(){if(TR.edit)return;TR.t++;if(TR.msgT>0)TR.msgT--;if(TR.flash>0)
   for(const p of A)p.pcx=p.x+p.w/2;
   if(TR.resetting)return;
   const so=trSolids();
-  for(const p of trAct()){
+  for(const p of trAct()){if(p.helpT>0)p.helpT--;
     p.x+=p.vx;for(const s of so)if(trHit(p,s)){if(p.vx>0)p.x=s.x-p.w;else if(p.vx<0)p.x=s.x+s.w}
     p.x=Math.max(0,Math.min(960-p.w,p.x));
     p.y+=p.vy;p.og=false;p.on=null;for(const s of so)if(trHit(p,s)){if(p.vy>0){p.y=s.y-p.h;p.vy=0;p.og=true;p.on=s}else if(p.vy<0){p.y=s.y+s.h;p.vy=0}}
@@ -3232,7 +3233,7 @@ function trStep(){if(TR.edit)return;TR.t++;if(TR.msgT>0)TR.msgT--;if(TR.flash>0)
       if(o.k==='cl'&&o.fall&&trHit(pr,o)){trDie(p);break}
       if(o.k==='saw'&&o.act){const nx=Math.max(pr.x,Math.min(o.x,pr.x+pr.w)),ny=Math.max(pr.y,Math.min(o.y,pr.y+pr.h));if(Math.hypot(nx-o.x,ny-o.y)<o.r-2){trDie(p);break}}
       if(o.k==='door'&&o.tx==null&&trHit(pr,o)){if(o.fake){o.k='spk';o.at=null;o.y=TRG;o.h=0;o.H=56;o.x-=6;o.w=48;trDie(p);TR.msg='🚪❌ باب مزيف!';break}
-        p.inD=true;try{snd('coin')}catch(_){}if(TR.ps.length>1&&!TR.ps.every(q=>q.inD)){TR.msg=pname(p.sl)+' وصل الباب 🚪 — انتظروا الباقي';TR.msgT=70}break}}
+        if(p.helpT>0)break;p.inD=true;p.jw=1;try{snd('coin')}catch(_){}if(TR.ps.length>1&&!TR.ps.every(q=>q.inD)){TR.msg=pname(p.sl)+' وصل 🚪 — اضغط ⬆ إذا تبي تطلع تساعد';TR.msgT=90}break}}
     if(TR.resetting)return}
   if(TR.ps.every(q=>q.inD))trWin()}
 function trDrawP(x,p){if(p.inD)return;if(p.dead){if(TR.ps.length>1){x.globalAlpha=.35}else if(TR.t%6>=3)return}
