@@ -264,7 +264,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div id="menuBtns">
     <button class="b" data-go="duel">⚔️ قتال 1 ضد 1</button>
     <button class="b" data-go="onl" style="background:linear-gradient(#1fa37f,#11735a)">🌐 أونلاين مع صاحبك</button>
-    <button class="b dk" data-go="modeP" id="bModeBtn">🤖 قتال البوتات 🔒</button><button class="b" id="cookBtn" style="background:linear-gradient(90deg,#5a0a0a,#1a0505);box-shadow:0 0 0 2px #a33 inset">👻 مطبخ منتصف الليل</button>
+    <button class="b dk" data-go="modeP" id="bModeBtn">🤖 قتال البوتات 🔒</button>
     <button class="b alt" data-go="chars">👤 الشخصيات</button>
     <button class="b gr" data-go="shop">🛒 المتجر</button>
     <button class="b alt" data-go="upg">⚡ متجر التطويرات</button>
@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 51</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 52</div>
 </div></div>
 </div></div>
 
@@ -4210,7 +4210,6 @@ const _ra=renderAch;renderAch=function(){if(achTab==='n'){achTab='a';try{_ra.cal
     $('ach').querySelectorAll('.tabs [data-at]').forEach(b=>{if(achTab==='n'&&b.dataset.at!=='n'){b.classList.remove('gr');b.classList.add('dk')}})}catch(e){}};
 })()}catch(e){console.error('xp',e)}
 
-try{(function(){const b=document.getElementById('cookBtn');if(!b)return;b.addEventListener('click',e=>{e.stopPropagation();const u=/github\.io$/.test(location.hostname)?'cook.html':'https://claude.ai/artifact/TqHob1EotjFpuoNKseyBbE';try{const w=window.open(u,'_blank');if(!w)location.href=u}catch(_){location.href=u}})})()}catch(e){}
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
