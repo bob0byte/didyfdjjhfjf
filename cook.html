@@ -66,10 +66,10 @@ const FIGHT_URL=/github\.io$/.test(location.hostname)?'index.html':'https://clau
 const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const MOB=matchMedia('(pointer:coarse)').matches;
-const RW=MOB?320:400,RH=MOB?180:225;
-const buf=document.createElement('canvas');buf.width=RW;buf.height=RH;const bctx=buf.getContext('2d');
-const img=bctx.createImageData(RW,RH),pix=new Uint32Array(img.data.buffer);
-const zb=new Float32Array(RW);
+const QS=[[320,180],[480,270],[640,360]],QN=['منخفضة','متوسطة','عالية'];let Q=1,RW=480,RH=270;
+const buf=document.createElement('canvas');const bctx=buf.getContext('2d');let img,pix,zb,FLM;
+function setQ(q){Q=Math.max(0,Math.min(2,q));[RW,RH]=QS[Q];buf.width=RW;buf.height=RH;img=bctx.createImageData(RW,RH);pix=new Uint32Array(img.data.buffer);zb=new Float32Array(RW);
+  FLM=new Float32Array(RW*RH);const cx=RW/2,cy=RH*.54,rr=RW*.26;for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const d=Math.hypot(x-cx,(y-cy)*1.15),t=d/rr;FLM[y*RW+x]=Math.max(0,1-t*t)**1.3+.12*Math.max(0,1-d/(RW*.55))}}
 let DPR=1,VW=0,VH=0;
 function fit(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
 addEventListener('resize',fit);fit();
@@ -78,6 +78,7 @@ addEventListener('resize',fit);fit();
 let SV;try{SV=JSON.parse(localStorage.getItem('mk_save'))}catch(e){}
 if(!SV)SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};
 const persist=()=>{try{localStorage.setItem('mk_save',JSON.stringify(SV))}catch(e){}};
+if(SV.q==null)SV.q='a';setQ(SV.q==='a'?(MOB?1:2):SV.q);
 
 /* ---------- audio ---------- */
 let AC=null,MG=null,drone=null;
@@ -129,8 +130,9 @@ function solid(x,y){if(x<0||y<0||x>=MW||y>=MH)return true;const c=M[y][x];if(c==
 const ROOM=(x,y)=>x<=9&&y<=9?'المطبخ':x<=9?'الصالة':x<=12?'الممر':y<=4?'غرفة المولد':y<=9?'غرفة الكاميرات':x>=21?'المخزن السري':'المخزن';
 
 /* ---------- textures ---------- */
-const TS=32;
-function mkTex(fn){const c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d');fn(g);return g.getImageData(0,0,TS,TS).data}
+const TS=32,TT=64;
+function mkTex(fn,nz){const c=document.createElement('canvas');c.width=c.height=TT;const g=c.getContext('2d');g.scale(2,2);fn(g);const d=g.getImageData(0,0,TT,TT).data;const k=nz==null?9:nz;
+  for(let i=0;i<TT*TT;i++){const n=(Math.random()-.5)*k,x=i%TT,y=i/TT|0;const e=(x===0||y===0)?-10:(x===TT-1||y===TT-1)?-18:0;for(let j=0;j<3;j++)d[i*4+j]=Math.max(0,Math.min(255,d[i*4+j]+n+e))}return d}
 function grime(g,n,a){for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*a})`;g.fillRect(Math.random()*TS|0,Math.random()*TS|0,1+Math.random()*3|0,1+Math.random()*4|0)}}
 const TX={
  '#':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.strokeStyle='#8a877c';for(let i=0;i<=TS;i+=8){g.beginPath();g.moveTo(0,i);g.lineTo(TS,i);g.stroke();g.beginPath();g.moveTo(i,0);g.lineTo(i,TS);g.stroke()}grime(g,60,.25);g.fillStyle='rgba(90,10,10,.35)';g.fillRect(20,18,2,9)}),
@@ -147,11 +149,22 @@ const TX={
  'M':mkTex(g=>{g.fillStyle='#222';g.fillRect(0,0,TS,TS);for(let i=0;i<4;i++){const x=2+(i%2)*15,y=3+(i>>1)*12;g.fillStyle='#0a3';g.fillRect(x,y,13,10);g.fillStyle='rgba(0,0,0,.4)';for(let k=0;k<10;k+=2)g.fillRect(x,y+k,13,1)}g.fillStyle='#444';g.fillRect(0,27,TS,5)}),
  'X':mkTex(g=>{g.fillStyle='#2a2a2a';g.fillRect(0,0,TS,TS);g.fillStyle='#444';g.fillRect(3,6,26,26);g.fillStyle='#0c0';g.fillRect(8,1,16,5);g.fillStyle='#fff';g.fillRect(10,2,12,3);g.fillStyle='#888';g.fillRect(4,18,24,2)})
 };
-const TXI={};for(const k in TX){const d=TX[k],a=new Uint8Array(TS*TS*3);for(let i=0;i<TS*TS;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}TXI[k]=a}
+TX.kw=mkTex(g=>{g.fillStyle='#d6d4cc';g.fillRect(0,0,TS,TS);g.fillStyle='#e8e6de';g.fillRect(2,2,13,13);g.fillRect(17,17,13,13);g.fillStyle='#8a877e';g.fillRect(0,0,TS,1);g.fillRect(0,0,1,TS);g.fillRect(0,16,TS,1);g.fillRect(16,0,1,TS);grime(g,25,.18)},10);
+TX.kd=mkTex(g=>{g.fillStyle='#2c2c32';g.fillRect(0,0,TS,TS);g.fillStyle='#34343c';g.fillRect(2,2,13,13);g.fillRect(17,17,13,13);g.fillStyle='#15151a';g.fillRect(0,0,TS,1);g.fillRect(0,0,1,TS);g.fillRect(0,16,TS,1);g.fillRect(16,0,1,TS);grime(g,20,.3)},10);
+TX.hw=mkTex(g=>{for(let i=0;i<4;i++){g.fillStyle=['#7a4a2a','#6e4224','#835232','#74462a'][i];g.fillRect(0,i*8,TS,8);g.fillStyle='#3e2210';g.fillRect(0,i*8,TS,1);g.fillRect((i*13+5)%TS,i*8,1,8);g.fillStyle='rgba(0,0,0,.15)';for(let k=0;k<5;k++)g.fillRect(Math.random()*TS,i*8+2+Math.random()*5,4+Math.random()*8,1)}},12);
+TX.sr=mkTex(g=>{g.fillStyle='#3a1412';g.fillRect(0,0,TS,TS);g.fillStyle='#4a1c18';g.fillRect(1,1,14,14);g.fillRect(17,1,14,14);g.fillRect(1,17,14,14);g.fillRect(17,17,14,14);g.fillStyle='rgba(90,0,0,.6)';g.beginPath();g.ellipse(20,22,6,3,.4,0,7);g.fill();grime(g,50,.4)},14);
+TX.cn=mkTex(g=>{g.fillStyle='#4a4e48';g.fillRect(0,0,TS,TS);grime(g,120,.22);g.fillStyle='rgba(0,0,0,.35)';g.fillRect(0,0,TS,1);g.fillRect(0,0,1,TS);g.strokeStyle='rgba(0,0,0,.3)';g.beginPath();g.moveTo(4,20);g.lineTo(12,24);g.lineTo(15,31);g.stroke()},18);
+TX.cl=mkTex(g=>{g.fillStyle='#3a3a3e';g.fillRect(0,0,TS,TS);g.fillStyle='#444448';g.fillRect(1,1,30,30);g.fillStyle='#222226';g.fillRect(0,0,TS,1);g.fillRect(0,0,1,TS);grime(g,30,.2);g.fillStyle='rgba(60,40,10,.25)';g.beginPath();g.arc(22,10,5,0,7);g.fill()},10);
+TX.lp=mkTex(g=>{g.fillStyle='#fff6d8';g.fillRect(0,0,TS,TS);g.fillStyle='#ffe9a8';for(let x=2;x<TS;x+=6)g.fillRect(x,0,2,TS)},4);
+const TXI={};for(const k in TX){const d=TX[k],a=new Uint8Array(TT*TT*3);for(let i=0;i<TT*TT;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}TXI[k]=a}
 
 /* ---------- sprites ---------- */
 const SPW=32,SPH=48;
-function mkSpr(fn,w,h){w=w||SPW;h=h||SPH;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const d=g.getImageData(0,0,w,h).data;return{w,h,d}}
+function mkSpr(fn,w,h){w=w||SPW;h=h||SPH;const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const g=c.getContext('2d');g.scale(2,2);fn(g,w,h);
+  // soft rim shading: darken pixels near transparent edge
+  const d=g.getImageData(0,0,w*2,h*2).data,W2=w*2,H2=h*2,o=new Uint8ClampedArray(d);for(let y=0;y<H2;y++)for(let x=0;x<W2;x++){const i=(y*W2+x)*4;if(d[i+3]<40)continue;
+    const ed=(x>0&&d[i-1]<40)||(x<W2-1&&d[i+7]<40)||(y>0&&d[i-W2*4+3]<40)||(y<H2-1&&d[i+W2*4+3]<40);const sh=ed?.55:1-.18*(y/H2);for(let j=0;j<3;j++)o[i+j]=d[i+j]*sh}
+  return{w:W2,h:H2,d:o}}
 function person(g,shirt,face,extra){g.fillStyle='#1a1a1a';g.fillRect(11,30,4,18);g.fillRect(17,30,4,18);g.fillStyle=shirt;g.fillRect(8,14,16,18);g.fillRect(5,15,4,12);g.fillRect(23,15,4,12);
   g.fillStyle=face;g.beginPath();g.arc(16,8,6.5,0,7);g.fill();if(extra)extra(g)}
 const SP={
@@ -483,25 +496,38 @@ function ending(k){if(NET.role==='host'&&NET.inGame)NET.send({t:'end',k});SV.end
   s.innerHTML=`<h1>${e[0]}</h1><div class="txt">${e[1]}</div><div class="sub" style="margin:10px">النهايات اللي فتحتها: ${Object.keys(SV.end).length}/4</div><button class="b g" id="eM">🏠 القائمة</button>`;$('eM').onclick=()=>{s.classList.remove('on');menu()}}
 
 /* ---------- rendering ---------- */
-const COL=new Float32Array(RW);for(let x=0;x<RW;x++){const t=Math.abs(x-RW/2)/(RW*.27);COL[x]=Math.max(0,1-t*t)}
-function bright(d,sx){let v=G.amb*Math.exp(-d*(G.st.night?.2:.06));if(P.flash)v+=COL[sx]*1.7/(1+d*d*.07);return v>1.15?1.15:v}
+function bright(d,sx,sy){let v=G.amb*Math.exp(-d*(G.st.night?.2:.06));if(P.flash)v+=FLM[(sy==null?RH>>1:sy)*RW+sx]*1.7/(1+d*d*.07);return v>1.15?1.15:v}
+const BAY=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v=>(v/16-.5)*.035);let FTG=null;
+function ftGrid(){FTG=[];for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const r=ROOM(x,y);FTG.push(r==='المطبخ'?((x+y)&1?TXI.kw:TXI.kd):r==='الصالة'?TXI.hw:r==='المخزن السري'?TXI.sr:TXI.cn)}}
+const SHADOWED=new Set(['cust','cust2','old','faceless','seven','mon','chef','fake0','fake1','fake2','table','shadow']);
 function floorCol(x,y){const fx=Math.floor(x),fy=Math.floor(y);const r=ROOM(fx,fy);
   if(r==='المطبخ')return (fx+fy)&1?[200,200,195]:[40,40,45];if(r==='الصالة')return [110+((fx*7+fy*3)%3)*10,70,40];if(r==='المخزن السري')return[60,20,18];return [70,74,68]}
 function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P.a),pl=.66,plx=-sa*pl,ply=ca*pl;
-  const sh=G.shake>0?(Math.random()-.5)*G.shake:0;const hor=h2+Math.round(sh);
+  if(!FTG)ftGrid();const sh=G.shake>0?(Math.random()-.5)*G.shake:0;const hor=h2+Math.round(sh*H/225);
+  const amb=G.amb,kf=st.night?.2:.06,fl=P.flash,night=st.night,lampOn=G.power&&amb>.2,pool=lampOn?(night?.6:.25):0,CL=TXI.cl,LP=TXI.lp;
+  const fogR=night?7:0,fogG=night?8:0,fogB=night?14:0;
   // floor & ceiling
   const r0x=ca-plx,r0y=sa-ply,r1x=ca+plx,r1y=sa+ply;
   for(let y=0;y<H;y++){const isF=y>hor;const p=isF?y-hor:hor-y;if(p===0)continue;const rd=(.5*H)/p;const stx=rd*(r1x-r0x)/W,sty=rd*(r1y-r0y)/W;let fx=P.x+rd*r0x,fy=P.y+rd*r0y;const row=y*W;
-    for(let x=0;x<W;x++,fx+=stx,fy+=sty){let r,g,b;if(isF){const c=floorCol(fx,fy);r=c[0];g=c[1];b=c[2]}else{const lx=fx-Math.floor(fx),ly=fy-Math.floor(fy);const lamp=G.power&&(Math.floor(fx)%3===1&&Math.floor(fy)%3===1)&&lx>.3&&lx<.7&&ly>.3&&ly<.7;if(lamp&&G.amb>.2){pix[row+x]=0xffc8f0ff;continue}r=55;g=55;b=60}
-      const v=bright(rd,x);pix[row+x]=0xff000000|((b*v)&255)<<16|((g*v)&255)<<8|((r*v)&255)}}
+    const base=amb*Math.exp(-rd*kf),fla=fl?1.7/(1+rd*rd*.07):0,by=(y&3)*4;
+    for(let x=0;x<W;x++,fx+=stx,fy+=sty){const ix=Math.floor(fx),iy=Math.floor(fy),lx=fx-ix,ly=fy-iy,o=(((ly*TT)|0)*TT+((lx*TT)|0))*3;let T;
+      if(isF){T=(ix>=0&&iy>=0&&ix<MW&&iy<MH)?FTG[iy*MW+ix]:TXI.cn}
+      else{if(ix%3===1&&iy%3===1&&lx>.28&&lx<.72&&ly>.28&&ly<.72){if(lampOn){pix[row+x]=G.flick>0&&Math.random()<.3?0xff203040:0xffc8f0ff;continue}T=CL}else T=CL}
+      let v=base+BAY[by+(x&3)];if(pool){const dx=(ix%3===1?lx-.5:ix%3===0?lx-1.5:lx+.5),dy=(iy%3===1?ly-.5:iy%3===0?ly-1.5:ly+.5),dd=dx*dx+dy*dy;if(dd<2.4)v+=pool*(1-dd/2.4)*(1-dd/2.4)}
+      if(fla)v+=FLM[row+x]*fla;if(v>1.2)v=1.2;const fo=v<1?1-v:0;
+      pix[row+x]=0xff000000|((T[o+2]*v+fogB*fo)&255)<<16|((T[o+1]*v+fogG*fo)&255)<<8|((T[o]*v+fogR*fo)&255)}}
   // walls
   for(let x=0;x<W;x++){const cx=2*x/W-1,rx=ca+plx*cx,ry=sa+ply*cx;let mx=Math.floor(P.x),my=Math.floor(P.y);const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);let stx,sty,sdx,sdy;
     if(rx<0){stx=-1;sdx=(P.x-mx)*ddx}else{stx=1;sdx=(mx+1-P.x)*ddx}if(ry<0){sty=-1;sdy=(P.y-my)*ddy}else{sty=1;sdy=(my+1-P.y)*ddy}
     let side=0,c='#',n=0;while(n++<64){if(sdx<sdy){sdx+=ddx;mx+=stx;side=0}else{sdy+=ddy;my+=sty;side=1}if(mx<0||my<0||mx>=MW||my>=MH){c='Z';break}const t=M[my][mx];if(t!=='.'){const dr=door(mx,my);if(dr&&dr.open)continue;c=t;break}}
     const pd=side===0?(sdx-ddx):(sdy-ddy);zb[x]=pd;const lh=H/pd;let ds=Math.round(-lh/2+hor),de=Math.round(lh/2+hor);
-    let wx=side===0?P.y+pd*ry:P.x+pd*rx;wx-=Math.floor(wx);let tx=Math.floor(wx*TS);if(side===0&&rx>0||side===1&&ry<0)tx=TS-1-tx;
-    const T=TXI[c]||TXI['#'];const v=bright(pd,x)*(side?.78:1);const ys=Math.max(0,ds),ye=Math.min(H-1,de);const step=TS/lh;let tp=(ys-ds)*step;
-    for(let y=ys;y<=ye;y++,tp+=step){const ty=Math.min(TS-1,tp|0),o=(ty*TS+tx)*3;pix[y*W+x]=0xff000000|((T[o+2]*v)&255)<<16|((T[o+1]*v)&255)<<8|((T[o]*v)&255)}}
+    let wx=side===0?P.y+pd*ry:P.x+pd*rx;const wy=side===0?P.x+pd*rx:P.y+pd*ry;wx-=Math.floor(wx);let tx=Math.floor(wx*TT);if(side===0&&rx>0||side===1&&ry<0)tx=TT-1-tx;
+    const T=TXI[c]||TXI['#'];const sd=side?.78:1;let base=amb*Math.exp(-pd*kf);
+    if(pool){const hx=side===0?mx+(rx<0?1:0):P.x+pd*rx,hy=side===1?my+(ry<0?1:0):P.y+pd*ry;const lxp=Math.round((hx-1.5)/3)*3+1.5,lyp=Math.round((hy-1.5)/3)*3+1.5,dd=(hx-lxp)**2+(hy-lyp)**2;if(dd<4)base+=pool*.6*(1-dd/4)}
+    const fla=fl?1.7/(1+pd*pd*.07):0;const ys=Math.max(0,ds),ye=Math.min(H-1,de);const step=TT/lh;let tp=(ys-ds)*step;
+    for(let y=ys;y<=ye;y++,tp+=step){const ty=Math.min(TT-1,tp|0),o=(ty*TT+tx)*3;let v=base+BAY[(y&3)*4+(x&3)];if(fla)v+=FLM[y*W+x]*fla;
+      const e=ty<TT-1-ty?ty:TT-1-ty;if(e<9)v*=.62+e*.042;v*=sd;if(v>1.2)v=1.2;const fo=v<1?1-v:0;
+      pix[y*W+x]=0xff000000|((T[o+2]*v+fogB*fo)&255)<<16|((T[o+1]*v+fogG*fo)&255)<<8|((T[o]*v+fogR*fo)&255)}}
   // sprites
   const sl=[];for(const s of G.sprites)sl.push(s);if(G.mon&&!(G.mon.hide>0))sl.push({x:G.mon.x,y:G.mon.y,s:'mon',big:1.15});if(NET.inGame){const o=P===PL[0]?PL[1]:PL[0];sl.push({x:o.x,y:o.y,s:'chef'})}
   for(const s of sl)s._d=(s.x-P.x)**2+(s.y-P.y)**2;sl.sort((a,b)=>b._d-a._d);
@@ -509,11 +535,20 @@ function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P
   for(const s of sl){if(s.dark&&!P.flash)continue;const sp=SP[s.s];if(!sp)continue;const dx=s.x-P.x,dy=s.y-P.y;const tX=inv*(sa*dx-ca*dy),tY=inv*(-ply*dx+plx*dy);if(tY<=.15)continue;
     const scx=Math.round(W/2*(1+tX/tY));const shh=Math.abs(H/tY)*(s.big||1),sw=shh*sp.w/sp.h;const bot=Math.round(hor+H/tY/2);const top=bot-shh;
     const x0=Math.max(0,Math.round(scx-sw/2)),x1=Math.min(W-1,Math.round(scx+sw/2));const em=EMIS.has(s.s);
-    for(let x=x0;x<=x1;x++){if(tY>=zb[x])continue;const u=Math.floor((x-(scx-sw/2))/sw*sp.w);if(u<0||u>=sp.w)continue;const v=bright(tY,x);
+    // blob shadow on floor
+    if(SHADOWED.has(s.s)&&s.s!=='shadow'){const rw=sw*.42,rh=Math.max(1,sw*.09);for(let y=Math.max(0,Math.round(bot-rh));y<=Math.min(H-1,Math.round(bot+rh));y++){const yy=(y-bot)/rh;for(let x=Math.max(0,Math.round(scx-rw));x<=Math.min(W-1,Math.round(scx+rw));x++){if(tY>=zb[x])continue;const xx=(x-scx)/rw,q=xx*xx+yy*yy;if(q>1)continue;const k=.45+.55*q,i=y*W+x,c=pix[i];pix[i]=0xff000000|(((c>>16)&255)*k)<<16|(((c>>8)&255)*k)<<8|((c&255)*k)}}}
+    const base=amb*Math.exp(-tY*kf),fla=fl?1.7/(1+tY*tY*.07):0;
+    for(let x=x0;x<=x1;x++){if(tY>=zb[x])continue;const u=Math.floor((x-(scx-sw/2))/sw*sp.w);if(u<0||u>=sp.w)continue;
       const ya=Math.max(0,Math.round(top)),yb=Math.min(H-1,bot);for(let y=ya;y<yb;y++){const vv=Math.floor((y-top)/shh*sp.h);if(vv<0||vv>=sp.h)continue;const o=(vv*sp.w+u)*4;const a=sp.d[o+3];if(a<40)continue;
-        let r=sp.d[o],g=sp.d[o+1],b=sp.d[o+2];let lv=v;if(em&&(r>200&&g<60||r>220&&g>220&&b>220||s.s==='jar'&&g>150))lv=1;if(s.s==='shadow')lv=Math.min(1,lv+.2);
+        let r=sp.d[o],g=sp.d[o+1],b=sp.d[o+2];let lv=base+(fla?FLM[y*W+x]*fla:0);if(lv>1.15)lv=1.15;if(em&&(r>200&&g<60||r>220&&g>220&&b>220||s.s==='jar'&&g>150))lv=1;if(s.s==='shadow')lv=Math.min(1,lv+.2);
         pix[y*W+x]=0xff000000|((b*lv)&255)<<16|((g*lv)&255)<<8|((r*lv)&255)}}}
   bctx.putImageData(img,0,0)}
+let VIG=null,VIGK='',GRN=null;
+function post(){const W=VW,H=VH,k=W+'x'+H+(G&&G.st.night?'n':'d');if(VIGK!==k){VIGK=k;VIG=ctx.createRadialGradient(W/2,H*.52,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.56);const n=G&&G.st.night;VIG.addColorStop(0,'rgba(0,0,0,0)');VIG.addColorStop(1,n?'rgba(0,0,0,.72)':'rgba(0,0,0,.4)')}
+  ctx.fillStyle=VIG;ctx.fillRect(0,0,W,H);
+  if(Q>=1){if(!GRN){GRN=[];for(let k=0;k<3;k++){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);GRN.push(ctx.createPattern(c,'repeat'))}}
+    ctx.save();ctx.globalAlpha=G&&G.st.night?.055:.03;ctx.globalCompositeOperation='overlay';ctx.fillStyle=GRN[Math.random()*3|0];ctx.translate(Math.random()*128|0,Math.random()*128|0);ctx.fillRect(-128,-128,W+256,H+256);ctx.restore()}
+  if(G&&G.st.night&&!G.power){ctx.fillStyle='rgba(10,20,60,.12)';ctx.fillRect(0,0,W,H)}}
 function drawCam(){const W=VW,H=VH;ctx.fillStyle='#020802';ctx.fillRect(0,0,W,H);const s=Math.min(W/(MW+2),(H-60)/(MH+2)),ox=(W-MW*s)/2,oy=40;
   if(!G.power){ctx.fillStyle='#0a0';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('📡 لا إشارة — الكهرباء طافية',W/2,H/2);for(let i=0;i<400;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.2})`;ctx.fillRect(Math.random()*W,Math.random()*H,2,2)}return}
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=M[y][x],d=door(x,y);ctx.fillStyle=c==='.'||d&&d.open?'#0b2a0b':d?'#3a2':'#041204';if(c!=='.'&&!d&&'FCSPBGMX'.includes(c))ctx.fillStyle='#1a4a1a';ctx.fillRect(ox+x*s,oy+y*s,s-1,s-1)}
@@ -546,7 +581,7 @@ function hud(){const W=VW,H=VH,st=G.st;ctx.direction='rtl';ctx.textAlign='right'
   // vignette
   const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,st.night?'rgba(0,0,0,.75)':'rgba(0,0,0,.3)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
   if(G.mon&&!(G.mon.hide>0)){const d=Math.hypot(G.mon.x-P.x,G.mon.y-P.y);if(d<5){ctx.fillStyle=`rgba(120,0,0,${(5-d)/5*.35})`;ctx.fillRect(0,0,W,H)}}}
-function drawDead(){const W=VW,H=VH;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const s=Math.min(W,H)/48*1.6;const sp=SP.mon;const t=(G.deadT=(G.deadT||0)+1);
+function drawDead(){const W=VW,H=VH;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const sp=SP.mon;const s=Math.min(W,H)/sp.h*1.6;const t=(G.deadT=(G.deadT||0)+1);
   ctx.save();ctx.translate(W/2+(Math.random()-.5)*20,H/2+(Math.random()-.5)*20+H*.25);ctx.scale(s*(1+t*.01),s*(1+t*.01));
   const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;const id=new ImageData(new Uint8ClampedArray(sp.d),sp.w,sp.h);c.getContext('2d').putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-sp.w/2,-sp.h*.8);ctx.restore();
   if(t%6<3){ctx.fillStyle='rgba(255,0,0,.25)';ctx.fillRect(0,0,W,H)}}
@@ -559,7 +594,8 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   else acc=0;
   if(mode==='dead'){drawDead();return}
   if(mode==='cam'){if(G.mon&&!NET.inGame)monUpdate(dt*.6);drawCam();return}
-  render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,0,0,VW,VH);hud()}
+  render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,0,0,VW,VH);post();hud();autoQ(dt)}
+let fEMA=1/60,fSlow=0;function autoQ(dt){if(SV.q!=='a'||mode!=='play')return;fEMA=fEMA*.95+dt*.05;if(fEMA>1/34){fSlow+=dt;if(fSlow>3&&Q>0){setQ(Q-1);fSlow=0;fEMA=1/60;msg('🎨 خففنا الجودة شوي عشان ما تعلق',150)}}else fSlow=Math.max(0,fSlow-dt)}
 function menuBg(t){const W=VW,H=VH;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
 
 /* ---------- menus ---------- */
@@ -571,15 +607,16 @@ function menu(){if(NET.role==='host'&&NET.inGame)NET.send({t:'menu'});mode='menu
   <button class="b" id="mN" style="background:#123a5a;box-shadow:0 0 0 2px #4aa8ff inset">🤝 العب مع صاحبك (أونلاين)</button><br><button class="b g" id="mC">${SV.st>0&&SV.st<STAGES.length?'▶ كمّل — المرحلة '+(SV.st+1):'▶ ابدأ اللعبة'}</button>`;
   if(SV.max>0)h+=`<div style="margin:6px">${STAGES.map((s,i)=>`<button class="b sm ${i<=SV.max?'d':'d'}" ${i<=Math.min(SV.max,STAGES.length-1)?'':'disabled style="opacity:.35"'} data-st="${i}">${i+1}. ${s.n}</button>`).join('')}</div>`;
   h+=`<div class="sub">📜 الأوراق: ${SV.notes.length}/4 · 🏁 النهايات: ${ec}/4 ${['good','bad','secret','myst'].map(k=>SV.end[k]?{good:'🌅',bad:'🌑',secret:'🗝️',myst:'❓'}[k]:'🔒').join(' ')} · 💰 ${SV.coins}</div>
-  <div style="margin-top:12px"><button class="b d sm" id="mR">🗑️ ابدأ من جديد</button><a class="b d sm" href="${FIGHT_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">⚔️ حلبة الأساطير</a></div>
+  <div style="margin-top:12px"><button class="b d sm" id="mR">🗑️ ابدأ من جديد</button><button class="b d sm" id="mQ">🎨 الجودة: ${SV.q==='a'?'تلقائي ('+QN[Q]+')':QN[SV.q]}</button><a class="b d sm" href="${FIGHT_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">⚔️ حلبة الأساطير</a></div>
   <div class="sub" style="margin-top:10px;max-width:520px">🎧 العبها بسماعات عشان تسمع الأصوات من وين تجي.<br>${MOB?'📱 اليسار للمشي · اسحب يمين الشاشة عشان تلتفت · ✋ تفاعل · 🔦 كشاف':'⌨️ WASD مشي · الماوس للالتفات · E تفاعل · F كشاف'}</div>`;
   m.innerHTML=h;m.classList.add('on');
+  $('mQ').onclick=()=>{const o=['a',2,1,0],i=(o.indexOf(SV.q)+1)%4;SV.q=o[i];setQ(SV.q==='a'?(MOB?1:2):SV.q);persist();menu()};
   $('mC').onclick=()=>{au();startStage(Math.min(SV.st,STAGES.length-1))};$('mN').onclick=()=>{au();netPanel()};
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{au();startStage(+b.dataset.st)});
   $('mR').onclick=()=>{if(confirm('أكيد تبي تمسح التقدم كله؟')){SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};persist();menu()}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!NET.inGame)pauseGame()});
 menu();requestAnimationFrame(loop);
-window.__mk={get G(){return G},P,SV,newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
+window.__mk={render,get G(){return G},P,SV,newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
 </body>
 </html>
