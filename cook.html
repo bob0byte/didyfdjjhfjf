@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مطبخ منتصف الليل">
+<meta name="theme-color" content="#000000">
+<title>مطبخ منتصف الليل 👻</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:#eee;touch-action:none}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+.ov{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(#2a0a0a,#000 75%);z-index:20;text-align:center;padding:16px;overflow:auto}
+.ov.on{display:flex}
+h1{font-size:clamp(30px,7vw,58px);margin:6px;color:#ff4a4a;text-shadow:0 0 18px #f00,0 0 4px #000;letter-spacing:1px}
+.b{font:inherit;font-size:18px;font-weight:bold;border:0;border-radius:12px;padding:10px 18px;margin:5px;cursor:pointer;color:#fff;background:#4a1010;box-shadow:0 0 0 2px #a33 inset,0 4px 0 #200}
+.b:active{transform:translateY(2px)}
+.b.g{background:#124a1e;box-shadow:0 0 0 2px #3a6 inset,0 4px 0 #021}
+.b.d{background:#222;box-shadow:0 0 0 2px #555 inset,0 4px 0 #000}
+.b.sm{font-size:14px;padding:7px 12px}
+.txt{max-width:680px;font-size:17px;line-height:1.8;color:#ddd;white-space:pre-line}
+.sub{color:#b99;font-size:14px}
+#tc{position:fixed;inset:0;z-index:10;display:none}
+#tc.on{display:block}
+.tb{position:absolute;width:74px;height:74px;border-radius:50%;background:#0008;border:2px solid #fff5;color:#fff;font-size:30px;display:flex;align-items:center;justify-content:center}
+#joy{position:absolute;left:30px;bottom:30px;width:140px;height:140px;border-radius:50%;background:#ffffff10;border:2px solid #fff3}
+#joyK{position:absolute;left:45px;top:45px;width:50px;height:50px;border-radius:50%;background:#fff4}
+#pick{position:fixed;inset:0;display:none;z-index:15;align-items:center;justify-content:center;background:#0009}
+#pick.on{display:flex}
+#pickB{background:#111;border:2px solid #a33;border-radius:16px;padding:14px;max-width:92vw;text-align:center}
+.shop{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:760px;margin:8px}
+.sh{background:#1a0808;border:2px solid #633;border-radius:12px;padding:8px;width:220px}
+.sh b{display:block;font-size:16px}.sh small{color:#caa;display:block;min-height:34px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="tc"><div id="joy"><div id="joyK"></div></div>
+ <div class="tb" id="tE" style="right:24px;bottom:110px">✋</div>
+ <div class="tb" id="tF" style="right:110px;bottom:40px">🔦</div>
+ <div class="tb" id="tP" style="right:24px;top:20px;width:54px;height:54px;font-size:22px">⏸</div>
+</div>
+<div id="pick"><div id="pickB"></div></div>
+<div class="ov on" id="menu"></div>
+<div class="ov" id="scr"></div>
+<script>
+'use strict';
+/* =========================================================
+   مطبخ منتصف الليل 👻 — لعبة رعب وطبخ (من فكرة: ملك القصص الغريبه)
+   ========================================================= */
+const FIGHT_URL=/github\.io$/.test(location.hostname)?'index.html':'https://claude.ai/artifact/HQrr25StmTJknsQzgZqyBJ';
+const $=id=>document.getElementById(id);
+const cv=$('c'),ctx=cv.getContext('2d');
+const MOB=matchMedia('(pointer:coarse)').matches;
+const RW=MOB?320:400,RH=MOB?180:225;
+const buf=document.createElement('canvas');buf.width=RW;buf.height=RH;const bctx=buf.getContext('2d');
+const img=bctx.createImageData(RW,RH),pix=new Uint32Array(img.data.buffer);
+const zb=new Float32Array(RW);
+let DPR=1,VW=0,VH=0;
+function fit(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
+addEventListener('resize',fit);fit();
+
+/* ---------- save ---------- */
+let SV;try{SV=JSON.parse(localStorage.getItem('mk_save'))}catch(e){}
+if(!SV)SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};
+const persist=()=>{try{localStorage.setItem('mk_save',JSON.stringify(SV))}catch(e){}};
+
+/* ---------- audio ---------- */
+let AC=null,MG=null,drone=null;
+function au(){if(AC){if(AC.state==='suspended')AC.resume();return}try{AC=new(window.AudioContext||window.webkitAudioContext)();MG=AC.createGain();MG.gain.value=.8;MG.connect(AC.destination);startDrone()}catch(e){}}
+function noiseBuf(){const b=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
+let NB=null;
+function nz(dur,f,q,vol,pan,type){if(!AC)return;NB=NB||noiseBuf();const s=AC.createBufferSource();s.buffer=NB;const fl=AC.createBiquadFilter();fl.type=type||'bandpass';fl.frequency.value=f;fl.Q.value=q||1;const g=AC.createGain();const t=AC.currentTime;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  let n=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan||0;g.connect(p);n=p}s.connect(fl);fl.connect(g);n.connect(MG);s.start(t,Math.random());s.stop(t+dur+.05)}
+function tone(f,dur,type,vol,f2,pan){if(!AC)return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime;o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);
+  let n=g;if(AC.createStereoPanner){const p=AC.createStereoPanner();p.pan.value=pan||0;g.connect(p);n=p}o.connect(g);n.connect(MG);o.start(t);o.stop(t+dur+.05)}
+const SFX={
+ step:p=>nz(.08,300,2,.08,p),
+ creak:()=>{tone(180,1.1,'sawtooth',.05,90,Math.random()*2-1);tone(230,1,'sawtooth',.03,120)},
+ door:()=>{nz(.3,200,1,.3);tone(90,.3,'square',.06,60)},
+ bang:()=>{nz(.25,120,1,.6);tone(60,.3,'square',.2,40)},
+ chop:()=>{nz(.06,2400,3,.25);tone(900,.04,'square',.04)},
+ sizzle:()=>nz(.5,5000,.6,.08,0,'highpass'),
+ ding:()=>{tone(1320,.6,'sine',.15);tone(1980,.4,'sine',.06)},
+ whisper:()=>{const p=Math.random()*2-1;for(let i=0;i<6;i++)setTimeout(()=>nz(.25,1800+Math.random()*1500,8,.07,p),i*120)},
+ steps:p=>{for(let i=0;i<5;i++)setTimeout(()=>nz(.1,160,2,.18,p),i*380)},
+ sting:()=>{tone(80,1.2,'sawtooth',.18,40);tone(1200,.8,'square',.04,600);nz(.6,800,.5,.25)},
+ scream:()=>{tone(700,1.2,'sawtooth',.35,200);tone(950,1.1,'square',.2,300);nz(1.3,1500,.4,.6)},
+ rattle:()=>{for(let i=0;i<8;i++)setTimeout(()=>tone(2200+Math.random()*800,.05,'triangle',.05),i*45)},
+ power:()=>{tone(120,1.2,'sawtooth',.15,30);nz(.4,300,1,.3)},
+ on:()=>{tone(60,.6,'square',.08,120);tone(440,.3,'sine',.05)},
+ pick:()=>tone(880,.12,'triangle',.1,1320),
+ bad:()=>tone(160,.3,'square',.1,90),
+ heart:()=>{tone(55,.15,'sine',.4);setTimeout(()=>tone(50,.15,'sine',.3),160)},
+ coin:()=>{tone(1000,.1,'square',.06);setTimeout(()=>tone(1500,.15,'square',.06),80)}
+};
+function startDrone(){try{const o1=AC.createOscillator(),o2=AC.createOscillator(),g=AC.createGain(),f=AC.createBiquadFilter();o1.type='sawtooth';o2.type='sine';o1.frequency.value=55;o2.frequency.value=55.7;f.type='lowpass';f.frequency.value=220;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g);g.connect(MG);o1.start();o2.start();drone={o1,o2,g,f}}catch(e){}}
+function droneSet(v,p){if(!drone)return;const t=AC.currentTime;drone.g.gain.setTargetAtTime(v,t,.6);drone.o1.frequency.setTargetAtTime(55*p,t,.8);drone.o2.frequency.setTargetAtTime(55.7*p,t,.8);drone.f.frequency.setTargetAtTime(160+300*v*3,t,.8)}
+
+/* ---------- map ---------- */
+const MW=26,MH=18;let M,DOORS;
+const HAS_WALL=c=>c!=='.';
+function buildMap(){M=[];for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++)M[y].push('#')}
+  const carve=(x0,y0,x1,y1)=>{for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++)M[y][x]='.'};
+  carve(1,2,8,8);carve(1,10,8,16);carve(10,1,12,16);carve(14,1,24,4);carve(14,6,24,9);carve(14,11,19,16);carve(21,11,24,16);
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(M[y][x]==='#'){const k=y<=9&&x<=9?'k':y>=9&&x<=9?'w':'c';M[y][x]=k==='k'?'#':k==='w'?'W':'Z'}
+  const set=(x,y,c)=>M[y][x]=c;
+  set(1,1,'F');set(2,1,'F');set(4,1,'C');set(5,1,'C');set(7,1,'S');set(8,1,'S');set(0,5,'B');
+  for(let x=1;x<=8;x++)set(x,9,'#');set(3,9,'P');set(4,9,'P');set(5,9,'P');
+  set(9,5,'D');set(9,13,'D');set(13,2,'D');set(13,7,'D');set(13,13,'D');set(20,13,'K');
+  set(24,1,'G');set(24,7,'M');set(11,17,'X');set(9,1,'#');
+  DOORS={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=M[y][x];if(c==='D')DOORS[x+','+y]={open:true,hold:0};if(c==='K')DOORS[x+','+y]={open:false,lock:true,hold:0}}}
+const door=(x,y)=>DOORS[x+','+y];
+function solid(x,y){if(x<0||y<0||x>=MW||y>=MH)return true;const c=M[y][x];if(c==='.')return false;const d=door(x,y);if(d)return !d.open;return true}
+const ROOM=(x,y)=>x<=9&&y<=9?'المطبخ':x<=9?'الصالة':x<=12?'الممر':y<=4?'غرفة المولد':y<=9?'غرفة الكاميرات':x>=21?'المخزن السري':'المخزن';
+
+/* ---------- textures ---------- */
+const TS=32;
+function mkTex(fn){const c=document.createElement('canvas');c.width=c.height=TS;const g=c.getContext('2d');fn(g);return g.getImageData(0,0,TS,TS).data}
+function grime(g,n,a){for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*a})`;g.fillRect(Math.random()*TS|0,Math.random()*TS|0,1+Math.random()*3|0,1+Math.random()*4|0)}}
+const TX={
+ '#':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.strokeStyle='#8a877c';for(let i=0;i<=TS;i+=8){g.beginPath();g.moveTo(0,i);g.lineTo(TS,i);g.stroke();g.beginPath();g.moveTo(i,0);g.lineTo(i,TS);g.stroke()}grime(g,60,.25);g.fillStyle='rgba(90,10,10,.35)';g.fillRect(20,18,2,9)}),
+ 'W':mkTex(g=>{g.fillStyle='#5a2a1e';g.fillRect(0,0,TS,TS);for(let x=0;x<TS;x+=6){g.fillStyle=x%12?'#6b3424':'#4c2218';g.fillRect(x,0,5,TS)}g.fillStyle='#3a1a10';g.fillRect(0,22,TS,2);grime(g,40,.3)}),
+ 'Z':mkTex(g=>{g.fillStyle='#3e4a3c';g.fillRect(0,0,TS,TS);g.fillStyle='#2c352a';g.fillRect(0,20,TS,TS);g.fillStyle='#1c221b';g.fillRect(0,19,TS,1);grime(g,90,.35);g.fillStyle='rgba(0,0,0,.4)';g.fillRect(6,0,1,20)}),
+ 'F':mkTex(g=>{g.fillStyle='#b9c2cc';g.fillRect(0,0,TS,TS);g.fillStyle='#8d96a0';g.fillRect(0,13,TS,1);g.fillStyle='#555';g.fillRect(25,4,3,7);g.fillRect(25,17,3,10);grime(g,20,.2)}),
+ 'C':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.fillStyle='#7a5230';g.fillRect(0,14,TS,TS);g.fillStyle='#c99a60';g.fillRect(4,10,22,6);g.fillStyle='#ccc';g.fillRect(14,6,12,2);g.fillStyle='#333';g.fillRect(24,6,4,3);g.fillStyle='#6a0';g.fillRect(6,8,5,3)}),
+ 'S':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.fillStyle='#222';g.fillRect(0,12,TS,TS);g.fillStyle='#444';g.fillRect(2,10,28,4);g.fillStyle='#a22';g.beginPath();g.arc(9,11,3,0,7);g.arc(23,11,3,0,7);g.fill();g.fillStyle='#555';g.fillRect(6,18,20,10);g.fillStyle='#c84';g.fillRect(7,19,18,8)}),
+ 'B':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.fillStyle='#2a5a2a';g.fillRect(6,12,20,20);g.fillStyle='#1a3a1a';g.fillRect(4,10,24,4);grime(g,20,.3)}),
+ 'P':mkTex(g=>{g.fillStyle='#d8d4c8';g.fillRect(0,0,TS,TS);g.fillStyle='#111';g.fillRect(2,4,28,12);g.fillStyle='#8a5a30';g.fillRect(0,16,TS,4);g.fillStyle='#ddd';g.beginPath();g.ellipse(16,15,7,2,0,0,7);g.fill();g.fillStyle='#ffcc00';g.fillRect(20,8,4,4)}),
+ 'D':mkTex(g=>{g.fillStyle='#5a3a20';g.fillRect(0,0,TS,TS);g.fillStyle='#4a2e18';g.fillRect(4,3,24,11);g.fillRect(4,17,24,12);g.fillStyle='#c9a24a';g.fillRect(24,15,3,3);grime(g,30,.3)}),
+ 'K':mkTex(g=>{g.fillStyle='#555b60';g.fillRect(0,0,TS,TS);g.fillStyle='#3a3f44';for(let y=2;y<TS;y+=6)g.fillRect(0,y,TS,1);g.fillStyle='#c9a24a';g.fillRect(13,12,7,9);g.strokeStyle='#c9a24a';g.beginPath();g.arc(16.5,12,3,Math.PI,0);g.stroke();g.fillStyle='rgba(120,0,0,.5)';g.fillRect(3,20,9,2)}),
+ 'G':mkTex(g=>{g.fillStyle='#333';g.fillRect(0,0,TS,TS);for(let i=-TS;i<TS;i+=8){g.fillStyle='#e0b000';g.beginPath();g.moveTo(i,TS);g.lineTo(i+4,TS);g.lineTo(i+12,TS-8);g.lineTo(i+8,TS-8);g.fill()}g.fillStyle='#555';g.fillRect(4,4,24,16);g.fillStyle='#0f0';g.fillRect(7,7,3,3);g.fillStyle='#f00';g.fillRect(12,7,3,3);g.fillStyle='#999';g.fillRect(18,8,8,8)}),
+ 'M':mkTex(g=>{g.fillStyle='#222';g.fillRect(0,0,TS,TS);for(let i=0;i<4;i++){const x=2+(i%2)*15,y=3+(i>>1)*12;g.fillStyle='#0a3';g.fillRect(x,y,13,10);g.fillStyle='rgba(0,0,0,.4)';for(let k=0;k<10;k+=2)g.fillRect(x,y+k,13,1)}g.fillStyle='#444';g.fillRect(0,27,TS,5)}),
+ 'X':mkTex(g=>{g.fillStyle='#2a2a2a';g.fillRect(0,0,TS,TS);g.fillStyle='#444';g.fillRect(3,6,26,26);g.fillStyle='#0c0';g.fillRect(8,1,16,5);g.fillStyle='#fff';g.fillRect(10,2,12,3);g.fillStyle='#888';g.fillRect(4,18,24,2)})
+};
+const TXI={};for(const k in TX){const d=TX[k],a=new Uint8Array(TS*TS*3);for(let i=0;i<TS*TS;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}TXI[k]=a}
+
+/* ---------- sprites ---------- */
+const SPW=32,SPH=48;
+function mkSpr(fn,w,h){w=w||SPW;h=h||SPH;const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,w,h);const d=g.getImageData(0,0,w,h).data;return{w,h,d}}
+function person(g,shirt,face,extra){g.fillStyle='#1a1a1a';g.fillRect(11,30,4,18);g.fillRect(17,30,4,18);g.fillStyle=shirt;g.fillRect(8,14,16,18);g.fillRect(5,15,4,12);g.fillRect(23,15,4,12);
+  g.fillStyle=face;g.beginPath();g.arc(16,8,6.5,0,7);g.fill();if(extra)extra(g)}
+const SP={
+ cust:mkSpr(g=>person(g,'#2f5fa0','#e0b48a',g=>{g.fillStyle='#000';g.fillRect(13,7,2,2);g.fillRect(18,7,2,2);g.fillStyle='#3a2210';g.fillRect(10,1,12,3)})),
+ cust2:mkSpr(g=>person(g,'#7a2a5a','#c08a60',g=>{g.fillStyle='#000';g.fillRect(13,7,2,2);g.fillRect(18,7,2,2);g.fillStyle='#111';g.fillRect(9,0,14,4)})),
+ old:mkSpr(g=>person(g,'#4a4a3a','#d8c0a0',g=>{g.fillStyle='#000';g.fillRect(13,7,2,1);g.fillRect(18,7,2,1);g.fillStyle='#ddd';g.fillRect(10,1,12,2);g.fillRect(13,11,6,3)})),
+ faceless:mkSpr(g=>person(g,'#151515','#e8e2d8',g=>{g.fillStyle='rgba(0,0,0,.08)';g.fillRect(12,6,8,6)})),
+ seven:mkSpr(g=>person(g,'#2a0000','#bba',g=>{g.fillStyle='#000';g.fillRect(12,6,3,3);g.fillRect(17,6,3,3);g.fillStyle='#f00';g.fillRect(13,7,1,1);g.fillRect(18,7,1,1);g.fillStyle='#000';g.fillRect(9,-1,14,4);g.fillStyle='#600';g.fillRect(13,11,6,1)})),
+ mon:mkSpr((g,w,h)=>{g.fillStyle='#050505';g.beginPath();g.moveTo(16,2);g.quadraticCurveTo(30,10,27,48);g.lineTo(5,48);g.quadraticCurveTo(2,10,16,2);g.fill();g.fillRect(1,18,4,24);g.fillRect(27,18,4,24);g.fillStyle='#0a0a0a';for(let i=0;i<5;i++)g.fillRect(1+i,40,1,8);
+   g.fillStyle='#fff';g.fillRect(11,10,4,3);g.fillRect(18,10,4,3);g.fillStyle='#f00';g.fillRect(12,11,2,1);g.fillRect(19,11,2,1);g.fillStyle='#ddd';for(let i=0;i<5;i++)g.fillRect(12+i*2,16,1,3)}),
+ shadow:mkSpr(g=>{g.fillStyle='rgba(0,0,0,.92)';g.beginPath();g.arc(16,8,6,0,7);g.fill();g.fillRect(9,14,14,34)}),
+ eyes:mkSpr(g=>{g.fillStyle='#fff';g.fillRect(12,20,3,2);g.fillRect(18,20,3,2)}),
+ table:mkSpr(g=>{g.fillStyle='#6a4022';g.fillRect(2,30,28,5);g.fillStyle='#4a2a14';g.fillRect(4,35,3,13);g.fillRect(25,35,3,13);g.fillStyle='#ddd';g.fillRect(6,28,20,2)}),
+ key:mkSpr(g=>{g.fillStyle='#e8c030';g.beginPath();g.arc(16,36,4,0,7);g.fill();g.fillRect(19,35,9,2);g.fillRect(25,37,2,3);g.fillStyle='#000';g.beginPath();g.arc(16,36,1.5,0,7);g.fill()}),
+ xkey:mkSpr(g=>{g.fillStyle='#ff3030';g.beginPath();g.arc(16,36,4,0,7);g.fill();g.fillRect(19,35,9,2);g.fillRect(25,37,2,3)}),
+ note:mkSpr(g=>{g.fillStyle='#e8e0c0';g.fillRect(9,34,14,12);g.fillStyle='#555';for(let i=0;i<4;i++)g.fillRect(11,36+i*3,10,1);g.fillStyle='#800';g.fillRect(19,43,3,2)}),
+ jar:mkSpr(g=>{g.fillStyle='#3a5';g.fillRect(11,32,10,14);g.fillStyle='#7f9';g.fillRect(12,34,8,10);g.fillStyle='#542';g.fillRect(10,30,12,3)})
+};
+const EMIS=new Set();// sprite keys whose near-white/red pixels glow
+['mon','eyes','seven','jar'].forEach(k=>EMIS.add(k));
+
+/* ---------- game data ---------- */
+const ING={meat:'🥩 لحم',bread:'🍞 خبز',veg:'🥬 خضار',egg:'🥚 بيض',fish:'🐟 سمك',jar:'🫙 المكون الغريب'};
+const CUT=new Set(['veg','meat']),COOK=new Set(['meat','egg','fish','veg']);
+const DISH={
+ salad:{n:'سلطة',e:'🥗',p:18,c:[{i:'veg',cut:1,cook:0}]},
+ egg:{n:'بيض مقلي',e:'🍳',p:16,c:[{i:'egg',cut:0,cook:1}]},
+ burger:{n:'برجر',e:'🍔',p:28,c:[{i:'meat',cut:0,cook:1},{i:'bread',cut:0,cook:0}]},
+ soup:{n:'شوربة',e:'🍲',p:24,c:[{i:'veg',cut:1,cook:1}]},
+ fish:{n:'سمك مشوي',e:'🐟',p:26,c:[{i:'fish',cut:0,cook:1}]},
+ seven:{n:'الطبق رقم ٧',e:'🍽️',p:300,c:[{i:'meat',cut:1,cook:1},{i:'veg',cut:1,cook:0},{i:'jar',cut:0,cook:0}]}
+};
+const iname=it=>ING[it.i]+(it.cut?' مقطّع':'')+(it.cook?' مطبوخ':'')+(it.burnt?' (محروق!)':'');
+const STAGES=[
+ {n:'اليوم الأول',night:0,orders:4,menu:['salad','egg','burger'],goal:'اطبخ وقدّم 4 طلبات للزبائن',
+  intro:'اشتغلت طباخ في مطعم صغير بعيد عن المدينة.\nصاحب المطعم عطاك المفاتيح وقال: «أهم شي… لا تفتح المخزن الخلفي».\nاليوم عادي… الزبائن طبيعيين. يلا نبدأ الشغل.'},
+ {n:'أول ليلة غريبة',night:1,orders:5,menu:['salad','egg','burger','soup'],power:1,goal:'اطبخ 5 طلبات… وإذا طفت الكهرباء صلّحها من غرفة المولد',
+  intro:'صاحب المطعم طلب منك تشتغل الليلة لحالك.\nالساعة 12 بالليل… الشارع فاضي.\nبس… فيه أحد طلب أكل.'},
+ {n:'المخزن السري',night:1,orders:3,menu:['egg','burger','soup','fish'],power:1,key:1,goal:'اطبخ 3 طلبات + لقِ المفتاح وافتح المخزن السري',
+  intro:'سمعت أصوات من المخزن طول الليل اللي فات.\nأحد كتب على باب المطبخ بخط أحمر: «المفتاح في المخزن».\nلازم تعرف وش اللي ورا الباب الحديدي.'},
+ {n:'ظهور الوحش',night:1,orders:5,menu:['salad','egg','burger','soup','fish'],power:1,mon:1,survive:170,goal:'اصمد لين الساعة 6 الفجر وكمّل 5 طلبات',
+  intro:'فتحت الباب… وطلع شي.\nالليلة فيه شي يمشي في المطعم.\nسكّر الأبواب، راقب الكاميرات، ووجّه الكشاف عليه إذا قرّب.\nولا توقف عن الطبخ… الزبائن ينتظرون.'},
+ {n:'سر المطعم',night:1,orders:2,menu:['egg','burger','soup','fish'],power:1,mon:1,notes:1,goal:'لقِ الورقتين الباقيتين (غرفة المولد + غرفة الكاميرات) وكمّل طلبين',
+  intro:'الورقة اللي لقيتها كانت ناقصة.\nفيه أوراق ثانية من الطباخ القديم مخبّاة في المطعم.\nلازم تعرف الحقيقة… قبل لا يعرفك هو.'},
+ {n:'الهروب',night:1,orders:0,menu:['egg','burger','soup','fish'],power:1,mon:2,escape:1,goal:'لقِ مفتاح الباب الخلفي الأحمر واهرب من الباب الأخضر',
+  intro:'عرفت كل شي.\nالمطعم ما يبيك تطلع.\nمفتاح الباب الخلفي في غرفة المولد… والوحش صار أسرع.\nاركض.'}
+];
+const NOTES=[
+ 'ورقة ١:\n«أنا الطباخ القديم. اشتغلت هنا 20 سنة.\nكل ليلة يجي زبون يجلس على الطاولة رقم ٧ ويطلب طبق مو موجود في القائمة.\nأول مرة رفضت… ومن يومها بدأت الأصوات.»',
+ 'ورقة ٢:\n«الشي اللي يمشي بالليل ما يحب الضوء.\nإذا وجّهت عليه الكشاف يختفي… بس يرجع.\nوالكهرباء ما تطفي بالصدفة. هو اللي يطفيها.»',
+ 'ورقة ٣:\n«عرفت الوصفة: الطبق رقم ٧\n= لحم مقطّع ومطبوخ + خضار مقطّعة + المكون الغريب (من المخزن السري).\nإذا قدّمته للزبون رقم ٧… يمكن يرتاح ويخليك تطلع.»',
+ 'ورقة ٤ (مخبّاة):\n«الحقيقة: الوحش هو أنا.\nما قدّمت الطبق… فصرت جزء من المطعم.\nإذا تقرا هذي… لا تخلي اللي صار لي يصير لك.»'
+];
+const UPG=[['bat','🔦 بطارية أقوى','الكشاف يخلص أبطأ',[60,140,260]],['stove','🔥 فرن أسرع','الطبخ يخلص أسرع',[50,120,220]],['lock','🚪 أقفال أقوى','الأبواب تصمد أكثر قدام الوحش',[70,160,280]],['cam','📹 كاميرات أوضح','تشوف الوحش أوضح ويعطيك تحذير',[60,140,240]],['shoe','👟 حذاء سريع','تمشي أسرع',[50,120,220]]];
+
+/* ---------- state ---------- */
+let G=null;
+const P={x:4.5,y:5.5,a:-Math.PI/2,hold:null,flash:false,bat:100};
+const keys={};let mode='menu';// menu|play|cam|pick|dead|pause|scr
+function newStage(i){buildMap();const st=STAGES[i];
+  G={i,st,t:0,served:0,failed:0,orders:[],spawnT:4,plate:[],stove:null,cut:null,coins0:SV.coins,amb:1,power:true,flick:0,evT:12,msg:'',msgT:0,
+    sprites:[],mon:null,camGhost:0,fixT:0,cutN:0,dead:false,keyGot:false,xkey:false,done:false,phantom:null,behind:null,hb:0,lastStep:0,clockEnd:st.survive||200,ended:false,shake:0,s7cust:null};
+  Object.assign(P,{x:4.5,y:5.5,a:-Math.PI/2,hold:null,flash:false,bat:100});
+  // tables
+  [[2.5,11.5],[6,11.5],[2.5,14.5],[6,14.5],[4.3,16]].forEach(([x,y],k)=>G.sprites.push({x,y,s:'table',k:'table',tbl:k}));
+  if(st.key)G.sprites.push({x:16,y:15.5,s:'key',k:'key'});
+  if(i>=2&&i<=5&&!SV.notes.includes(0))G.sprites.push({x:23,y:12,s:'note',k:'note',id:0});
+  if(st.notes){if(!SV.notes.includes(1))G.sprites.push({x:16,y:1.6,s:'note',k:'note',id:1});if(!SV.notes.includes(2))G.sprites.push({x:15,y:9,s:'note',k:'note',id:2})}
+  if(i>=4&&!SV.notes.includes(3))G.sprites.push({x:19.4,y:16.5,s:'note',k:'note',id:3,dark:1});
+  if(i>=4&&(SV.notes.includes(2)||st.notes))G.sprites.push({x:23.5,y:15.5,s:'jar',k:'jar'});
+  if(st.escape)G.sprites.push({x:22,y:3,s:'xkey',k:'xkey'});
+  if(i>=2)DOORS['20,13'].open=i>=3,DOORS['20,13'].lock=i<3;
+  if(st.mon)G.mon={x:22.5,y:15.5,path:[],tgt:null,st:'roam',flashT:0,cd:6,spd:st.mon===2?1.95:1.35,bang:0,hide:0,vis:i===3?20:0};
+  if(i===1||i>=3){G.s7cust={x:4.3,y:16.6};}
+  G.amb=st.night?.5:1;G.msg=st.goal;G.msgT=360;
+  if(G.s7cust)G.sprites.push({x:G.s7cust.x,y:G.s7cust.y,s:'seven',k:'s7'});
+  if(i>=1&&i<=5&&G.s7cust)G.orders.push({d:'seven',seat:4,pat:1e9,s7:1});
+  mode='play';droneSet(st.night?.04:.01,1);showTouch(true)}
+function msg(t,d){G.msg=t;G.msgT=d||200}
+
+/* ---------- input ---------- */
+addEventListener('keydown',e=>{au();keys[e.code]=true;
+  if(mode==='play'){if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){e.preventDefault();interact()}if(e.code==='KeyF')toggleFlash();if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
+  else if(mode==='cam'){if(e.code==='KeyE'||e.code==='Escape'||e.code==='Space')mode='play'}
+  else if(mode==='pick'&&e.code==='Escape')closePick()});
+addEventListener('keyup',e=>keys[e.code]=false);
+let mdx=0;cv.addEventListener('mousedown',()=>{au();if(mode==='play'&&!MOB&&cv.requestPointerLock)cv.requestPointerLock()});
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv&&mode==='play')mdx+=e.movementX});
+// touch
+const JOY={id:null,x:0,y:0,dx:0,dy:0},LOOK={id:null,x:0};
+const tc=$('tc');function showTouch(on){tc.classList.toggle('on',!!on&&MOB)}
+tc.addEventListener('touchstart',e=>{au();for(const t of e.changedTouches){const el=t.target;if(el.id==='tE'){interact();continue}if(el.id==='tF'){toggleFlash();continue}if(el.id==='tP'){pauseGame();continue}
+  if(mode==='cam'){mode='play';continue}
+  if(t.clientX<innerWidth*.45&&JOY.id===null){JOY.id=t.identifier;JOY.x=t.clientX;JOY.y=t.clientY;JOY.dx=JOY.dy=0}else if(LOOK.id===null){LOOK.id=t.identifier;LOOK.x=t.clientX}}e.preventDefault()},{passive:false});
+tc.addEventListener('touchmove',e=>{for(const t of e.changedTouches){if(t.identifier===JOY.id){JOY.dx=Math.max(-1,Math.min(1,(t.clientX-JOY.x)/55));JOY.dy=Math.max(-1,Math.min(1,(t.clientY-JOY.y)/55));$('joyK').style.transform=`translate(${JOY.dx*40}px,${JOY.dy*40}px)`}
+  else if(t.identifier===LOOK.id){mdx+=(t.clientX-LOOK.x)*2.2;LOOK.x=t.clientX}}e.preventDefault()},{passive:false});
+const tend=e=>{for(const t of e.changedTouches){if(t.identifier===JOY.id){JOY.id=null;JOY.dx=JOY.dy=0;$('joyK').style.transform=''}if(t.identifier===LOOK.id)LOOK.id=null}};
+tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
+
+/* ---------- interaction ---------- */
+function facing(){// tile in front within 1.5
+  const dx=Math.cos(P.a),dy=Math.sin(P.a);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}return best}
+function promptTxt(){if(mode!=='play')return'';const s=nearSprite();if(s)return{key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي'}[s.k];
+  const f=facing();if(!f)return'';const st=G.stove;
+  switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/5)':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
+   case'S':return st?(st.t>=st.need?'🔥 خذ '+iname(st.it):'🔥 يطبخ…'):(P.hold?(COOK.has(P.hold.i)&&!P.hold.cook?'🔥 حط على النار':'🔥 ما ينطبخ'):'🔥 الفرن');
+   case'P':return P.hold?'🍽️ حط في الصحن':'🍽️ الصحن: '+(G.plate.length?G.plate.map(iname).join(' + '):'فاضي');
+   case'B':return P.hold?'🗑️ ارمِ '+iname(P.hold):'🗑️ الزبالة (ارمي الصحن)';case'G':return G.power?'⚡ المولد شغال':'⚡ صلّح المولد (اضغط كثير)';case'M':return'📹 الكاميرات';
+   case'D':{const d=door(f.x,f.y);return d.open?'🚪 سكّر الباب':'🚪 افتح الباب'}case'K':{const d=door(f.x,f.y);return d.lock?(G.keyGot?'🔓 افتح بالمفتاح':'🔒 مقفول… يبيله مفتاح'):d.open?'🚪 سكّر':'🚪 افتح'}
+   case'X':return G.xkey?'🟢 الباب الخلفي — اطلع':'🟢 الباب الخلفي (مقفول بمفتاح أحمر)'}return''}
+function interact(){if(mode!=='play'||!G)return;au();const s=nearSprite();
+  if(s){G.sprites=G.sprites.filter(x=>x!==s);SFX.pick();
+    if(s.k==='key'){G.keyGot=true;msg('🔑 لقيت المفتاح! روح للباب الحديدي في آخر المخزن')}
+    if(s.k==='xkey'){G.xkey=true;msg('🔴 معك مفتاح الباب الخلفي! اركض للباب الأخضر في آخر الممر');SFX.sting()}
+    if(s.k==='jar'){if(P.hold){msg('يدك مليانة');G.sprites.push(s);return}P.hold={i:'jar',cut:0,cook:0};msg('🫙 أخذت المكون الغريب… إنه يتحرك؟')}
+    if(s.k==='note'){if(!SV.notes.includes(s.id))SV.notes.push(s.id);persist();showNote(s.id)}return}
+  const f=facing();if(!f)return;
+  if(f.c==='F'){if(P.hold){if(P.hold.i==='jar'){msg('هذا ما يدخل الثلاجة');return}P.hold=null;SFX.door();return}openFridge();return}
+  if(f.c==='C'){if(!P.hold)return msg('خذ شي من الثلاجة أول');if(!CUT.has(P.hold.i)||P.hold.cut)return msg('هذا ما يحتاج تقطيع'),SFX.bad();G.cutN++;SFX.chop();G.shake=2;if(G.cutN>=5){P.hold.cut=1;G.cutN=0;msg('🔪 '+iname(P.hold));if(G.st.night&&Math.random()<.25)setTimeout(()=>{SFX.whisper();msg('…سمعت أحد يهمس باسمك',150)},600)}return}
+  if(f.c==='S'){if(!G.power)return msg('⚡ الكهرباء طافية… الفرن ما يشتغل'),SFX.bad();const st=G.stove;
+    if(st){if(st.t>=st.need){if(P.hold)return msg('يدك مليانة');P.hold=st.it;if(st.t>st.need+9*60){P.hold.burnt=1}else P.hold.cook=1;G.stove=null;SFX.pick();msg(iname(P.hold))}else msg('لسا يطبخ…');return}
+    if(!P.hold)return msg('خذ شي يتطبخ');if(!COOK.has(P.hold.i)||P.hold.cook)return msg('هذا ما ينطبخ'),SFX.bad();G.stove={it:P.hold,t:0,need:(4-SV.up.stove*.6)*60};P.hold=null;SFX.sizzle();return}
+  if(f.c==='P'){if(!P.hold){return}const o=G.orders.find(o=>!o.s7)||null;const o7=G.orders.find(o=>o.s7);
+    const tryO=o=>{if(!o)return false;const need=DISH[o.d].c;const have=G.plate.slice();have.push(P.hold);const ok=have.every(h=>need.some(n=>n.i===h.i&&!!n.cut===!!h.cut&&!!n.cook===!!h.cook&&!h.burnt))&&have.length<=need.length;return ok};
+    let tgt=tryO(o)?o:(o7&&SV.notes.includes(2)&&tryO(o7)?o7:null);
+    if(!tgt){SFX.bad();return msg(P.hold.burnt?'🔥 محروق! ارميه في الزبالة':'❌ هذا مو مطلوب للطلب الحين')}
+    G.plate.push(P.hold);P.hold=null;SFX.pick();if(G.plate.length===DISH[tgt.d].c.length)serve(tgt);return}
+  if(f.c==='B'){if(P.hold){P.hold=null;nz(.2,400,1,.2);msg('🗑️ رميته')}else if(G.plate.length){G.plate=[];msg('🗑️ فضّيت الصحن')}return}
+  if(f.c==='G'){if(G.power)return msg('المولد شغال');G.fixT+=1;SFX.chop();if(G.fixT>=12){G.power=true;G.fixT=0;SFX.on();msg('⚡ رجعت الكهرباء!')}else msg('⚡ تصليح… '+G.fixT+'/12',60);return}
+  if(f.c==='M'){mode='cam';SFX.on();return}
+  if(f.c==='D'||f.c==='K'){const d=door(f.x,f.y);if(d.lock){if(G.keyGot){d.lock=false;d.open=true;SFX.door();SFX.sting();msg('🔓 الباب انفتح…');if(G.st.key){G.keyOpened=true}}else{SFX.bad();msg('🔒 مقفول')}return}
+    if(Math.floor(P.x)===f.x&&Math.floor(P.y)===f.y)return;if(G.mon&&!d.open===false){}d.open=!d.open;d.hold=0;SFX.door();return}
+  if(f.c==='X'){if(!G.xkey){SFX.bad();return msg('🔒 مقفول… المفتاح الأحمر في غرفة المولد')}finalChoice();return}}
+function serve(o){const D=DISH[o.d];G.plate=[];G.orders=G.orders.filter(x=>x!==o);SFX.ding();
+  if(o.s7){SV.s7=1;persist();SV.coins+=D.p;msg('🍽️ قدّمت الطبق رقم ٧… الزبون ابتسم واختفى. الجو صار أهدى.',300);G.sprites=G.sprites.filter(s=>s.k!=='s7');if(G.mon){G.mon.spd*=.75}SFX.sting();return}
+  const tip=Math.round(Math.max(0,o.pat/60)/12);const c=D.p+tip;SV.coins+=c;G.served++;SFX.coin();msg('✅ '+D.e+' '+D.n+' +'+c+'💰');const cs=G.sprites.find(s=>s.ord===o);if(cs)G.sprites=G.sprites.filter(s=>s!==cs)}
+function openFridge(){mode='pick';let h='<div style="font-size:20px;margin-bottom:8px">🧊 الثلاجة</div>';
+  for(const k of ['meat','bread','veg','egg','fish'])h+=`<button class="b d" data-ing="${k}">${ING[k]}</button>`;
+  if(G.st.night&&Math.random()<.18)h+='<div class="sub" style="margin-top:8px;color:#f66">…ورا الأكل فيه عيون تطالعك</div>';
+  h+='<br><button class="b sm" id="pkX">إغلاق</button>';$('pickB').innerHTML=h;$('pick').classList.add('on');SFX.door()}
+function closePick(){$('pick').classList.remove('on');mode='play'}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-ing]');if(b){P.hold={i:b.dataset.ing,cut:0,cook:0};SFX.pick();closePick();return}if(e.target.id==='pkX'||e.target.id==='pick')closePick()});
+function toggleFlash(){if(mode!=='play')return;if(P.bat<=1&&!P.flash)return msg('🔦 البطارية خلصت… انتظر شوي');P.flash=!P.flash;tone(P.flash?1800:900,.05,'square',.05)}
+function showNote(id){mode='scr';showTouch(false);const s=$('scr');s.innerHTML=`<div style="background:#e8e0c0;color:#2a1a10;padding:20px;border-radius:6px;max-width:560px;font-size:18px;line-height:1.9;white-space:pre-line;box-shadow:0 0 30px #000;font-family:serif">${NOTES[id]}</div><button class="b" id="ntX">رجوع</button>`;s.classList.add('on');SFX.whisper();
+  $('ntX').onclick=()=>{s.classList.remove('on');mode='play';showTouch(true);if(id===2)msg('📜 عرفت وصفة الطبق رقم ٧! تقدر تقدمه للزبون على الطاولة ٧',300)}}
+function pauseGame(){if(mode!=='play')return;mode='pause';showTouch(false);document.exitPointerLock&&document.exitPointerLock();const s=$('scr');
+  s.innerHTML=`<h1>⏸</h1><button class="b g" id="pR">▶ كمّل</button><button class="b" id="pAg">🔄 أعد المرحلة</button><button class="b d" id="pM">🏠 القائمة</button>`;s.classList.add('on');
+  $('pR').onclick=()=>{s.classList.remove('on');mode='play';showTouch(true)};$('pAg').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;startStage(G.i)};$('pM').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;persist();menu()}}
+
+/* ---------- update ---------- */
+function pathTo(sx,sy,tx,ty){// BFS, monster ignores closed doors (stops at them)
+  const W=MW,q=[sx+sy*W],prev=new Int16Array(W*MH).fill(-1);prev[sx+sy*W]=sx+sy*W;
+  while(q.length){const c=q.shift(),x=c%W,y=(c/W)|0;if(x===tx&&y===ty)break;for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const nx=x+dx,ny=y+dy,n=nx+ny*W;if(nx<0||ny<0||nx>=W||ny>=MH||prev[n]>=0)continue;const ch=M[ny][nx];if(ch!=='.'&&!(door(nx,ny)&&!door(nx,ny).lock))continue;prev[n]=c;q.push(n)}}
+  const t=tx+ty*W;if(prev[t]<0)return[];const out=[];let c=t;while(c!==sx+sy*W){out.unshift([c%W+.5,((c/W)|0)+.5]);c=prev[c]}return out}
+const WPTS=[[4.5,5],[4.5,13],[11.5,3],[11.5,10],[11.5,15],[19,2.5],[19,8],[16.5,14],[22.5,14]];
+function los(ax,ay,bx,by){const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d*4);for(let i=1;i<n;i++){const x=ax+(bx-ax)*i/n,y=ay+(by-ay)*i/n;if(solid(Math.floor(x),Math.floor(y)))return false}return true}
+function update(dt){const st=G.st;G.t+=dt;
+  // look & move
+  let turn=0;if(keys.ArrowLeft||keys.KeyQ)turn-=2.6*dt;if(keys.ArrowRight)turn+=2.6*dt;turn+=mdx*.0035;mdx=0;P.a+=turn;
+  let fw=0,sd=0;if(keys.KeyW||keys.ArrowUp)fw+=1;if(keys.KeyS||keys.ArrowDown)fw-=1;if(keys.KeyD)sd+=1;if(keys.KeyA)sd-=1;fw-=JOY.dy;sd+=JOY.dx;
+  const sp=(2.4+SV.up.shoe*.25)*dt*(keys.ShiftLeft?1.45:1),m=Math.hypot(fw,sd);if(m>1){fw/=m;sd/=m}
+  const ca=Math.cos(P.a),sa=Math.sin(P.a);let nx=P.x+(ca*fw-sa*sd)*sp,ny=P.y+(sa*fw+ca*sd)*sp;const r=.22;
+  if(!solid(Math.floor(nx+Math.sign(nx-P.x)*r),Math.floor(P.y))&&!solid(Math.floor(nx),Math.floor(P.y+r))&&!solid(Math.floor(nx),Math.floor(P.y-r)))P.x=nx;
+  if(!solid(Math.floor(P.x),Math.floor(ny+Math.sign(ny-P.y)*r))&&!solid(Math.floor(P.x+r),Math.floor(ny))&&!solid(Math.floor(P.x-r),Math.floor(ny)))P.y=ny;
+  if(m>.1){G.lastStep+=dt;if(G.lastStep>.42){G.lastStep=0;SFX.step(0)}}
+  // flashlight
+  if(P.flash){P.bat-=dt*(2.2-SV.up.bat*.45);if(P.bat<=0){P.bat=0;P.flash=false;msg('🔦 البطارية خلصت!');SFX.bad()}}else P.bat=Math.min(100,P.bat+dt*1.2);
+  // stove
+  if(G.stove&&G.power){const s=G.stove;s.t++;if(s.t===Math.round(s.need))SFX.ding();if(s.t%50===0&&s.t<s.need)SFX.sizzle();if(s.t===Math.round(s.need+9*60)){msg('🔥 الأكل احترق!');nz(.6,600,.5,.15)}}
+  // orders
+  const realOrders=G.orders.filter(o=>!o.s7);
+  if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&realOrders.length<2&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
+    const used=new Set(G.orders.map(o=>o.seat));const seats=[0,1,2,3].filter(s=>!used.has(s));if(seats.length){const seat=seats[Math.random()*seats.length|0];
+      let kind=st.night?(['cust','faceless','old','cust2'][Math.random()*4|0]):(Math.random()<.5?'cust':'cust2');let d=kind==='old'?'soup':st.menu[Math.random()*st.menu.length|0];if(!st.menu.includes(d))d=st.menu[0];
+      const o={d,seat,pat:(st.night?110:140)*60,kind};G.orders.push(o);const tb=G.sprites.find(s=>s.tbl===seat);G.sprites.push({x:tb.x,y:tb.y-.35,s:kind,k:'cust',ord:o});SFX.ding();msg('🔔 طلب جديد: '+DISH[d].e+' '+DISH[d].n+(kind==='faceless'?' …الزبون ما له وجه':kind==='old'?' …نفس الرجال كل ليلة':''),220)}}}
+  for(const o of G.orders){if(o.s7)continue;o.pat--;if(o.pat<=0){G.orders=G.orders.filter(x=>x!==o);G.sprites=G.sprites.filter(s=>s.ord!==o);G.failed++;SFX.bad();msg('😠 الزبون مشى… ما انتظر');if(G.plate.length)G.plate=[]}}
+  // night: ambience & events
+  if(st.night){let a=G.power?.45:.07;if(G.flick>0){G.flick-=dt;a*=Math.random()<.5?.1:1}G.amb=a;
+    G.evT-=dt;if(G.evT<=0){G.evT=8+Math.random()*14-(st.mon?3:0);nightEvent()}}
+  else G.amb=.95;
+  // phantom shadow vanishes when near/seen
+  if(G.phantom){const ph=G.phantom,d=Math.hypot(ph.x-P.x,ph.y-P.y);ph.l-=dt;if(d<3.5||ph.l<=0){G.sprites=G.sprites.filter(s=>s!==ph);G.phantom=null;if(d<3.5){SFX.whisper()}}}
+  if(G.behind){const b=G.behind,an=Math.atan2(b.y-P.y,b.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));b.l-=dt;if(da<.5||b.l<=0){G.sprites=G.sprites.filter(s=>s!==b);G.behind=null;if(da<.5){SFX.sting();G.shake=8}}}
+  for(const s of G.sprites)if(s.k==='eyes'){s.l-=dt;const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(s.l<=0||(P.flash&&da<.35&&Math.hypot(s.x-P.x,s.y-P.y)<7))s.dead=1}
+  G.sprites=G.sprites.filter(s=>!s.dead);
+  // monster
+  if(G.mon)monUpdate(dt);
+  // goals
+  if(G.msgT>0)G.msgT--;if(G.shake>0)G.shake*=.88;
+  let ok=true;if(st.orders&&G.served<st.orders)ok=false;if(st.survive&&G.t<st.survive)ok=false;if(st.key&&!G.keyOpened)ok=false;
+  if(st.notes&&!(SV.notes.includes(1)&&SV.notes.includes(2)))ok=false;if(st.escape)ok=false;
+  if(ok&&!G.ended){G.ended=true;setTimeout(()=>stageClear(),900)}}
+function nightEvent(){const st=G.st,r=Math.random();
+  if(st.power&&G.power&&r<.16+(G.i>=3?.08:0)){G.power=false;SFX.power();msg('⚡ الكهرباء طفت! روح غرفة المولد وصلّحها',260);return}
+  const ev=['flick','creak','steps','whisper','shadow','rattle','behind','eyes','cam'][Math.random()*9|0];
+  if(ev==='flick'){G.flick=1.5+Math.random();nz(.3,4000,.5,.05)}
+  if(ev==='creak'){const ks=Object.keys(DOORS).filter(k=>!DOORS[k].lock);const k=ks[Math.random()*ks.length|0],[x,y]=k.split(',').map(Number);if(Math.hypot(x+.5-P.x,y+.5-P.y)>3){DOORS[k].open=!DOORS[k].open;SFX.creak()}}
+  if(ev==='steps')SFX.steps(Math.random()<.5?-1:1);
+  if(ev==='whisper')SFX.whisper();
+  if(ev==='rattle'){SFX.rattle();if(Math.random()<.5)msg('…الصحون تتحرك لحالها',150)}
+  if(ev==='shadow'&&!G.phantom){for(let k=0;k<20;k++){const d=5+Math.random()*4,x=P.x+Math.cos(P.a+(Math.random()-.5)*.5)*d,y=P.y+Math.sin(P.a+(Math.random()-.5)*.5)*d;if(!solid(Math.floor(x),Math.floor(y))&&los(P.x,P.y,x,y)){G.phantom={x,y,s:'shadow',k:'ph',l:6};G.sprites.push(G.phantom);break}}}
+  if(ev==='behind'&&!G.behind){const x=P.x-Math.cos(P.a)*1.3,y=P.y-Math.sin(P.a)*1.3;if(!solid(Math.floor(x),Math.floor(y))){G.behind={x,y,s:'faceless',k:'bh',l:5};G.sprites.push(G.behind);SFX.steps(0)}}
+  if(ev==='eyes'){for(let k=0;k<20;k++){const x=1+Math.random()*24,y=1+Math.random()*16;if(!solid(Math.floor(x),Math.floor(y))&&Math.hypot(x-P.x,y-P.y)>5){G.sprites.push({x,y,s:'eyes',k:'eyes',l:12});break}}}
+  if(ev==='cam')G.camGhost=1}
+function monUpdate(dt){const m=G.mon;const d=Math.hypot(m.x-P.x,m.y-P.y);
+  if(m.hide>0){m.hide-=dt;return}
+  // flashlight repels
+  const an=Math.atan2(m.y-P.y,m.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));const seen=da<.38&&d<6.5&&los(P.x,P.y,m.x,m.y);
+  if(P.flash&&seen){m.flashT+=dt;if(m.flashT>1.3){m.flashT=0;SFX.scream();G.shake=6;const far=WPTS.slice().sort((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)-Math.hypot(a[0]-P.x,a[1]-P.y))[0];m.x=far[0];m.y=far[1];m.path=[];m.hide=5+Math.random()*4;msg('👻 هرب من الضوء… بس بيرجع');return}}else m.flashT=Math.max(0,m.flashT-dt);
+  // heartbeat & drone
+  const tens=Math.max(0,1-d/9);droneSet(.04+tens*.16,1+tens*.5);G.hb-=dt;if(tens>.25&&G.hb<=0){SFX.heart();G.hb=1.1-tens*.7}
+  // decide target
+  m.cd-=dt;const hunt=d<7&&los(m.x,m.y,P.x,P.y)||G.i===5&&G.xkey||!G.power&&d<11;
+  if(hunt&&!m.hunting)m.cd=0;m.hunting=hunt;if(m.cd<=0||!m.path.length){m.cd=hunt?.6:5;const t=hunt?[P.x,P.y]:WPTS[Math.random()*WPTS.length|0];m.path=pathTo(Math.floor(m.x),Math.floor(m.y),Math.floor(t[0]),Math.floor(t[1]))}
+  const nx=m.path[0];if(nx){const tx=Math.floor(nx[0]),ty=Math.floor(nx[1]),dr=door(tx,ty);
+    if(dr&&!dr.open){m.bang+=dt;if(m.bang>1){m.bang=0;dr.hold+=1;SFX.bang();G.shake=Math.max(G.shake,Math.max(0,5-Math.hypot(tx-P.x,ty-P.y)));if(dr.hold>=8+SV.up.lock*5){dr.open=true;dr.hold=0;SFX.creak();msg('🚪 الوحش كسر الباب!')}}}
+    else{const sp=m.spd*(hunt?1.25:1)*dt*(G.power?1:1.15),vx=nx[0]-m.x,vy=nx[1]-m.y,l=Math.hypot(vx,vy);if(l<.08)m.path.shift();else{m.x+=vx/l*Math.min(sp,l);m.y+=vy/l*Math.min(sp,l)}}}
+  if(d<.75)caught()}
+function caught(){if(G.dead)return;G.dead=true;mode='dead';showTouch(false);SFX.scream();document.exitPointerLock&&document.exitPointerLock();G.deadT=0;
+  setTimeout(()=>{const s=$('scr');s.innerHTML=`<h1>💀 مسكك!</h1><div class="txt">الشي اللي يمشي بالليل لقاك.\nنصيحة: سكّر الأبواب، راقب الكاميرات، ووجّه الكشاف 🔦 عليه لما يقرّب.</div><button class="b g" id="dA">🔄 حاول مرة ثانية</button><button class="b d" id="dM">🏠 القائمة</button>`;s.classList.add('on');
+    $('dA').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;startStage(G.i)};$('dM').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;persist();menu()}},1600)}
+function stageClear(){if(mode!=='play'&&mode!=='cam')return;mode='scr';showTouch(false);document.exitPointerLock&&document.exitPointerLock();const n=G.i+1;SV.st=Math.max(SV.st,n);SV.max=Math.max(SV.max,n);persist();droneSet(.01,1);
+  const s=$('scr');s.innerHTML=`<h1 style="color:#ffd27a;text-shadow:0 0 14px #f80">☀️ طلع الصبح</h1><div class="txt">خلّصت «${G.st.n}» · قدّمت ${G.served} طلب · 💰 ${SV.coins}</div><div class="sub">النهار: وقت تشتري أدوات وتطوّر المطعم</div><div class="shop" id="shp"></div><button class="b g" id="nx">🌙 الليلة الجاية ▶</button><button class="b d" id="hm">🏠 القائمة</button>`;s.classList.add('on');
+  renderShop();$('nx').onclick=()=>{s.classList.remove('on');startStage(n)};$('hm').onclick=()=>{s.classList.remove('on');menu()};SFX.ding()}
+function renderShop(){const el=$('shp');if(!el)return;el.innerHTML=UPG.map(([k,n,d,pr])=>{const l=SV.up[k]||0;return `<div class="sh"><b>${n}</b><small>${d} · مستوى ${l}/3</small>${l>=3?'<em>✔ أعلى مستوى</em>':`<button class="b sm ${SV.coins>=pr[l]?'g':'d'}" data-up="${k}">${pr[l]} 💰</button>`}</div>`}).join('')+`<div style="width:100%">💰 ${SV.coins}</div>`;
+  el.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const u=UPG.find(x=>x[0]===b.dataset.up),l=SV.up[u[0]]||0;if(SV.coins<u[3][l]){SFX.bad();return}SV.coins-=u[3][l];SV.up[u[0]]=l+1;persist();SFX.coin();renderShop()})}
+function finalChoice(){mode='scr';showTouch(false);document.exitPointerLock&&document.exitPointerLock();const s=$('scr');
+  s.innerHTML=`<h1 style="color:#7f7">🚪 الباب الخلفي انفتح</h1><div class="txt">الهوا البارد يجي من برا… الحرية قدامك.\nبس من ورا… من المطبخ… تسمع صوت جرس الطلبات. 🔔</div><button class="b g" id="fE">🏃 اهرب</button><button class="b" id="fB">🍳 ارجع للمطبخ</button>`;s.classList.add('on');
+  $('fE').onclick=()=>{const nn=SV.notes.length;ending(nn>=4&&SV.s7?'secret':nn>=3?'good':'bad')};$('fB').onclick=()=>ending('myst')}
+const ENDS={good:['🌅 النهاية الجيدة','طلعت من المطعم مع أول ضوء للشمس.\nمعك أوراق الطباخ القديم… وعرفت سر المطعم.\nسلّمت الأوراق للشرطة، وسكّروا المطعم للأبد.\nنجيت.'],
+ bad:['🌑 النهاية السيئة','هربت… بس ما عرفت الحقيقة.\nبعد أسبوع، شفت إعلان: «مطلوب طباخ للشفت الليلي».\nونفس المطعم… ونفس العنوان.\nواحد ثاني بيعيش اللي عشته.'],
+ secret:['🗝️ النهاية السرية','قدّمت الطبق رقم ٧ وقريت كل الأوراق.\nالطباخ القديم ارتاح أخيراً… وشفته يبتسم عند الباب قبل لا يختفي.\nالمطعم صار هادئ.\nأنت الوحيد اللي يعرف الحقيقة كاملة.'],
+ myst:['❓ النهاية الغامضة','رجعت للمطبخ…\nعلى الطاولة رقم ٧ فيه ورقة طلب جديدة مكتوبة بخطك أنت.\n«ليلة سعيدة يا طباخ… شفتك بكرة».\nالقصة… ما انتهت.']};
+function ending(k){SV.end[k]=1;SV.st=5;persist();const e=ENDS[k],s=$('scr');k==='myst'||k==='bad'?SFX.sting():SFX.ding();droneSet(.01,1);
+  s.innerHTML=`<h1>${e[0]}</h1><div class="txt">${e[1]}</div><div class="sub" style="margin:10px">النهايات اللي فتحتها: ${Object.keys(SV.end).length}/4</div><button class="b g" id="eM">🏠 القائمة</button>`;$('eM').onclick=()=>{s.classList.remove('on');menu()}}
+
+/* ---------- rendering ---------- */
+const COL=new Float32Array(RW);for(let x=0;x<RW;x++){const t=Math.abs(x-RW/2)/(RW*.27);COL[x]=Math.max(0,1-t*t)}
+function bright(d,sx){let v=G.amb*Math.exp(-d*(G.st.night?.2:.06));if(P.flash)v+=COL[sx]*1.7/(1+d*d*.07);return v>1.15?1.15:v}
+function floorCol(x,y){const fx=Math.floor(x),fy=Math.floor(y);const r=ROOM(fx,fy);
+  if(r==='المطبخ')return (fx+fy)&1?[200,200,195]:[40,40,45];if(r==='الصالة')return [110+((fx*7+fy*3)%3)*10,70,40];if(r==='المخزن السري')return[60,20,18];return [70,74,68]}
+function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P.a),pl=.66,plx=-sa*pl,ply=ca*pl;
+  const sh=G.shake>0?(Math.random()-.5)*G.shake:0;const hor=h2+Math.round(sh);
+  // floor & ceiling
+  const r0x=ca-plx,r0y=sa-ply,r1x=ca+plx,r1y=sa+ply;
+  for(let y=0;y<H;y++){const isF=y>hor;const p=isF?y-hor:hor-y;if(p===0)continue;const rd=(.5*H)/p;const stx=rd*(r1x-r0x)/W,sty=rd*(r1y-r0y)/W;let fx=P.x+rd*r0x,fy=P.y+rd*r0y;const row=y*W;
+    for(let x=0;x<W;x++,fx+=stx,fy+=sty){let r,g,b;if(isF){const c=floorCol(fx,fy);r=c[0];g=c[1];b=c[2]}else{const lx=fx-Math.floor(fx),ly=fy-Math.floor(fy);const lamp=G.power&&(Math.floor(fx)%3===1&&Math.floor(fy)%3===1)&&lx>.3&&lx<.7&&ly>.3&&ly<.7;if(lamp&&G.amb>.2){pix[row+x]=0xffc8f0ff;continue}r=55;g=55;b=60}
+      const v=bright(rd,x);pix[row+x]=0xff000000|((b*v)&255)<<16|((g*v)&255)<<8|((r*v)&255)}}
+  // walls
+  for(let x=0;x<W;x++){const cx=2*x/W-1,rx=ca+plx*cx,ry=sa+ply*cx;let mx=Math.floor(P.x),my=Math.floor(P.y);const ddx=Math.abs(1/rx),ddy=Math.abs(1/ry);let stx,sty,sdx,sdy;
+    if(rx<0){stx=-1;sdx=(P.x-mx)*ddx}else{stx=1;sdx=(mx+1-P.x)*ddx}if(ry<0){sty=-1;sdy=(P.y-my)*ddy}else{sty=1;sdy=(my+1-P.y)*ddy}
+    let side=0,c='#',n=0;while(n++<64){if(sdx<sdy){sdx+=ddx;mx+=stx;side=0}else{sdy+=ddy;my+=sty;side=1}if(mx<0||my<0||mx>=MW||my>=MH){c='Z';break}const t=M[my][mx];if(t!=='.'){const dr=door(mx,my);if(dr&&dr.open)continue;c=t;break}}
+    const pd=side===0?(sdx-ddx):(sdy-ddy);zb[x]=pd;const lh=H/pd;let ds=Math.round(-lh/2+hor),de=Math.round(lh/2+hor);
+    let wx=side===0?P.y+pd*ry:P.x+pd*rx;wx-=Math.floor(wx);let tx=Math.floor(wx*TS);if(side===0&&rx>0||side===1&&ry<0)tx=TS-1-tx;
+    const T=TXI[c]||TXI['#'];const v=bright(pd,x)*(side?.78:1);const ys=Math.max(0,ds),ye=Math.min(H-1,de);const step=TS/lh;let tp=(ys-ds)*step;
+    for(let y=ys;y<=ye;y++,tp+=step){const ty=Math.min(TS-1,tp|0),o=(ty*TS+tx)*3;pix[y*W+x]=0xff000000|((T[o+2]*v)&255)<<16|((T[o+1]*v)&255)<<8|((T[o]*v)&255)}}
+  // sprites
+  const sl=[];for(const s of G.sprites)sl.push(s);if(G.mon&&!(G.mon.hide>0))sl.push({x:G.mon.x,y:G.mon.y,s:'mon',big:1.15});
+  for(const s of sl)s._d=(s.x-P.x)**2+(s.y-P.y)**2;sl.sort((a,b)=>b._d-a._d);
+  const inv=1/(plx*sa-ca*ply);
+  for(const s of sl){if(s.dark&&!P.flash)continue;const sp=SP[s.s];if(!sp)continue;const dx=s.x-P.x,dy=s.y-P.y;const tX=inv*(sa*dx-ca*dy),tY=inv*(-ply*dx+plx*dy);if(tY<=.15)continue;
+    const scx=Math.round(W/2*(1+tX/tY));const shh=Math.abs(H/tY)*(s.big||1),sw=shh*sp.w/sp.h;const bot=Math.round(hor+H/tY/2);const top=bot-shh;
+    const x0=Math.max(0,Math.round(scx-sw/2)),x1=Math.min(W-1,Math.round(scx+sw/2));const em=EMIS.has(s.s);
+    for(let x=x0;x<=x1;x++){if(tY>=zb[x])continue;const u=Math.floor((x-(scx-sw/2))/sw*sp.w);if(u<0||u>=sp.w)continue;const v=bright(tY,x);
+      const ya=Math.max(0,Math.round(top)),yb=Math.min(H-1,bot);for(let y=ya;y<yb;y++){const vv=Math.floor((y-top)/shh*sp.h);if(vv<0||vv>=sp.h)continue;const o=(vv*sp.w+u)*4;const a=sp.d[o+3];if(a<40)continue;
+        let r=sp.d[o],g=sp.d[o+1],b=sp.d[o+2];let lv=v;if(em&&(r>200&&g<60||r>220&&g>220&&b>220||s.s==='jar'&&g>150))lv=1;if(s.s==='shadow')lv=Math.min(1,lv+.2);
+        pix[y*W+x]=0xff000000|((b*lv)&255)<<16|((g*lv)&255)<<8|((r*lv)&255)}}}
+  bctx.putImageData(img,0,0)}
+function drawCam(){const W=VW,H=VH;ctx.fillStyle='#020802';ctx.fillRect(0,0,W,H);const s=Math.min(W/(MW+2),(H-60)/(MH+2)),ox=(W-MW*s)/2,oy=40;
+  if(!G.power){ctx.fillStyle='#0a0';ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillText('📡 لا إشارة — الكهرباء طافية',W/2,H/2);for(let i=0;i<400;i++){ctx.fillStyle=`rgba(255,255,255,${Math.random()*.2})`;ctx.fillRect(Math.random()*W,Math.random()*H,2,2)}return}
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=M[y][x],d=door(x,y);ctx.fillStyle=c==='.'||d&&d.open?'#0b2a0b':d?'#3a2':'#041204';if(c!=='.'&&!d&&'FCSPBGMX'.includes(c))ctx.fillStyle='#1a4a1a';ctx.fillRect(ox+x*s,oy+y*s,s-1,s-1)}
+  ctx.font='bold 12px sans-serif';ctx.textAlign='center';ctx.fillStyle='#6f6';[['المطبخ',4.5,5],['الصالة',4.5,13],['الممر',11.5,9],['غرفة المولد',19,2.5],['الكاميرات',19,8],['المخزن',16.5,14],['السري',22.5,14]].forEach(([n,x,y])=>ctx.fillText('📹 '+n,ox+x*s,oy+y*s));
+  ctx.fillStyle='#5af';ctx.beginPath();ctx.arc(ox+P.x*s,oy+P.y*s,s*.3,0,7);ctx.fill();
+  const m=G.mon;if(m&&!(m.hide>0)&&(SV.up.cam>=1||Math.random()>.15)){ctx.fillStyle='#f22';ctx.shadowColor='#f00';ctx.shadowBlur=10;ctx.fillRect(ox+m.x*s-s*.3,oy+m.y*s-3,s*.2,4);ctx.fillRect(ox+m.x*s+s*.1,oy+m.y*s-3,s*.2,4);ctx.shadowBlur=0;if(SV.up.cam>=2){ctx.fillStyle='#f66';ctx.fillText('⚠️ '+ROOM(Math.floor(m.x),Math.floor(m.y)),ox+m.x*s,oy+m.y*s-10)}}
+  if(G.camGhost){ctx.fillStyle='rgba(255,255,255,.7)';const gx=ox+(2+Math.random()*20)*s,gy=oy+(2+Math.random()*14)*s;ctx.fillRect(gx-3,gy-8,6,16);ctx.beginPath();ctx.arc(gx,gy-11,4,0,7);ctx.fill();if(Math.random()<.02)G.camGhost=0}
+  for(let i=0;i<300;i++){ctx.fillStyle=`rgba(180,255,180,${Math.random()*.12})`;ctx.fillRect(Math.random()*W,Math.random()*H,2,2)}for(let y=0;y<H;y+=4){ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,y,W,1)}
+  ctx.fillStyle='#8f8';ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillText('📹 كاميرات المراقبة — '+(MOB?'المس الشاشة':'اضغط E')+' للخروج',W/2,26);ctx.fillStyle='#f44';if((Date.now()>>9)&1)ctx.fillText('● REC',W-50,26)}
+function hud(){const W=VW,H=VH,st=G.st;ctx.direction='rtl';ctx.textAlign='right';
+  // clock
+  const tl=st.night?Math.min(5.99,G.t/(st.survive||220)*6):0;const hh=st.night?Math.floor(tl):9+Math.floor(G.t/40),mm=st.night?Math.floor((tl%1)*60):Math.floor((G.t*1.5)%60);
+  ctx.font='bold 18px sans-serif';ctx.fillStyle=st.night?'#f66':'#ffd27a';ctx.fillText((st.night?'🌙 ':'☀️ ')+(st.night?(hh===0?12:hh):Math.min(hh,17))+':'+String(mm).padStart(2,'0')+(st.night?' ص':'')+'  ·  '+st.n,W-12,26);
+  ctx.font='14px sans-serif';ctx.fillStyle='#ffd27a';ctx.fillText('💰 '+SV.coins+'   ✅ '+G.served+(st.orders?'/'+st.orders:''),W-12,48);
+  // battery & power
+  ctx.textAlign='left';ctx.direction='ltr';ctx.fillStyle='#000a';ctx.fillRect(12,12,110,14);ctx.fillStyle=P.bat>30?'#ffe066':'#f44';ctx.fillRect(14,14,106*P.bat/100,10);ctx.font='12px sans-serif';ctx.fillStyle='#fff';ctx.fillText('🔦 '+Math.round(P.bat)+'%',16,40);
+  ctx.fillText(G.power?'⚡ الكهرباء شغالة':'⚡ الكهرباء طافية!',16,58);
+  // orders
+  ctx.direction='rtl';ctx.textAlign='right';let y=74;for(const o of G.orders){const D=DISH[o.d];ctx.fillStyle='#000a';ctx.fillRect(W-232,y-16,220,o.s7?38:22);ctx.fillStyle=o.s7?'#f66':'#fff';ctx.font='bold 14px sans-serif';
+    ctx.fillText(D.e+' '+D.n+(o.s7?' (الطاولة ٧)':' — ⏳'+Math.ceil(o.pat/60)),W-18,y);if(o.s7){ctx.font='11px sans-serif';ctx.fillStyle='#caa';ctx.fillText(SV.notes.includes(2)?D.c.map(c=>iname(c)).join(' + '):'؟؟؟ مو موجود في القائمة',W-18,y+16);y+=16}y+=26}
+  // recipe of first order
+  const o=G.orders.find(o=>!o.s7);if(o){ctx.font='12px sans-serif';ctx.fillStyle='#9fd';ctx.fillText('الوصفة: '+DISH[o.d].c.map(c=>iname(c)).join(' + '),W-18,y);y+=18;if(G.plate.length){ctx.fillStyle='#fd9';ctx.fillText('في الصحن: '+G.plate.map(iname).join(' + '),W-18,y)}}
+  // held
+  ctx.textAlign='center';ctx.font='bold 16px sans-serif';if(P.hold){ctx.fillStyle='#000a';const t='بيدك: '+iname(P.hold);const w=ctx.measureText(t).width+20;ctx.fillRect(W/2-w/2,H-110,w,26);ctx.fillStyle='#fff';ctx.fillText(t,W/2,H-91)}
+  if(G.stove){const s=G.stove;ctx.font='13px sans-serif';ctx.fillStyle=s.t>s.need+9*60?'#f44':s.t>=s.need?'#7f7':'#fa6';ctx.fillText('🔥 الفرن: '+iname(s.it)+(s.t>=s.need?(s.t>s.need+9*60?' — احترق!':' — جاهز!'):' — '+Math.ceil((s.need-s.t)/60)+'ث'),W/2,H-120)}
+  const pt=promptTxt();if(pt){ctx.font='bold 17px sans-serif';const t=pt+(MOB?'  ✋':'  [E]');const w=ctx.measureText(t).width+24;ctx.fillStyle='#000b';ctx.fillRect(W/2-w/2,H/2+30,w,28);ctx.fillStyle='#ffe066';ctx.fillText(t,W/2,H/2+50)}
+  ctx.fillStyle='#fff8';ctx.fillRect(W/2-1,H/2-6,2,12);ctx.fillRect(W/2-6,H/2-1,12,2);
+  if(G.msgT>0){ctx.globalAlpha=Math.min(1,G.msgT/30);ctx.font='bold 18px sans-serif';const w=Math.min(W-20,ctx.measureText(G.msg).width+30);ctx.fillStyle='#000b';ctx.fillRect(W/2-w/2,64,w,32);ctx.fillStyle='#fff';ctx.fillText(G.msg,W/2,86);ctx.globalAlpha=1}
+  if(!MOB&&G.t<12){ctx.font='13px sans-serif';ctx.fillStyle='#ccc';ctx.fillText('WASD للمشي · الماوس أو الأسهم للالتفات · E تفاعل · F كشاف · Shift ركض · P إيقاف',W/2,H-16)}
+  // vignette
+  const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.75);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,st.night?'rgba(0,0,0,.75)':'rgba(0,0,0,.3)');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  if(G.mon&&!(G.mon.hide>0)){const d=Math.hypot(G.mon.x-P.x,G.mon.y-P.y);if(d<5){ctx.fillStyle=`rgba(120,0,0,${(5-d)/5*.35})`;ctx.fillRect(0,0,W,H)}}}
+function drawDead(){const W=VW,H=VH;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);const s=Math.min(W,H)/48*1.6;const sp=SP.mon;const t=(G.deadT=(G.deadT||0)+1);
+  ctx.save();ctx.translate(W/2+(Math.random()-.5)*20,H/2+(Math.random()-.5)*20+H*.25);ctx.scale(s*(1+t*.01),s*(1+t*.01));
+  const c=document.createElement('canvas');c.width=sp.w;c.height=sp.h;const id=new ImageData(new Uint8ClampedArray(sp.d),sp.w,sp.h);c.getContext('2d').putImageData(id,0,0);ctx.imageSmoothingEnabled=false;ctx.drawImage(c,-sp.w/2,-sp.h*.8);ctx.restore();
+  if(t%6<3){ctx.fillStyle='rgba(255,0,0,.25)';ctx.fillRect(0,0,W,H)}}
+let last=performance.now(),acc=0;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000);last=t;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  if(mode==='menu'||!G){menuBg(t);return}
+  if(mode==='play'){acc+=dt;while(acc>=1/60){update(1/60);acc-=1/60;if(mode!=='play')break}}
+  else acc=0;
+  if(mode==='dead'){drawDead();return}
+  if(mode==='cam'){if(G.mon)monUpdate(dt*.6);drawCam();return}
+  render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,0,0,VW,VH);hud()}
+function menuBg(t){const W=VW,H=VH;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H)}
+
+/* ---------- menus ---------- */
+function startStage(i){$('menu').classList.remove('on');const st=STAGES[i];const s=$('scr');mode='scr';showTouch(false);
+  s.innerHTML=`<div class="sub">المرحلة ${i+1} من ${STAGES.length}</div><h1>${st.night?'🌙':'☀️'} ${st.n}</h1><div class="txt">${st.intro}</div><div style="color:#ffe066;margin:10px;font-size:16px">🎯 ${st.goal}</div><button class="b g" id="go">▶ ابدأ</button>`;s.classList.add('on');
+  $('go').onclick=()=>{au();s.classList.remove('on');newStage(i);if(st.night)setTimeout(()=>SFX.creak(),1500)}}
+function menu(){mode='menu';G=null;showTouch(false);droneSet(.03,.8);const m=$('menu');const ec=Object.keys(SV.end).length;
+  let h=`<div style="font-size:60px">🔪👻🍳</div><h1>مطبخ منتصف الليل</h1><div class="sub" style="margin-bottom:14px">لعبة رعب وطبخ · فكرة: ملك القصص الغريبه</div>
+  <button class="b g" id="mC">${SV.st>0&&SV.st<STAGES.length?'▶ كمّل — المرحلة '+(SV.st+1):'▶ ابدأ اللعبة'}</button>`;
+  if(SV.max>0)h+=`<div style="margin:6px">${STAGES.map((s,i)=>`<button class="b sm ${i<=SV.max?'d':'d'}" ${i<=Math.min(SV.max,STAGES.length-1)?'':'disabled style="opacity:.35"'} data-st="${i}">${i+1}. ${s.n}</button>`).join('')}</div>`;
+  h+=`<div class="sub">📜 الأوراق: ${SV.notes.length}/4 · 🏁 النهايات: ${ec}/4 ${['good','bad','secret','myst'].map(k=>SV.end[k]?{good:'🌅',bad:'🌑',secret:'🗝️',myst:'❓'}[k]:'🔒').join(' ')} · 💰 ${SV.coins}</div>
+  <div style="margin-top:12px"><button class="b d sm" id="mR">🗑️ ابدأ من جديد</button><a class="b d sm" href="${FIGHT_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">⚔️ حلبة الأساطير</a></div>
+  <div class="sub" style="margin-top:10px;max-width:520px">🎧 العبها بسماعات عشان تسمع الأصوات من وين تجي.<br>${MOB?'📱 اليسار للمشي · اسحب يمين الشاشة عشان تلتفت · ✋ تفاعل · 🔦 كشاف':'⌨️ WASD مشي · الماوس للالتفات · E تفاعل · F كشاف'}</div>`;
+  m.innerHTML=h;m.classList.add('on');
+  $('mC').onclick=()=>{au();startStage(Math.min(SV.st,STAGES.length-1))};
+  m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{au();startStage(+b.dataset.st)});
+  $('mR').onclick=()=>{if(confirm('أكيد تبي تمسح التقدم كله؟')){SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};persist();menu()}}}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pauseGame()});
+menu();requestAnimationFrame(loop);
+window.__mk={get G(){return G},P,SV,newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
+</script>
+</body>
+</html>
