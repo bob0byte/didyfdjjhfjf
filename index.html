@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 49</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 50</div>
 </div></div>
 </div></div>
 
@@ -1758,8 +1758,8 @@ function showFinale(part){const f=$('fin');ensureAudio();snd('win');
   const cf=['🎊','✨','🎉','⭐','🏆','💎'];for(let i=0;i<26;i++){const e=document.createElement('div');e.textContent=cf[i%6];e.style.cssText=`position:absolute;top:-40px;left:${(i*37)%100}%;font-size:${20+(i%4)*8}px;animation:cfall ${3+(i%5)}s linear ${(i%7)*.4}s infinite;pointer-events:none`;f.appendChild(e)}
   f.style.display='flex';$('finOk').onclick=()=>{f.style.display='none';if(part===1){setTimeout(()=>toast('🔓 الجزء الثاني مفتوح! (قتال البوتات ← استكشاف)',5000),200);const L2=0}renderMenu()}}
 let achTab='m';
-function ensureMissions(){S.ms=S.ms||{day:'',list:[]};if(S.ms.day===dayKey())return;let sd=0;for(const ch of dayKey())sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
-  const pool=MPOOL.slice();const list=[];for(let i=0;i<3;i++){const m=pool.splice(rnd()*pool.length|0,1)[0],lv=rnd()*3|0;list.push({k:m.k,need:m.a[lv],rw:m.r[lv],base:stv(m.k),claimed:0,n:m.n.replace('{n}',m.a[lv])})}S.ms={day:dayKey(),list,bonus:0};persist()}
+function ensureMissions(){S.ms=S.ms||{day:'',list:[]};if(S.ms.day===dayKey()&&!(S.ms.list.length<5&&!S.ms.list.some(m=>m.claimed)))return;let sd=0;for(const ch of dayKey())sd=(sd*31+ch.charCodeAt(0))>>>0;const rnd=()=>{sd=(sd*9301+49297)%233280;return sd/233280};
+  const pool=MPOOL.slice();const list=[];for(let i=0;i<5;i++){const m=pool.splice(rnd()*pool.length|0,1)[0],lv=rnd()*3|0;list.push({k:m.k,need:m.a[lv],rw:m.r[lv],base:stv(m.k),claimed:0,n:m.n.replace('{n}',m.a[lv])})}S.ms={day:dayKey(),list,bonus:0};persist()}
 const MPOOL=[{k:'kills',n:'اقتل {n} وحش',a:[15,25,40],r:[120,200,320]},{k:'chest',n:'افتح {n} صناديق',a:[2,3,5],r:[120,180,280]},{k:'mg',n:'العب {n} لعبة سرية',a:[1,2,3],r:[100,180,260]},{k:'duel',n:'افز في {n} مباراة 1 ضد 1',a:[1,2,3],r:[100,180,260]},{k:'heal',n:'استخدم جرعة الهيل {n} مرات',a:[2,4,6],r:[100,170,250]},{k:'boss',n:'اهزم {n} زعيم',a:[1,2,3],r:[200,350,500]},{k:'earn',n:'اجمع {n} عملة من القتال',a:[200,400,800],r:[120,220,380]},{k:'mash',n:'انجح في {n} سبام',a:[1,2,3],r:[100,170,250]}];
 function renderAch(){achCheck();ensureMissions();S.ach=S.ach||{};
   const tot=ACH.length,dn=ACH.filter(a=>S.ach[a.id]).length;
@@ -1769,7 +1769,7 @@ function renderAch(){achCheck();ensureMissions();S.ach=S.ach||{};
   const bar=(v,n)=>`<div style="height:8px;background:#0008;border-radius:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.floor(v/n*100))}%;background:#6fff8a"></div></div>`;
   if(achTab==='m'){h+=`<div class="row" style="flex-wrap:wrap;justify-content:center;gap:8px;width:100%">`;
     S.ms.list.forEach((m,i)=>{const p=Math.min(m.need,stv(m.k)-m.base),ok=p>=m.need;h+=`<div class="sgb" style="width:240px"><b>${m.n}</b>${bar(p,m.need)}<span>${p}/${m.need} · 🎁 ${m.rw} 💰</span>${m.claimed?'<em style="color:#6fff8a">✔ استلمت</em>':ok?`<button class="b xs gr" data-mc="${i}">🎁 استلم</button>`:'<em>قيد التنفيذ…</em>'}</div>`});
-    h+=`</div><div style="font-size:13px;color:#aab;margin-top:8px">أكمل المهام الثلاث لتحصل على مكافأة إضافية 300 💰 · تتجدد كل يوم</div>`}
+    h+=`</div><div style="font-size:13px;color:#aab;margin-top:8px">أكمل كل المهام لتحصل على مكافأة إضافية 300 💰 · تتجدد كل يوم</div>`}
   else{const lst=achTab==='a'?ACH:ACH2;
     if(achTab==='p'&&!S.fin)h+=`<div style="margin:20px;font-size:16px;color:#ffb066">🔒 اختم اللعبة 100% (أكمل كل الإنجازات) لتفتح الجزء الثاني: 4 عوالم جديدة أصعب + إنجازات إضافية</div>`;
     else h+=`<div class="row" style="flex-wrap:wrap;justify-content:center;gap:6px;width:100%">`+lst.map(a=>{const v=Math.min(a.need,a.v()),dn=!!S.ach[a.id];return `<div class="sec1 ${dn?'ok':''}" style="width:240px"><b>${dn?'✔ ':''}${a.n}</b><br><small>${a.d}</small>${dn?'':bar(v,a.need)}<small>${dn?'🎁 '+a.rw+' 💰 ✔':v+'/'+a.need+' · 🎁 '+a.rw+' 💰'}</small></div>`}).join('')+`</div>`}
@@ -3448,7 +3448,7 @@ function netOn(d){
   else if(d.t==='go'&&NET.role==='guest'){NET.coop=!!d.co;NET.cst=d.st|0;netStartGame(NET.coop)}
   else if(d.t==='i'&&NET.role==='host'){NET.rin=d.i;for(const a of LATA)if(d.i[a])NET.rl[a]=frame+5}
   else if(d.t==='s'&&NET.role==='guest'){if(!NET.inGame)netStartGame(NET.coop);netApply(d)}
-  else if(d.t==='aw'&&NET.role==='guest'&&d.co){earned=0;if(d.w===0){S.wal[0]+=d.c;earned=d.c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,d.ns);stageMsg=d.sm||'';persist();snd('coin')}}
+  else if(d.t==='aw'&&NET.role==='guest'&&d.co){earned=0;if(d.w===0){ST('coop');S.wal[0]+=d.c;earned=d.c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,d.ns);stageMsg=d.sm||'';persist();snd('coin')}}
   else if(d.t==='aw'&&NET.role==='guest'){earned=0;if(d.w===1&&d.c>0){S.wal[0]+=d.c;earned=d.c;persist();snd('coin')}}
   else if(d.t==='left'){if(NET.inGame)netLeaveLocal('🚪 صاحبك طلع من القتال')}}
 function coDev(){if(!S.devId){S.devId=Math.random().toString(36).slice(2,10);persist()}return S.devId}
@@ -3489,7 +3489,7 @@ const _netMk=mkFighter;_mkO=_netMk;mkFighter=function(slot,ctrl,team){if(NET.sta
 const _netSG=startGame;startGame=function(m){if(NET.on&&!NET.starting&&NET.inGame){if(NET.role==='host')netStartGame();return}return _netSG(m)};
 const _netAw=award;award=function(){if(!(NET.inGame&&NET.role==='host'))return _netAw();
   if(NET.coop){const L=COOPL().length,st=NET.cst,first=st>=coStage(true);const c=winTeam===0?Math.round((80+st*25)*(first?1:.4)):0;earned=c;let ns=st;
-    if(winTeam===0){ns=st+1;S.wal[0]+=c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,ns);stageMsg=ns>=L&&first?'🏆 ختمتوا كل مراحل التعاون مع بعض!':'🤝 انفتحت مرحلة التعاون '+(Math.min(ns,L-1)+1);persist();snd('coin')}
+    if(winTeam===0){ns=st+1;ST('coop');S.wal[0]+=c;S.coopP=S.coopP||{};S.coopP[coKey()]=Math.max(S.coopP[coKey()]||0,ns);stageMsg=ns>=L&&first?'🏆 ختمتوا كل مراحل التعاون مع بعض!':'🤝 انفتحت مرحلة التعاون '+(Math.min(ns,L-1)+1);persist();snd('coin')}
     netSend({t:'aw',w:winTeam,c,co:1,ns,sm:stageMsg});return}
   const c=winTeam>=0?100+20*Math.min(3,teamWins[winTeam]||0):0;earned=winTeam===0?c:0;if(winTeam===0){S.wal[0]+=c;persist();snd('coin')}netSend({t:'aw',w:winTeam,c})};
 const _netMW=mashWanted;mashWanted=function(){return NET.inGame?false:_netMW()};
@@ -3744,7 +3744,7 @@ const thWall=(g,x,y)=>{const c=Math.floor(x/THT),r=Math.floor((y-THY)/THT);if(c<
 function thLos(g,x0,y0,x1,y1){const d=Math.hypot(x1-x0,y1-y0),n=Math.ceil(d/6);for(let k=1;k<n;k++){const u=k/n;if(thWall(g,x0+(x1-x0)*u,y0+(y1-y0)*u))return false}return true}
 function thLoad(lv){const L=thGen(lv);if(!L){TH.msg='⚠️ مرحلة خربانة — جرّب اللي بعدها';TH.msgT=200;return}TH.lv=lv;TH.L=L;TH.p={x:thCx(L.S0),y:thCy(L.S0),key:false,loot:false,face:0,walk:0};TH.cau=0;TH.win=0;TH.t=0;TH.msg='🦹 المرحلة '+(lv+1)+(lv===0?' — امشِ بالأسهم، وتجنّب الضوء 💡':'');TH.msgT=lv===0?260:120;thUI()}
 function thCaught(why){if(TH.cau||TH.win)return;TH.cau=1;const s=thSv();s.d=(s.d||0)+1;persist();snd('err');TH.msg=why||'🚨 مسكوك!';TH.msgT=70;setTimeout(()=>{if(TH.on)thLoad(TH.lv)},1100)}
-function thWin(){if(TH.win)return;TH.win=1;const s=thSv(),i=TH.lv;snd('win');let g=0;if(!s.c[i]){s.c[i]=1;g=40+i*3;S.wal[0]+=g;coinsUpdate();notify('🦹','لعبة الحرامي: خلصت المرحلة '+(i+1)+' +'+g+' 💰',{silent:true})}
+function thWin(){if(TH.win)return;TH.win=1;const s=thSv(),i=TH.lv;snd('win');let g=0;if(!s.c[i]){s.c[i]=1;g=40+i*3;ST('thief');S.wal[0]+=g;coinsUpdate();notify('🦹','لعبة الحرامي: خلصت المرحلة '+(i+1)+' +'+g+' 💰',{silent:true})}
   TH.msg='💰 هربت بالفلوس!'+(g?' +'+g+' 💰':'');TH.msgT=90;s.u=Math.max(s.u,Math.min(99,i+1));
   if(s.c.filter(Boolean).length>=100&&!s.all){s.all=1;S.wal[0]+=3000;setTimeout(()=>reward('🦹👑 أسطورة الحرامية!','خلصت كل الـ100 مرحلة',{emoji:'🦹',sub:'+3000 💰'}),800)}
   persist();setTimeout(()=>{if(TH.on)thLoad(Math.min(99,i+1))},1300)}
@@ -3819,7 +3819,7 @@ const TRX={
 '🌍 ادخل العالم وامشِ فيه وقاتل الوحوش الصغيرة واستكشف 22 منطقة — كنوز · جدران مكسورة · وحشان كبيران · وزعيم واحد. العب حتى 4 لاعبين! اهزم الزعيم لتفتح العالم الذي بعده.':'🌍 Walk through the world, fight small monsters and explore 22 areas — treasures · breakable walls · two big monsters · one boss. Up to 4 players! Beat the boss to open the next world.',
 '🔁 عرض اللاعبين 3 و 4':'🔁 Show players 3 & 4','🔁 عرض اللاعبين 1 و 2':'🔁 Show players 1 & 2','🎖 الألقاب و🗣 كلمات الفوز':'🎖 Titles & 🗣 win quotes','✨ المظاهر':'✨ Looks','⭐ جهّز الأقوى':'⭐ Equip strongest','💰 اشترِ الأقوى':'💰 Buy strongest','🎨 الألوان':'🎨 Colours','🏆 ترتيب':'🏆 Ranking','الشخصية':'Character','السكن':'Skin','الملابس':'Outfit','السلاح':'Weapon','✔ مجهّز':'✔ Equipped',
 'المربعات التي عليها 🔒 مقفلة — اشترها بالفلوس من هنا أو من المتجر. للاعب 2 اختر «روبوت» لتغيير شكل الروبوت.':'Tiles with 🔒 are locked — buy them here or in the shop. For player 2 choose «Robot» to change how the robot looks.',
-'التقدم نحو ختم اللعبة:':'Progress to finishing the game:','📋 مهام اليوم':"📋 Today's missions",'🏅 الإنجازات':'🏅 Achievements','🏅 تحديات · 📅 هدايا يومية وعجلة الحظ':'🏅 Challenges · 📅 Daily gifts & lucky wheel','قيد التنفيذ…':'In progress…','أكمل المهام الثلاث لتحصل على مكافأة إضافية 300 💰 · تتجدد كل يوم':'Finish all three missions for a bonus 300 💰 · renews daily',
+'التقدم نحو ختم اللعبة:':'Progress to finishing the game:','📋 مهام اليوم':"📋 Today's missions",'🏅 الإنجازات':'🏅 Achievements','🏅 تحديات · 📅 هدايا يومية وعجلة الحظ':'🏅 Challenges · 📅 Daily gifts & lucky wheel','قيد التنفيذ…':'In progress…','أكمل كل المهام لتحصل على مكافأة إضافية 300 💰 · تتجدد كل يوم':'Finish all three missions for a bonus 300 💰 · renews daily',
 'تحويل الفلوس بين اللاعبين':'Send money between players','من:':'From:','إلى:':'To:','النصف':'Half','الكل':'All','✏️ أو اكتب المبلغ:':'✏️ Or type the amount:','💸 أعطه':'💸 Give','أعطِ لاعباً ثانياً من فلوسك، أو قسّمها بالتساوي على الكل':'Give another player some of your money, or split it equally','مثلاً 250':'e.g. 250',
 'قاتل!':'Fight!','انطلق!':'Go!','تعادل':'Draw','ضربة قاضية!':'K.O.!','انتهى الوقت':"Time's up",'انتصرتم!':'Victory!','هُزمتم!':'Defeated!','لا مكافأة هذه المرة':'No reward this time','الكل ضد الكل':'Free for all',
 'Space: إعادة   ·   Enter أو لمس الشاشة: القائمة':'Space: replay   ·   Enter or tap: menu','المس الشاشة: القائمة':'Tap: menu','اضغط أي زر أو المس الشاشة للمتابعة':'Press any key or tap to continue','🏆 ختمتوا اللعبة! 🏆':'🏆 You finished the game! 🏆','هزمتم إمبراطور الكوابيس الأبدي وأنقذتم كل العوالم':'You defeated the Eternal Nightmare Emperor and saved every world','…كل شي صار أسود…':'…everything went black…','🌀 بوابة!':'🌀 A portal!',
@@ -3891,7 +3891,7 @@ window.fuseOpen=()=>{fsel=[];fuseUI()};
 function fuseDo(){if(fsel.length!==2)return;const c=cost(),sl=upP||0;
   if(S.wal[sl]<c){snd('err');toast('💰 فلوس '+pname(sl)+' لا تكفي! تحتاج '+(c-S.wal[sl])+' إضافية');return}
   S.wal[sl]-=c;S.fuseN=(S.fuseN||0)+1;const id='F_'+fc[0]+'_'+S.fuseN,f={c:fc,a:fsel[0],b:fsel[1],id};
-  (S.fused=S.fused||[]).push(f);fuseMake(f);
+  (S.fused=S.fused||[]).push(f);fuseMake(f);ST('fuse');
   S.owned[fc]=S.owned[fc].filter(k=>k!==f.a&&k!==f.b);S.owned[fc].push(id);
   S.slots.forEach(s=>{if(s.lo[fc]===f.a||s.lo[fc]===f.b)s.lo[fc]=id});fixLoadouts();
   persist();dlgClose();snd('buy');try{coinsUpdate()}catch(e){}
@@ -4054,6 +4054,73 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-imp]');if(
   if(k==='looks')S.monLooks=S.monLooks===false?true:false;else{const v=on(k);I()[k]=v?0:1}
   persist();bigA();try{snd('buy')}catch(_){}const sc=$('sets').scrollTop;showPanel('sets');$('sets').scrollTop=sc});
 })()}catch(e){console.error('imp',e)}
+
+try{(function(){
+/* =================== 🌟 XP + التحول + إنجازات ومهام أكثر =================== */
+const TFN=300,TFT=1800;
+const xpOk=()=>!(window.NET&&NET.inGame&&NET.role==='guest');
+S.tfc=S.tfc||[0,0,0,0];
+const lvlOf=x=>Math.floor(Math.sqrt((x||0)/60))+1;
+window.xpLvl=()=>lvlOf(S.xpT);
+function gainXP(f,n){if(!f||f.ctrl!=='h'||f.net||f.slot>3||!xpOk())return;S.tfc=S.tfc||[0,0,0,0];
+  const before=lvlOf(S.xpT);S.xpT=(S.xpT||0)+n;ST('xp',n);
+  if(!(f.tfT>0)){const was=S.tfc[f.slot]||0;S.tfc[f.slot]=Math.min(TFN,was+n);if(was<TFN&&S.tfc[f.slot]>=TFN){snd('boss');floatT(f.x,f.y-170*f.sc,'🌟 التحول جاهز!','#ffe066');tfBtn()}}
+  const af=lvlOf(S.xpT);if(af>before){const c=40*af;giveCoins(c);toast('⬆️ مستوى '+af+'! +'+c+'💰',3000);snd('win')}}
+window.gainXP=gainXP;
+const _th=Fighter.prototype.takeHit;Fighter.prototype.takeHit=function(dmg,stun,kb,dir,vy,att,...r){
+  if(att&&att.tfT>0&&att!==this)dmg*=1.6;if(this.tfT>0)dmg*=.5;
+  const hp0=this.hp,res=_th.call(this,dmg,stun,kb,dir,vy,att,...r);
+  try{if(this.mon&&this.team===1&&att&&att.ctrl==='h'&&this.hp<hp0){this._la=att;gainXP(att,3);ST('mhit')}}catch(e){}return res};
+const _die=Fighter.prototype.die;Fighter.prototype.die=function(d){const was=this.ko;const r=_die.call(this,d);
+  try{if(!was&&this.ko&&this.mon&&this.team===1&&this._la)gainXP(this._la,this.isBoss&&!this.minion?80:this.isBoss?35:15)}catch(e){}return r};
+function tfGo(f){if(!f||f.ko||f.tfT>0||phase==='menu')return;if((S.tfc[f.slot]||0)<TFN){toast('🌟 عبّي شريط XP أول (اضرب واقتل الوحوش)');return}
+  S.tfc[f.slot]=0;f.tfT=TFT;f._tfS={spd:f.spd,sc:f.sc};f.spd*=1.25;f.sc*=1.12;f.hp=Math.min(f.maxHp,f.hp+f.maxHp*.25);
+  ST('tf');shake=14;snd('boss');spark(f.x,f.y-80*f.sc,'#ffe066',40);floatT(f.x,f.y-190*f.sc,'🌟 تحوّل! 30 ثانية','#ffe066');persist();tfBtn()}
+function tfEnd(f){if(f._tfS){f.spd=f._tfS.spd;f.sc=f._tfS.sc;f._tfS=null}f.tfT=0;floatT(f.x,f.y-160*f.sc,'انتهى التحول','#cfd3e6');tfBtn()}
+window.tfGo=tfGo;
+const _st=step;step=function(){const r=_st();if(phase!=='menu'&&!paused)for(const f of F)if(f.tfT>0){f.tfT--;if(f.ko||f.tfT<=0)tfEnd(f);else if(f.tfT%6===0)parts.push({x:f.x+(Math.random()-.5)*40*f.sc,y:f.y-Math.random()*120*f.sc,vx:0,vy:-2,l:20,c:'#ffe066'})}return r};
+const _fd=Fighter.prototype.draw;Fighter.prototype.draw=function(c){if(this.tfT>0&&!this.hide){c=c||ctx;c.save();const a=.35+.15*Math.sin(frame*.25);const g=c.createRadialGradient(this.x,this.y-70*this.sc,10,this.x,this.y-70*this.sc,95*this.sc);g.addColorStop(0,'rgba(255,230,80,'+a+')');g.addColorStop(1,'rgba(255,150,0,0)');c.fillStyle=g;c.beginPath();c.arc(this.x,this.y-70*this.sc,95*this.sc,0,7);c.fill();c.restore()}return _fd.call(this,c)};
+/* زر التحول + لوحة المفاتيح (1 2 3 4) */
+const B=document.createElement('button');B.id='tfB';B.className='b';B.textContent='🌟 تحوّل';B.style.cssText='position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:30;display:none;font-size:20px;background:linear-gradient(90deg,#ffb347,#ffe066);color:#3a1a00;box-shadow:0 0 18px #ffe066;animation:ssp 1.2s infinite';
+(document.getElementById('stage')||document.body).appendChild(B);
+B.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const f=F.find(x=>x.ctrl==='h'&&!x.net&&(S.tfc[x.slot]||0)>=TFN&&!x.ko&&!(x.tfT>0)&&(!window.NET||!NET.inGame||x.slot===(NET.role==='guest'?1:0)));if(f)tfGo(f)});
+function tfBtn(){const ok=phase!=='menu'&&xpOk()&&F.some(x=>x.ctrl==='h'&&!x.net&&(S.tfc[x.slot]||0)>=TFN&&!x.ko&&!(x.tfT>0));B.style.display=ok?'':'none'}
+setInterval(tfBtn,500);
+addEventListener('keydown',e=>{if(phase==='menu'||e.repeat)return;const m=/^Digit([1-4])$/.exec(e.code);if(!m)return;const f=F.find(x=>x.ctrl==='h'&&!x.net&&x.slot===+m[1]-1);if(f)tfGo(f)});
+/* شريط XP على الشاشة */
+const _dr=draw;draw=function(){const r=_dr();try{if(phase!=='menu'&&phase!=='matchend'){const hs=F.filter(f=>f.ctrl==='h'&&!f.net&&f.slot<=3);if(hs.length){ctx.save();ctx.setTransform(R,0,0,R,0,0);
+  hs.forEach((f,i)=>{const x=330+i*(300/Math.max(1,hs.length))*0+ (i-(hs.length-1)/2)*160+150-150,y=508,w=140,v=f.tfT>0?f.tfT/TFT:(S.tfc[f.slot]||0)/TFN;
+    ctx.fillStyle='#000a';ctx.fillRect(480+(i-(hs.length-1)/2)*160-w/2-2,y-2,w+4,14);ctx.fillStyle=f.tfT>0?'#ff9a3a':v>=1?'#ffe066':'#8ad0ff';ctx.fillRect(480+(i-(hs.length-1)/2)*160-w/2,y,w*Math.min(1,v),10);
+    ctx.font='bold 11px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText((f.tfT>0?'🌟 '+Math.ceil(f.tfT/60)+'ث':v>=1?'🌟 جاهز ('+(f.slot+1)+')':'XP')+' · Lv'+lvlOf(S.xpT),480+(i-(hs.length-1)/2)*160,y-4)});ctx.restore()}}}catch(e){}return r};
+/* ===== مهام أكثر ===== */
+try{MPOOL.push({k:'mhit',n:'اضرب الوحوش {n} مرة',a:[60,120,200],r:[120,200,320]},{k:'xp',n:'اجمع {n} XP',a:[150,300,600],r:[120,220,380]},{k:'tf',n:'استخدم التحول {n} مرة',a:[1,2,3],r:[150,250,400]},{k:'thief',n:'خلّص {n} مراحل في لعبة الحرامي',a:[1,2,4],r:[120,200,350]},{k:'fuse',n:'ادمج {n} أغراض',a:[1,1,2],r:[150,150,300]},{k:'ffa',n:'العب {n} مباراة الكل ضد الكل',a:[1,2,3],r:[100,170,250]},{k:'buy',n:'اشترِ {n} أغراض',a:[1,2,3],r:[80,150,220]},{k:'rev',n:'أنعش زميلك {n} مرة',a:[1,2,3],r:[120,200,300]})}catch(e){}
+/* ===== إنجازات جديدة ===== */
+const A3=[
+ ['x1','بداية الخبرة','اجمع 100 XP',()=>stv('xp'),100,100],['x2','خبير','اجمع 1000 XP',()=>stv('xp'),1000,400],['x3','محترف','اجمع 5000 XP',()=>stv('xp'),5000,1200],['x4','أستاذ القتال','اجمع 20000 XP',()=>stv('xp'),20000,4000],
+ ['lv5','مستوى 5','وصّل للمستوى 5',()=>lvlOf(S.xpT),5,300],['lv10','مستوى 10','وصّل للمستوى 10',()=>lvlOf(S.xpT),10,1000],['lv20','مستوى 20','وصّل للمستوى 20',()=>lvlOf(S.xpT),20,3000],
+ ['t1','أول تحول','استخدم التحول مرة',()=>stv('tf'),1,200],['t10','المتحول','استخدم التحول 10 مرات',()=>stv('tf'),10,800],['t50','سيد التحول','استخدم التحول 50 مرة',()=>stv('tf'),50,3000],
+ ['mh500','ضارب','اضرب الوحوش 500 مرة',()=>stv('mhit'),500,300],['mh5k','عاصفة الضربات','اضرب الوحوش 5000 مرة',()=>stv('mhit'),5000,1500],
+ ['th1','حرامي مبتدئ','خلّص مرحلة في لعبة الحرامي',()=>stv('thief'),1,100],['th10','لص محترف','خلّص 10 مراحل في الحرامي',()=>stv('thief'),10,500],['th50','ملك السرقة','خلّص 50 مرحلة في الحرامي',()=>stv('thief'),50,2000],['th100','الشبح الذي لا يُرى','خلّص الـ100 مرحلة في الحرامي',()=>stv('thief'),100,5000],
+ ['fu1','الدمّاج','ادمج غرضين',()=>stv('fuse'),1,200],['fu5','الحدّاد','ادمج 5 مرات',()=>stv('fuse'),5,800],['fu20','صانع الأساطير','ادمج 20 مرة',()=>stv('fuse'),20,3000],
+ ['co1','يد بيد','خلّص مرحلة تعاون أونلاين مع صاحبك',()=>stv('coop'),1,300],['co10','فريق لا يُهزم','خلّص 10 مراحل تعاون',()=>stv('coop'),10,1500],
+ ['dy7','أسبوع كامل','ادخل 7 أيام ورا بعض',()=>S.lgS||0,7,700],['dy30','شهر كامل','ادخل 30 يوم ورا بعض',()=>S.lgS||0,30,4000],
+ ['pt60','ساعة لعب','العب ساعة كاملة',()=>S.playT||0,60,300],['pt600','مدمن الحلبة','العب 10 ساعات',()=>S.playT||0,600,2500],
+ ['k10k','الإبادة','اقتل 10000 وحش',()=>stv('kills'),10000,8000],['b50','نهاية الزعماء','اهزم 50 زعيم',()=>stv('boss'),50,6000],
+ ['f10','بطل الفوضى','افز 10 مرات في الكل ضد الكل',()=>stv('ffa'),10,700],['d50','أسطورة المبارزة','افز في 50 مباراة 1 ضد 1',()=>stv('duel'),50,3000],
+ ['ch200','صياد الصناديق','افتح 200 صندوق',()=>stv('chest'),200,2500],['h100','مستشفى متنقل','استخدم الهيل 100 مرة',()=>stv('heal'),100,2000],
+ ['e50k','ملياردير','اجمع 50000 عملة من القتال',()=>stv('earn'),50000,6000],['ms3','مخلص','خلّص مهام اليوم كلها',()=>stv('msall'),1,300],['ms20','ملتزم','خلّص مهام اليوم كلها 20 مرة',()=>stv('msall'),20,3000]
+].map(a=>({id:'n_'+a[0],n:a[1],d:a[2],v:a[3],need:a[4],rw:a[5]}));
+window.ACH3=A3;
+function a3Check(){if(!S||!S.slots)return;S.ach=S.ach||{};let ch=0;for(const a of A3){if(S.ach[a.id])continue;let v=0;try{v=a.v()}catch(e){}if(v>=a.need){S.ach[a.id]=1;ch++;giveCoins(a.rw);try{ensureAudio();snd('buy')}catch(_){}toast('🏆 إنجاز جديد: '+a.n+' — +'+a.rw+' 💰',3500)}}
+  try{if(S.ms&&S.ms.bonus&&S.ms.day&&S._msAll!==S.ms.day){S._msAll=S.ms.day;ST('msall')}}catch(e){}if(ch)persist()}
+setInterval(a3Check,2000);
+const _ra=renderAch;renderAch=function(){if(achTab==='n'){achTab='a';try{_ra.call(this)}finally{achTab='n'}try{const el=$('ach');const tabs=el.querySelector('.tabs');let g=el.querySelector('.row[style*="flex-wrap"]');
+    const bar=(v,n)=>`<div style="height:8px;background:#0008;border-radius:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.floor(v/n*100))}%;background:#6fff8a"></div></div>`;
+    const h=`<div class="row a3" style="flex-wrap:wrap;justify-content:center;gap:6px;width:100%">`+A3.map(a=>{let v=0;try{v=Math.min(a.need,a.v())}catch(e){}const dn=!!S.ach[a.id];return `<div class="sec1 ${dn?'ok':''}" style="width:240px"><b>${dn?'✔ ':''}${a.n}</b><br><small>${a.d}</small>${dn?'':bar(v,a.need)}<small>${dn?'🎁 '+a.rw+' 💰 ✔':v+'/'+a.need+' · 🎁 '+a.rw+' 💰'}</small></div>`}).join('')+`</div>`;
+    if(g)g.outerHTML=h;else el.insertAdjacentHTML('beforeend',h)}catch(e){}}else _ra.call(this);
+  try{const tabs=$('ach').querySelector('.tabs');if(tabs&&!tabs.querySelector('[data-at="n"]')){const b=document.createElement('button');b.className='b sm '+(achTab==='n'?'gr':'dk');b.dataset.at='n';b.textContent='🌟 إنجازات جديدة ('+A3.filter(a=>S.ach&&S.ach[a.id]).length+'/'+A3.length+')';tabs.insertBefore(b,tabs.children[2]||null)}
+    $('ach').querySelectorAll('.tabs [data-at]').forEach(b=>{if(achTab==='n'&&b.dataset.at!=='n'){b.classList.remove('gr');b.classList.add('dk')}})}catch(e){}};
+})()}catch(e){console.error('xp',e)}
 
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
