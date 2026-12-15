@@ -287,12 +287,12 @@ function guestWait(h){mode='scr';$('netP').classList.remove('on');showTouch(fals
 const SPK=['s','k','id','dark','big','tbl'];
 function netSnap(){const g=G;if(!g)return;const sp=g.sprites.map(s=>{const o={x:+s.x.toFixed(2),y:+s.y.toFixed(2)};for(const k of SPK)if(s[k]!=null)o[k]=s[k];if(s.ord)o.ord=1;return o});
   let dr='';for(const k in DOORS)dr+=DOORS[k].open?'1':'0';
-  const q=PL[0];const m=g.mon?{x:+g.mon.x.toFixed(2),y:+g.mon.y.toFixed(2),h:g.mon.hide>0?1:0}:null;
+  const q=PL[0];const m=g.mon?{x:+g.mon.x.toFixed(2),y:+g.mon.y.toFixed(2),h:g.mon.hide>0?1:0,hl:g.mon.hl,hm:g.mon.hm}:null;
   NET.send({t:'s',p:[+q.x.toFixed(2),+q.y.toFixed(2),+q.a.toFixed(2),q.flash?1:0],h1:PL[1].hold,w1:PL[1].wpn||0,c:SV.coins,
     g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat})),plate:g.plate,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT},
     m,dr,sp,sq:NET.sq.splice(0)})}
 function netApply(d){if(!G)return;Object.assign(G,d.g);const q=PL[0];q.x=d.p[0];q.y=d.p[1];q.a=d.p[2];q.flash=!!d.p[3];PL[1].hold=d.h1;PL[1].wpn=d.w1;NET.hc=d.c;
-  if(d.m){if(!G.mon)G.mon={x:0,y:0,hide:0,path:[]};G.mon.x=d.m.x;G.mon.y=d.m.y;G.mon.hide=d.m.h?1:0}else G.mon=null;
+  if(d.m){if(!G.mon)G.mon={x:0,y:0,hide:0,path:[]};G.mon.x=d.m.x;G.mon.y=d.m.y;G.mon.hide=d.m.h?1:0;G.mon.hl=d.m.hl;G.mon.hm=d.m.hm}else G.mon=null;
   let i=0;for(const k in DOORS){if(d.dr[i]!=null)DOORS[k].open=d.dr[i]==='1';i++}
   G.sprites=d.sp;for(const s of d.sq||[]){const f=_SFX[s[0]];if(f)try{f(...s.slice(1))}catch(e){}}}
 function guestUpdate(dt){G.t+=dt;if(mode==='play'){movePlayer(dt);jsCheck(dt)}
@@ -340,7 +340,7 @@ function newStage(i){buildMap();mkIcons();const st=STAGES[i];
   if(i>=4&&(SV.notes.includes(2)||st.notes))G.sprites.push({x:23.5,y:15.5,s:'jar',k:'jar'});
   if(st.escape)G.sprites.push({x:22,y:3,s:'xkey',k:'xkey'});
   if(i>=2)DOORS['20,13'].open=i>=3,DOORS['20,13'].lock=i<3;
-  if(st.mon)G.mon={x:22.5,y:15.5,path:[],tgt:null,st:'roam',flashT:0,cd:6,spd:st.mon===2?1.95:1.35,bang:0,hide:0,vis:i===3?20:0};
+  if(st.mon)G.mon={x:22.5,y:15.5,path:[],tgt:null,st:'roam',flashT:0,cd:6,spd:(st.mon===2?1.95:1.35)*1.22,bang:0,hide:0,vis:i===3?20:0,hm:2+i,hl:2+i};
   if(i===1||i>=3){G.s7cust={x:4.3,y:16.6};}
   G.amb=st.night?.5:1;G.msg=st.goal;G.msgT=360;
   if(G.s7cust)G.sprites.push({x:G.s7cust.x,y:G.s7cust.y,s:'seven',k:'s7'});
@@ -382,7 +382,7 @@ function promptTxt(){if(mode!=='play')return'';if(P.hold&&P.hold.i==='plate'&&cu
 function interact(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='guest'&&!ACTOR){guestAct();return}
   if(P.hold&&P.hold.i==='plate'){const c=custNear();if(c){deliver(c);return}}
   const s=nearSprite();
-  if(s&&s.k==='wpn'){G.sprites=G.sprites.filter(x=>x!==s);P.wpn=4;SFX.pick();msg('🍳 أخذت المقلاة الحديد! إذا لحقك الوحش اضربه '+(MOB?'(زر 🍳)':'(زر R)'),280);return}
+  if(s&&s.k==='wpn'){G.sprites=G.sprites.filter(x=>x!==s);P.wpn=G.mon?G.mon.hm+2:4;SFX.pick();msg('🍳 أخذت المقلاة الحديد! الوحش يبيله '+(G.mon?G.mon.hm:3)+' ضربات عشان يطيح وينام — اضربه '+(MOB?'(زر 🍳)':'(زر R)'),300);return}
   if(s){G.sprites=G.sprites.filter(x=>x!==s);SFX.pick();
     if(s.k==='key'){G.keyGot=true;msg('🔑 لقيت المفتاح! روح للباب الحديدي في آخر المخزن')}
     if(s.k==='xkey'){G.xkey=true;msg('🔴 معك مفتاح الباب الخلفي! اركض للباب الأخضر في آخر الممر');SFX.sting()}
@@ -413,8 +413,9 @@ function deliver(s){const o=s.k==='s7'?G.orders.find(o=>o.s7):s.ord;if(!o)return
 function attack(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='guest'&&!ACTOR){if(P.wpn>0){G.swT=.3;NET.send({t:'atk'})}return}
   if(!(P.wpn>0))return msg('ما عندك سلاح… المقلاة 🍳 في زاوية المطبخ');if(!ACTOR)G.swT=.3;const m=G.mon;
   if(m&&!(m.hide>0)){const d=Math.hypot(m.x-P.x,m.y-P.y),an=Math.atan2(m.y-P.y,m.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));
-    if(d<1.9&&da<.9){P.wpn--;SFX.bang();SFX.scream();G.shake=10;const far=WPTS.slice().sort((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)-Math.hypot(a[0]-P.x,a[1]-P.y))[0];m.x=far[0];m.y=far[1];m.path=[];m.hide=12+Math.random()*5;m.cd=0;
-      msg(P.wpn>0?'💥 ضربته بالمقلاة! هرب… (باقي '+P.wpn+' ضربات)':'💥 ضربته وهرب… بس المقلاة انكسرت!',260);return}}
+    if(d<1.9&&da<.9){P.wpn--;SFX.bang();SFX.scream();G.shake=10;const far=WPTS.slice().sort((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)-Math.hypot(a[0]-P.x,a[1]-P.y))[0];m.x=far[0];m.y=far[1];m.path=[];m.cd=0;m.hl=(m.hl==null?3:m.hl)-1;
+      if(m.hl<=0){m.hide=45;m.hl=m.hm+1;m.hm=m.hl;msg('😴 الوحش طاح ونام 45 ثانية! بس لما يصحى بيكون أقوى ('+m.hm+' ضربات)'+(P.wpn>0?'':' — والمقلاة انكسرت!'),340);SFX.sting();return}
+      m.hide=7+Math.random()*3;msg('💥 ضربته! هرب… باقي '+m.hl+' ضربات عشان يطيح'+(P.wpn>0?' · المقلاة: '+P.wpn:' — المقلاة انكسرت!'),260);return}}
   nz(.15,900,1,.15)}
 function jsCheck(dt){G.jsCd=(G.jsCd==null?8:G.jsCd)-dt;const m=G.mon;if(!m||m.hide>0||G.jsCd>0||G.dead)return;const d=Math.hypot(m.x-P.x,m.y-P.y);if(d>5.5)return;
   const an=Math.atan2(m.y-P.y,m.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3||!los(P.x,P.y,m.x,m.y))return;
@@ -472,14 +473,14 @@ function update(dt){const st=G.st;G.t+=dt;if(mode==='play'){movePlayer(dt);jsChe
     const used=new Set(G.orders.map(o=>o.seat));const seats=[0,1,2,3].filter(s=>!used.has(s));if(seats.length){const seat=seats[Math.random()*seats.length|0];
       const here=new Set(G.orders.filter(o=>o.reg!=null).map(o=>o.reg));const regs=[0,1,2].filter(r=>!here.has(r));
       if(regs.length&&Math.random()<(st.night?.6:.55)){const r=regs[Math.random()*regs.length|0],R_=REG[r],fake=st.night&&Math.random()<.32+G.i*.03;const d=SV.usual[r];
-        const o={d,seat,pat:(st.night?120:150)*60,reg:r,fake,usual:1,rev:!SV.seen[r]};G.orders.push(o);const tb=G.sprites.find(s=>s.tbl===seat);G.sprites.push({x:tb.x,y:tb.y-.35,s:fake?R_.f:R_.s,k:'cust',ord:o,big:fake&&Math.random()<.5?1.22:0});SFX.ding();
+        const o={d,seat,pat:(st.night?95:125)*60,reg:r,fake,usual:1,rev:!SV.seen[r]};G.orders.push(o);const tb=G.sprites.find(s=>s.tbl===seat);G.sprites.push({x:tb.x,y:tb.y-.35,s:fake?R_.f:R_.s,k:'cust',ord:o,big:fake&&Math.random()<.5?1.22:0});SFX.ding();
         msg('🔔 '+R_.n+': «المعتاد لو سمحت»'+(SV.seen[r]?'':' — (المعتاد حقه: '+DISH[d].e+' '+DISH[d].n+' — تذكّره!)'),SV.seen[r]?200:340)}
       else{let kind=st.night?(['cust','faceless','cust2'][Math.random()*3|0]):(Math.random()<.5?'cust':'cust2');let d=st.menu[Math.random()*st.menu.length|0];
-      const o={d,seat,pat:(st.night?110:140)*60,kind};G.orders.push(o);const tb=G.sprites.find(s=>s.tbl===seat);G.sprites.push({x:tb.x,y:tb.y-.35,s:kind,k:'cust',ord:o});SFX.ding();msg('🔔 طلب جديد: '+DISH[d].e+' '+DISH[d].n+(kind==='faceless'?' …الزبون ما له وجه':''),220)}}}}
+      const o={d,seat,pat:(st.night?90:115)*60,kind};G.orders.push(o);const tb=G.sprites.find(s=>s.tbl===seat);G.sprites.push({x:tb.x,y:tb.y-.35,s:kind,k:'cust',ord:o});SFX.ding();msg('🔔 طلب جديد: '+DISH[d].e+' '+DISH[d].n+(kind==='faceless'?' …الزبون ما له وجه':''),220)}}}}
   for(const o of G.orders){if(o.s7)continue;o.pat--;if(o.pat<=0){G.orders=G.orders.filter(x=>x!==o);G.sprites=G.sprites.filter(s=>s.ord!==o);G.failed++;SFX.bad();msg('😠 الزبون مشى… ما انتظر')}}
   // night: ambience & events
   if(st.night){let a=G.power?.45:.07;if(G.flick>0){G.flick-=dt;a*=Math.random()<.5?.1:1}G.amb=a;
-    G.evT-=dt;if(G.evT<=0){G.evT=8+Math.random()*14-(st.mon?3:0);nightEvent()}}
+    G.evT-=dt;if(G.evT<=0){G.evT=6+Math.random()*11-(st.mon?3:0);nightEvent()}}
   else G.amb=.95;
   // phantom shadow vanishes when near/seen
   if(G.phantom){const ph=G.phantom,d=Math.hypot(ph.x-P.x,ph.y-P.y);ph.l-=dt;if(d<3.5||ph.l<=0){G.sprites=G.sprites.filter(s=>s!==ph);G.phantom=null;if(d<3.5){SFX.whisper()}}}
@@ -512,21 +513,21 @@ function movePlayer(dt){let turn=0;if(keys.ArrowLeft||keys.KeyQ)turn-=2.6*dt;if(
   if(!solid(Math.floor(nx+Math.sign(nx-P.x)*r),Math.floor(P.y))&&!solid(Math.floor(nx),Math.floor(P.y+r))&&!solid(Math.floor(nx),Math.floor(P.y-r)))P.x=nx;
   if(!solid(Math.floor(P.x),Math.floor(ny+Math.sign(ny-P.y)*r))&&!solid(Math.floor(P.x+r),Math.floor(ny))&&!solid(Math.floor(P.x-r),Math.floor(ny)))P.y=ny;
   if(m>.1){G.lastStep+=dt;if(G.lastStep>.42){G.lastStep=0;SFX.step(0)}}
-  if(P.flash){P.bat-=dt*(2.2-SV.up.bat*.45);if(P.bat<=0){P.bat=0;P.flash=false;msg('🔦 البطارية خلصت!');SFX.bad()}}else P.bat=Math.min(100,P.bat+dt*1.2)}
+  if(P.flash){P.bat-=dt*(2.9-SV.up.bat*.55);if(P.bat<=0){P.bat=0;P.flash=false;msg('🔦 البطارية خلصت!');SFX.bad()}}else P.bat=Math.min(100,P.bat+dt*1.2)}
 function heartLocal(){if(NET.role==='host'&&NET.inGame){const q=PL[1];if(G.mon&&Math.hypot(G.mon.x-q.x,G.mon.y-q.y)<9)NET.sq.push(['heart'])}_SFX.heart()}
 function monUpdate(dt){const m=G.mon;const PS=NET.inGame?PL:[PL[0]];let P_=PS[0],d=1e9;for(const q of PS){const dd=Math.hypot(m.x-q.x,m.y-q.y);if(dd<d){d=dd;P_=q}}const P=P_;
   for(const q of PS){if(q===P)continue;const an=Math.atan2(m.y-q.y,m.x-q.x)-q.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(q.flash&&da<.38&&Math.hypot(m.x-q.x,m.y-q.y)<6.5&&los(q.x,q.y,m.x,m.y)&&!(m.hide>0)){m.flashT+=dt}}
   if(m.hide>0){m.hide-=dt;return}
   // flashlight repels
   const an=Math.atan2(m.y-P.y,m.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));const seen=da<.38&&d<6.5&&los(P.x,P.y,m.x,m.y);
-  if(P.flash&&seen){m.flashT+=dt;if(m.flashT>1.3){m.flashT=0;SFX.scream();G.shake=6;const far=WPTS.slice().sort((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)-Math.hypot(a[0]-P.x,a[1]-P.y))[0];m.x=far[0];m.y=far[1];m.path=[];m.hide=5+Math.random()*4;msg('👻 هرب من الضوء… بس بيرجع');return}}else m.flashT=Math.max(0,m.flashT-dt);
+  if(P.flash&&seen){m.flashT+=dt;if(m.flashT>1.8){m.flashT=0;SFX.scream();G.shake=6;const far=WPTS.slice().sort((a,b)=>Math.hypot(b[0]-P.x,b[1]-P.y)-Math.hypot(a[0]-P.x,a[1]-P.y))[0];m.x=far[0];m.y=far[1];m.path=[];m.hide=5+Math.random()*4;msg('👻 هرب من الضوء… بس بيرجع');return}}else m.flashT=Math.max(0,m.flashT-dt);
   // heartbeat & drone
   {const dl=Math.hypot(m.x-PL[0].x,m.y-PL[0].y),tens=Math.max(0,1-dl/9);droneSet(.04+tens*.16,1+tens*.5);G.hb-=dt;if(tens>.25&&G.hb<=0){heartLocal();G.hb=1.1-tens*.7}}
   // decide target
   m.cd-=dt;const hunt=d<7&&los(m.x,m.y,P.x,P.y)||G.i===5&&G.xkey||!G.power&&d<11;
   if(hunt&&!m.hunting)m.cd=0;m.hunting=hunt;if(m.cd<=0||!m.path.length){m.cd=hunt?.6:5;const t=hunt?[P.x,P.y]:WPTS[Math.random()*WPTS.length|0];m.path=pathTo(Math.floor(m.x),Math.floor(m.y),Math.floor(t[0]),Math.floor(t[1]))}
   const nx=m.path[0];if(nx){const tx=Math.floor(nx[0]),ty=Math.floor(nx[1]),dr=door(tx,ty);
-    if(dr&&!dr.open){m.bang+=dt;if(m.bang>1){m.bang=0;dr.hold+=1;SFX.bang();G.shake=Math.max(G.shake,Math.max(0,5-Math.hypot(tx-P.x,ty-P.y)));if(dr.hold>=8+SV.up.lock*5){dr.open=true;dr.hold=0;SFX.creak();msg('🚪 الوحش كسر الباب!')}}}
+    if(dr&&!dr.open){m.bang+=dt;if(m.bang>1){m.bang=0;dr.hold+=1;SFX.bang();G.shake=Math.max(G.shake,Math.max(0,5-Math.hypot(tx-P.x,ty-P.y)));if(dr.hold>=6+SV.up.lock*4){dr.open=true;dr.hold=0;SFX.creak();msg('🚪 الوحش كسر الباب!')}}}
     else{const sp=m.spd*(hunt?1.25:1)*dt*(G.power?1:1.15),vx=nx[0]-m.x,vy=nx[1]-m.y,l=Math.hypot(vx,vy);if(l<.08)m.path.shift();else{m.x+=vx/l*Math.min(sp,l);m.y+=vy/l*Math.min(sp,l)}}}
   if(d<.75)caught(P===PL[1]&&NET.inGame?1:0)}
 function caught(who){if(G.dead)return;G.dead=true;if(NET.role==='host'&&NET.inGame)NET.send({t:'dead',who:who||0});mode='dead';showTouch(false);SFX.scream();document.exitPointerLock&&document.exitPointerLock();G.deadT=0;
@@ -637,7 +638,7 @@ function hud(){const W=VW,H=VH,st=G.st;ctx.direction='rtl';ctx.textAlign='right'
   if(G.stove){const s=G.stove;ctx.font='13px sans-serif';ctx.fillStyle=s.t>s.need+9*60?'#f44':s.t>=s.need?'#7f7':'#fa6';ctx.fillText('🔥 الفرن: '+iname(s.it)+(s.t>=s.need?(s.t>s.need+9*60?' — احترق!':' — جاهز!'):' — '+Math.ceil((s.need-s.t)/60)+'ث'),W/2,H-120)}
   {const ta=$('tA');if(ta){const v=P.wpn>0&&mode==='play'?'':'none';if(ta.style.display!==v)ta.style.display=v}
    if(P.wpn>0){const sz=Math.min(W,H)*.2,sw=G.swT>0?(G.swT-=1/60,G.swT/.3):0;ctx.save();ctx.translate((MOB?250:sz*1.2),H-sz*.3);ctx.rotate(-.5-sw*1.4);ctx.font=Math.round(sz*.85)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍳',0,-sz*.4);ctx.restore();
-     ctx.font='bold 13px sans-serif';ctx.fillStyle='#fc6';ctx.textAlign='left';ctx.fillText('🍳 '+'▮'.repeat(P.wpn)+(MOB?'':'  (R)'),14,H-(MOB?16:40));ctx.textAlign='center'}}
+     ctx.font='bold 13px sans-serif';ctx.fillStyle='#fc6';ctx.textAlign='left';ctx.fillText('🍳 '+'▮'.repeat(P.wpn)+(MOB?'':'  (R)')+(G.mon&&G.mon.hm?'   👹 '+G.mon.hl+'/'+G.mon.hm:''),14,H-(MOB?16:40));ctx.textAlign='center'}}
   {const kn=mode==='play'&&custNear();const tk=$('tK');if(tk){const v=kn?'':'none';if(tk.style.display!==v)tk.style.display=v}if(kn&&!MOB&&!(P.hold&&P.hold.i==='plate')){ctx.font='bold 14px sans-serif';ctx.fillStyle='#f88';ctx.textAlign='center';ctx.fillText(kn.k==='s7'?'👻 زبون الطاولة ٧':'🚫 K = اطرد الزبون (إذا شكّيت إنه مزيّف)',W/2,H/2+80)}}
   const pt=promptTxt();if(pt){ctx.font='bold 17px sans-serif';const t=pt+(MOB?'  ✋':'  [E]');const w=ctx.measureText(t).width+24;ctx.fillStyle='#000b';ctx.fillRect(W/2-w/2,H/2+30,w,28);ctx.fillStyle='#ffe066';ctx.fillText(t,W/2,H/2+50)}
   ctx.fillStyle='#fff8';ctx.fillRect(W/2-1,H/2-6,2,12);ctx.fillRect(W/2-6,H/2-1,12,2);

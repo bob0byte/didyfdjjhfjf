@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 52</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 53</div>
 </div></div>
 </div></div>
 
@@ -3746,6 +3746,7 @@ function thLoad(lv){const L=thGen(lv);if(!L){TH.msg='⚠️ مرحلة خربا�
   TH.lv=lv;TH.L=L;const s=thSv(),n=Math.max(1,Math.min(4,s.n||1));TH.ps=[];
   for(let k=0;k<n;k++){const off=[[0,0],[0,-1],[0,1],[1,0]][k];let ci=L.S0+off[0]+off[1]*THC;if(L.g[ci])ci=L.S0;TH.ps.push({sl:k,x:thCx(ci)+(k?((k%2)?6:-6):0),y:thCy(ci),face:0,walk:0,caught:0,lampT:0,run:0})}
   TH.p=TH.ps[0];TH.key=false;TH.loot=false;TH.cau=0;TH.win=0;TH.t=0;TH.alarm=0;TH.spot=0;TH.gemN=0;TH.hb=0;TH.siren=0;
+  if(!L._hard){L._hard=1;for(const G of L.guards){G.spd*=1.3;G.len*=1.25;G.fov=Math.min(.95,G.fov*1.2)}if(lv>=4){const src=L.guards.filter(g=>!g.key&&g.route&&g.route.length>2);const add=Math.min(src.length,1+(lv/30|0));for(let k=0;k<add;k++){const g=src[k],rt=g.route.slice().reverse();L.guards.push({route:rt,ri:0,x:thCx(rt[0]),y:thCy(rt[0]),dir:0,wait:0,ko:false,key:false,spd:g.spd*1.05,len:g.len,fov:g.fov})}}}
   for(const G of L.guards){G.sus=0;G.mode='route';G.path=null;G.lost=0}
   // gems
   const R=thRng(lv*31+7),fl=[];for(let i=0;i<THC*THR;i++)if(!L.g[i]&&i!==L.S0&&i!==L.E0&&i!==L.V0)fl.push(i);
@@ -3793,18 +3794,18 @@ function thStep(){const L=TH.L;if(!L||!TH.ps)return;TH.t++;if(TH.msgT>0)TH.msgT-
   const seenBy=(o,dir,p)=>{const ddx=p.x-o.x,ddy=p.y-o.y,d=Math.hypot(ddx,ddy);if(d>o.len)return 0;if(d<16)return 1;let da=Math.abs(((Math.atan2(ddy,ddx)-dir+Math.PI*3)%(Math.PI*2))-Math.PI);return da<o.fov&&thLos(L.g,o.x,o.y,p.x,p.y)?1-d/o.len:0};
   let maxS=0;
   for(const G of L.guards){if(G.ko)continue;let any=0;
-    for(const p of P){const v=seenBy(G,G.dir,p);if(v>0){any=1;G.sus+=(.012+.05*v)*(TH.alarm>0?1.8:1)*(p.run?1.5:1);G.lx=p.x;G.ly=p.y;if(G.sus>=1){thCatch(p,'🚨 الشرطي مسكك!');G.sus=.4;G.mode='back';G.path=null}}}
+    for(const p of P){const v=seenBy(G,G.dir,p);if(v>0){any=1;G.sus+=(.02+.08*v)*(TH.alarm>0?1.8:1)*(p.run?1.5:1);G.lx=p.x;G.ly=p.y;if(G.sus>=1){thCatch(p,'🚨 الشرطي مسكك!');G.sus=.4;G.mode='back';G.path=null}}}
     if(any){G.lost=0;if(G.sus>.45&&G.mode!=='inv'){G.mode='inv';G.path=null;TH.spot=1;snd('block')}if(G.mode==='inv'&&TH.t%20===0)G.path=null}
-    else{G.lost++;G.sus=Math.max(0,G.sus-.004)}
+    else{G.lost++;G.sus=Math.max(0,G.sus-.0025)}
     maxS=Math.max(maxS,G.sus)}
-  for(const C of L.cams){for(const p of P){const v=seenBy(C,C.dir,p);if(v>0){C.sus=(C.sus||0)+.03;if(C.sus>=1){C.sus=0;TH.spot=1;thCatch(p,'📹 الكاميرا صوّرتك!')}}}C.sus=Math.max(0,(C.sus||0)-.006);maxS=Math.max(maxS,C.sus||0)}
-  for(const p of P){let lit=0;for(const Lm of L.lamps)if(Math.hypot(p.x-Lm.x,p.y-Lm.y)<Lm.r)lit=1;if(lit){p.lampT++;if(p.lampT>45){p.lampT=0;thCatch(p,'💡 الضوء كشفك!')}}else p.lampT=Math.max(0,p.lampT-2);maxS=Math.max(maxS,p.lampT/45)}
+  for(const C of L.cams){for(const p of P){const v=seenBy(C,C.dir,p);if(v>0){C.sus=(C.sus||0)+.05;if(C.sus>=1){C.sus=0;TH.spot=1;thCatch(p,'📹 الكاميرا صوّرتك!')}}}C.sus=Math.max(0,(C.sus||0)-.006);maxS=Math.max(maxS,C.sus||0)}
+  for(const p of P){let lit=0;for(const Lm of L.lamps)if(Math.hypot(p.x-Lm.x,p.y-Lm.y)<Lm.r)lit=1;if(lit){p.lampT++;if(p.lampT>28){p.lampT=0;thCatch(p,'💡 الضوء كشفك!')}}else p.lampT=Math.max(0,p.lampT-2);maxS=Math.max(maxS,p.lampT/45)}
   TH.maxS=maxS;
   // heartbeat
   const tens=Math.max(maxS,TH.alarm>0?.7:0);TH.hb--;if(tens>.15&&TH.hb<=0){thHB(.25+tens*.4);TH.hb=Math.round(60-tens*35)}
   // vault & exit
   for(const p of P){
-    if(!TH.loot&&Math.hypot(p.x-thCx(L.V0),p.y-thCy(L.V0))<24){if(TH.key){TH.loot=true;p.bag=1;snd('coin');TH.alarm=60*(22+Math.min(10,TH.lv/10|0));TH.msg='🚨 الإنذار اشتغل! اهربوا من الباب قبل لا يخلص الوقت!';TH.msgT=150;for(const G of L.guards)if(!G.ko){G.spd*=1.15}}else if(TH.msgT<20){TH.msg='🔒 الخزنة مقفلة — نوّم الشرطي اللي معه المفتاح';TH.msgT=90}}
+    if(!TH.loot&&Math.hypot(p.x-thCx(L.V0),p.y-thCy(L.V0))<24){if(TH.key){TH.loot=true;p.bag=1;snd('coin');TH.alarm=60*(16+Math.min(8,TH.lv/12|0));TH.msg='🚨 الإنذار اشتغل! اهربوا من الباب قبل لا يخلص الوقت!';TH.msgT=150;for(const G of L.guards)if(!G.ko){G.spd*=1.15}}else if(TH.msgT<20){TH.msg='🔒 الخزنة مقفلة — نوّم الشرطي اللي معه المفتاح';TH.msgT=90}}
     if(Math.hypot(p.x-thCx(L.E0),p.y-thCy(L.E0))<22){if(TH.loot)return thWin();else if(TH.msgT<20){TH.msg='🚪 لازم تاخذون الفلوس من الخزنة أول';TH.msgT=90}}}
   if(TH.alarm>0){TH.alarm--;if(TH.alarm%60===0)thSiren();if(TH.alarm<=0)thResetAll('⏰ خلص الوقت… الشرطة سكّرت كل الأبواب!')}}
 function thAct(sl){const L=TH.L;if(!L||TH.cau||TH.win)return;const p=TH.ps[sl||0];if(!p||p.caught)return;let best=null,bd=40;for(const G of L.guards){if(G.ko)continue;const d=Math.hypot(G.x-p.x,G.y-p.y);if(d<bd){bd=d;best=G}}
@@ -3872,8 +3873,8 @@ function thUI(){const u=$('thUI');if(!u)return;const s=thSv(),n=Math.max(1,Math.
   $('thLs').onclick=()=>{let h='<h2>🦹 مراحل الحرامي</h2><div style="display:flex;flex-wrap:wrap;gap:4px;justify-content:center;max-height:300px;overflow:auto">';for(let i=0;i<100;i++){const ok=i<=s.u||TESTM,st=(s.st||[])[i]||0;h+=`<button class="b xs ${s.c[i]?'gr':ok?'':'dk'}" ${ok?`data-thl="${i}"`:'disabled'} style="min-width:46px;line-height:1.1">${ok?i+1:'🔒'}${s.c[i]?'<br><small style="font-size:9px;color:#ffe066">'+'★'.repeat(st||1)+'</small>':''}</button>`}h+='</div><button class="b sm dk" id="thLX" style="margin-top:8px">إغلاق</button>';dlg(h);
     $('dlgB').querySelectorAll('[data-thl]').forEach(b=>b.onclick=()=>{dlgClose();thLoad(+b.dataset.thl)});$('thLX').onclick=dlgClose};
   u.querySelectorAll('[data-tk]').forEach(b=>{const sl=+b.dataset.tp,k=b.dataset.tk;
-    if(TH.edit){b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const st=u.getBoundingClientRect(),scl=st.width/960,ox=e.clientX,oy=e.clientY,x0=parseFloat(b.style.left),y0=parseFloat(b.style.top);
-      const mv=ev=>{b.style.left=(x0+(ev.clientX-ox)/scl)+'px';b.style.top=(y0+(ev.clientY-oy)/scl)+'px'};const up=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);s.bp=s.bp||{};s.bp[n+'_'+sl+'_'+k]=[Math.round(parseFloat(b.style.left)),Math.round(parseFloat(b.style.top))];persist()};b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up)});return}
+    if(TH.edit){b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}const st=($('thc')||u).getBoundingClientRect(),scl=(st.width||960)/960,ox=e.clientX,oy=e.clientY,x0=parseFloat(b.style.left),y0=parseFloat(b.style.top);
+      const mv=ev=>{const w=b.offsetWidth||60;b.style.left=Math.max(0,Math.min(960-w,x0+(ev.clientX-ox)/scl))+'px';b.style.top=Math.max(0,Math.min(540-w,y0+(ev.clientY-oy)/scl))+'px'};const up=()=>{b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up);s.bp=s.bp||{};s.bp[n+'_'+sl+'_'+k]=[Math.round(parseFloat(b.style.left)),Math.round(parseFloat(b.style.top))];persist()};b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)});return}
     const on=v=>e=>{e.preventDefault();if(k==='a'){if(v)thAct(sl);b.classList.toggle('on',!!v);return}TH.keys[sl]=TH.keys[sl]||{};TH.keys[sl][k]=v;b.classList.toggle('on',!!v)};
     b.addEventListener('pointerdown',on(1));b.addEventListener('pointerup',on(0));b.addEventListener('pointercancel',on(0));b.addEventListener('pointerleave',on(0))})}
 addEventListener('keydown',e=>{if(curPanel!=='thief'||e.repeat)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();
@@ -4210,6 +4211,26 @@ const _ra=renderAch;renderAch=function(){if(achTab==='n'){achTab='a';try{_ra.cal
     $('ach').querySelectorAll('.tabs [data-at]').forEach(b=>{if(achTab==='n'&&b.dataset.at!=='n'){b.classList.remove('gr');b.classList.add('dk')}})}catch(e){}};
 })()}catch(e){console.error('xp',e)}
 
+try{(function(){
+/* ---- عدد ضربات خاص لكل وحش + صعوبة أعلى ---- */
+const hh=t=>{let h=7;for(const ch of String(t||''))h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function hitsMax(f){if(f._hmx)return f._hmx;const m=f.mon||{},tr=m.tier||1,h=hh(m.id||m.n);let b;
+  if(f.isBoss&&!f.minion&&!f.gate)b=18+h%7+tr*3;else if(f.isBoss||f.gate)b=9+h%5+tr*2;else b=4+h%4+tr;
+  const nh=(typeof F!=='undefined'?F.filter(x=>x.team===0&&x.ctrl==='h').length:1)||1;b=Math.round(b*(1+.45*(nh-1)));return f._hmx=b}
+window.monHitsMax=hitsMax;
+const _T=Fighter.prototype.takeHit;Fighter.prototype.takeHit=function(dmg,stun,kb,dir,vy,att,...r){
+  if(this.mon&&this.team===0&&false)return _T.call(this,dmg,stun,kb,dir,vy,att,...r);
+  if(att&&att.mon&&att.team===1&&this.team===0&&!this.mon)dmg*=1.5;
+  if(!(this.mon&&this.team===1)||this.ko||!(dmg>0))return _T.call(this,dmg,stun,kb,dir,vy,att,...r);
+  const hm=hitsMax(this),hp0=this.hp,huge=dmg>=this.maxHp*.9;const res=_T.call(this,0.01,stun,kb,dir,vy,att,...r);
+  if(res==='block'||res==='none'||this.ko){if(!this.ko)this.hp=hp0;return res}
+  this._hc=(this._hc||0)+(huge?5:(att&&att.tfT>0?2:1));
+  if(this._hc>=hm){this.hp=0;this.die(dir)}else this.hp=Math.max(1,this.maxHp*(1-this._hc/hm));return res};
+const _D=Fighter.prototype.draw;Fighter.prototype.draw=function(c){const r=_D.call(this,c);
+  try{if(this.mon&&this.team===1&&!this.ko&&!this.hide&&S.monHits!==false){c=c||ctx;const hm=hitsMax(this),left=Math.max(1,Math.ceil(this.hp/this.maxHp*hm-1e-6));
+    c.save();c.font='bold 15px Tahoma';c.textAlign='center';const t='💥 '+left+'/'+hm;const w=c.measureText(t).width+12,y=this.y-(this.isBoss&&!this.minion?205:150)*this.sc;
+    c.fillStyle='rgba(0,0,0,.6)';c.fillRect(this.x-w/2,y-15,w,20);c.fillStyle=left<=Math.ceil(hm*.25)?'#ff6a6a':'#ffe066';c.fillText(t,this.x,y);c.restore()}}catch(e){}return r};
+})()}catch(e){console.error('hits',e)}
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
