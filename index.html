@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 54</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 55</div>
 </div></div>
 </div></div>
 
@@ -3495,12 +3495,12 @@ const _netAw=award;award=function(){if(!(NET.inGame&&NET.role==='host'))return _
 const _netMW=mashWanted;mashWanted=function(){return NET.inGame?false:_netMW()};
 const _netLM=leaveMatch;leaveMatch=function(){if(NET.inGame){netSend({t:'left'});netLeaveLocal();return}return _netLM()};
 function netUI(){const h=$('onHost'),j=$('onJoinR'),go=$('onGo'),x=$('onX');if(!h)return;const busy=!!NET.role;
-  h.style.display=busy?'none':'';j.style.display=busy?'none':'';x.style.display=busy?'':'none';{const co=$('onCo');if(co){co.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none';if(NET.rst)co.textContent='🤝 العبوا مع بعض — مرحلة '+(Math.min(coStage(),COOPL().length-1)+1)+'/'+COOPL().length}}go.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none'}
+  h.style.display=busy?'none':'';j.style.display=busy?'none':'';x.style.display=busy?'':'none';{const co=$('onCo');if(co){co.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none';if(NET.rst)co.textContent='🤝 العبوا مع بعض — مرحلة '+(Math.min(coStage(),COOPL().length-1)+1)+'/'+COOPL().length}}go.style.display=(NET.role==='host'&&NET.on&&NET.rst)?'':'none';{const cp=$('onCp');if(cp){const v=(NET.role==='host'&&NET.code)?'':'none';if(cp.style.display!==v)cp.style.display=v}}}
 $('onl').innerHTML=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🌐 أونلاين مع صاحبك</h2><span class="coin">💰 <b class="cc"></b></span></div>
 <div style="font-size:14px;color:#aab;margin:4px 0 10px">العب ضد صاحبك من جواله. واحد يسوّي غرفة ويعطي الثاني الكود. لازم يكون عندكم نت — أحسن شي تكونون على نفس الواي فاي.</div>
 <div id="onSt" style="min-height:70px;font-size:18px;margin:8px 0"></div>
 <div class="row" id="onNmR">✏️ اسمك: <input id="onNm" maxlength="16" placeholder="اسمك" autocomplete="off" style="font-size:18px;width:200px;padding:5px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"></div>
-<div class="row"><button class="b gr" id="onHost">🏠 سوّ غرفة</button></div>
+<div class="row"><button class="b gr" id="onHost">🏠 سوّ غرفة</button><button class="b" id="onCp" style="display:none;background:linear-gradient(#2a8a5a,#1a6040)">📋 انسخ كود الغرفة</button></div>
 <div class="row" id="onJoinR" style="margin-top:10px"><input id="onCode" maxlength="6" placeholder="الكود" autocomplete="off" style="font-size:22px;width:150px;text-align:center;direction:ltr;text-transform:uppercase;padding:6px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"><button class="b alt" id="onJoin">🚪 ادخل الغرفة</button></div>
 <div class="row" style="margin-top:10px"><button class="b gr" id="onGo" style="display:none;font-size:22px">▶ ابدأ القتال</button><button class="b" id="onCo" style="display:none;font-size:20px;background:linear-gradient(90deg,#1fa37f,#4aa8ff)">🤝 العبوا مع بعض</button><button class="b dk" id="onX" style="display:none">✖ قطع الاتصال</button></div>
 <div style="font-size:12px;color:#889;margin-top:14px">⚔️ ابدأ القتال = ضد بعض، الفايز يكسب فلوس 💰<br>🤝 العبوا مع بعض = أنتم الاثنين ضد الوحوش، مراحل تعاون لها حفظ خاص فيكم أنتم الاثنين بس — تكملون من وين وقفتوا كل ما تلعبون مع بعض. كل واحد يلعب بشخصيته وأغراضه.</div>`;
@@ -4243,6 +4243,10 @@ window.compParts=compParts;
 achPct=function(){const p=compParts().reduce((s,x)=>s+x[1]*x[2],0);const v=Math.floor(p*10)/10;return v>=100?100:Math.min(99.9,v)};
 window.achPct=achPct;
 })()}catch(e){console.error('pct',e)}
+try{(function(){const b=document.getElementById('onCp');if(!b)return;b.addEventListener('click',()=>{const t=String(NET.code||'');if(!t)return;
+  const ok=()=>{b.textContent='✅ تم النسخ!';setTimeout(()=>b.textContent='📋 انسخ كود الغرفة',1600)};
+  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){b.textContent='الكود: '+t}};
+  try{navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t).then(ok,fb):fb()}catch(e){fb()}})})()}catch(e){}
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
