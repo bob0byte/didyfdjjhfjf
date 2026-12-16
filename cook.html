@@ -416,7 +416,7 @@ for(const k of Object.keys(_SFX)){if(k==='step')continue;SFX[k]=(...a)=>{_SFX[k]
 function netOpts(){const o={debug:0,config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'},{urls:'turn:openrelay.metered.ca:80',username:'openrelayproject',credential:'openrelayproject'},{urls:'turn:openrelay.metered.ca:443?transport=tcp',username:'openrelayproject',credential:'openrelayproject'}]}};if(window.__peerOpt)Object.assign(o,window.__peerOpt);return o}
 const NETPRE='mk-night-';
 function netUI(h){const p=$('netP');p.innerHTML='<div style="background:#120c10;border:2px solid #4aa8ff;border-radius:12px;padding:20px 24px;max-width:460px;text-align:center;line-height:1.8">'+h+'</div>';p.classList.add('on');$('menu').classList.remove('on')}
-function netPanel(){netUI(`<div style="font-size:24px">🤝 العب مع صاحبك</div><div class="sub" style="font-size:14px;opacity:.85">واحد يسوي غرفة ويعطي الرقم لصاحبه، والثاني يدخل الرقم.<br>تطبخون مع بعض… والوحش يلاحق الأقرب 😨</div>
+function netPanel(){netUI(`<div style="font-size:24px">🤝 العب مع صاحبك</div>${(function(){try{if(/claudeusercontent|claude\.ai/.test(location.hostname))return true;return window.top!==window.self&&!/github\.io$/.test(location.hostname)}catch(e){return true}})()?`<div id="inClaudeN" style="background:#3a1010;border:2px solid #f66;border-radius:10px;padding:8px 12px;margin:6px auto 10px;max-width:520px;font-size:14px;line-height:1.7;color:#fff;text-align:center">⚠️ <b>اللعب أونلاين ما يشتغل من داخل Claude</b><br>Claude يمنع الألعاب من الاتصال بجوال ثاني، فصاحبك ما يقدر يدخل الغرفة من هنا.<br>✅ الحل: أنت وصاحبك حمّلوا تطبيق مطبخ منتصف الليل والعبوا منه:<br><a href="https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk" target="_blank" rel="noopener" style="color:#7cf;font-weight:bold">⬇️ رابط تحميل التطبيق</a> <button class="b sm" style="font-size:14px;padding:4px 10px" onclick="(function(b){var t='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';try{navigator.clipboard.writeText(t).then(function(){b.textContent='✅ تم النسخ'},function(){b.textContent=t})}catch(e){b.textContent=t}})(this)">📋 انسخ الرابط</button><br>🍎 للآيفون: افتحوا <a href="https://bob0byte.github.io/didyfdjjhfjf/cook.html" target="_blank" rel="noopener" style="color:#7cf;font-weight:bold">نسخة الموقع</a> في Safari، وبعدين زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»</div>`:''}<div class="sub" style="font-size:14px;opacity:.85">واحد يسوي غرفة ويعطي الرقم لصاحبه، والثاني يدخل الرقم.<br>تطبخون مع بعض… والوحش يلاحق الأقرب 😨</div>
   <button class="b" id="nH">🏠 سوّ غرفة</button><br>
   <input id="nC" inputmode="numeric" maxlength="4" placeholder="رقم الغرفة" style="font-size:22px;width:150px;text-align:center;padding:6px;border-radius:8px;border:0;margin:6px">
   <button class="b" id="nJ">🚪 ادخل</button><br><div id="nS" style="min-height:24px;color:#ffd27a"></div><button class="b" id="nX" style="background:#333">↩ رجوع</button>`);
@@ -454,7 +454,7 @@ function netApply(d){if(!G)return;Object.assign(G,d.g);const q=PL[0];q.x=d.p[0];
 function guestUpdate(dt){G.t+=dt;if(mode==='play'){movePlayer(dt);jsCheck(dt)}
   if(++NET.fr%2===0)NET.send({t:'p',x:+P.x.toFixed(3),y:+P.y.toFixed(3),a:+P.a.toFixed(3),f:P.flash?1:0,r:P.run|0});
   if(G.mon&&!(G.mon.hide>0)){const dl=Math.hypot(G.mon.x-P.x,G.mon.y-P.y),tens=Math.max(0,1-dl/9);droneSet(.04+tens*.16,1+tens*.5)}else droneSet(.05,1)}
-function guestAct(){const f=nearSprite()?null:facing();
+function guestAct(){{const ns=nearSprite();if(ns&&ns.k==='cam'){mode='cam';SFX.on();return}}const f=nearSprite()?null:facing();
   if(f&&f.c==='F'&&!P.hold){openFridge();return}
   if(f&&f.c==='M'){mode='cam';SFX.on();return}
   NET.send({t:'act'})}
@@ -492,7 +492,7 @@ function newStage(i){buildMap();mkIcons();mkDeco();const st=STAGES[i];
   [[2.5,11.5],[6,11.5],[2.5,14.5],[6,14.5],[4.3,16]].forEach(([x,y],k)=>G.sprites.push({x,y,s:'table',k:'table',tbl:k}));
   if(st.key)G.sprites.push({x:16,y:15.5,s:'key',k:'key'});
   if(st.mon)G.sprites.push({x:7.4,y:7.4,s:'pan',k:'wpn'});
-  if(st.night)G.sprites.push({x:22.5,y:8.3,s:'gun',k:'gun'});
+  G.sprites.push({x:1.7,y:6.6,s:'gun',k:'gun'});G.sprites.push({x:8.35,y:2.7,s:'monitor',k:'cam'});
   if(i>=2&&i<=5&&!SV.notes.includes(0))G.sprites.push({x:23,y:12,s:'note',k:'note',id:0});
   if(st.notes){if(!SV.notes.includes(1))G.sprites.push({x:16,y:1.6,s:'note',k:'note',id:1});if(!SV.notes.includes(2))G.sprites.push({x:15,y:9,s:'note',k:'note',id:2})}
   if(i>=4&&!SV.notes.includes(3))G.sprites.push({x:19.4,y:16.5,s:'note',k:'note',id:3,dark:1});
@@ -510,7 +510,7 @@ function msg(t,d){G.msg=t;G.msgT=d||200}
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{au();keys[e.code]=true;
-  if(mode==='play'){if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'){e.preventDefault();interact()}if(e.code==='KeyF')toggleFlash();if(e.code==='KeyH')hint();if(e.code==='KeyR'||e.code==='Space'&&P.wpn>0)attack();if(e.code==='KeyK')kickNear();if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
+  if(mode==='play'){if(e.code==='Space')e.preventDefault();if(e.code==='KeyE'||e.code==='Enter'||e.code==='Space'&&!(P.gun>0||P.wpn>0)){e.preventDefault();interact()}if(e.code==='KeyF')toggleFlash();if(e.code==='KeyH')hint();if(e.code==='KeyR'||e.code==='Space'&&(P.wpn>0||P.gun>0))attack();if(e.code==='KeyK')kickNear();if(e.code==='Escape'||e.code==='KeyP')pauseGame()}
   else if(mode==='cam'){if(e.code==='KeyE'||e.code==='Escape'||e.code==='Space')mode='play'}
   else if(mode==='pick'&&e.code==='Escape')closePick()});
 addEventListener('keyup',e=>keys[e.code]=false);
@@ -531,8 +531,8 @@ tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
 /* ---------- interaction ---------- */
 function facing(){// tile in front within 1.5
   const dx=Math.cos(P.a),dy=Math.sin(P.a);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
-function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}return best}
-function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='blood')return'🧽 نظّف الدم'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}return best}
+function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='cam')return'📹 شوف الكاميرات';if(s&&s.k==='blood')return'🧽 نظّف الدم'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
   const f=facing();if(!f)return'';const st=G.stove;
   switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/'+cutNeed()+')':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
    case'S':return st?(st.t>=st.need?'🔥 خذ '+iname(st.it):'🔥 يطبخ…'):(P.hold?(COOK.has(P.hold.i)&&!P.hold.cook?'🔥 حط على النار':'🔥 ما ينطبخ'):'🔥 الفرن');
@@ -546,7 +546,8 @@ function interact(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='gu
   if(P.hold&&P.hold.i==='plate'){const c=custNear();if(c){deliver(c);return}}
   const s=nearSprite();
   if(s&&(s.k==='hide'||s.k==='phone')){if(s.k==='hide')hzIn(P,s);else hzPhone();return}
-  if(s&&s.k==='gun'){G.sprites=G.sprites.filter(x=>x!==s);P.gun=(P.gun|0)+40+G.i*8;SFX.pick();msg('🔫 أخذت الرشاش! اضغط '+(MOB?'زر 🍳':'R أو Space')+' عشان تطلق على الوحوش',280);return}
+  if(s&&s.k==='cam'){if(!ACTOR){mode='cam';SFX.on()}return}
+  if(s&&s.k==='gun'){G.sprites=G.sprites.filter(x=>x!==s);P.gun=(P.gun|0)+40+G.i*8;SFX.pick();msg('🔫 أخذت الرشاش! اضغط '+(MOB?'زر 🔫 اللي طلع':'R')+' عشان تطلق',280);return}
   if(s&&s.k==='blood'){s.cl=(s.cl|0)+1;SFX.scrub();if(s.cl>=3){G.sprites=G.sprites.filter(x=>x!==s);msg(G.sprites.some(x=>x.k==='blood')?'✨ نظّفت هذي… فيه دم ثاني!':'✨ المطعم نظيف! الزباين بيرجعون',200)}else msg('🧽 تنظيف… ('+s.cl+'/3)',120);return}
   if(s&&s.k==='wpn'){G.sprites=G.sprites.filter(x=>x!==s);P.wpn=G.mon?G.mon.hm+2:4;SFX.pick();msg('🍳 أخذت المقلاة الحديد! الوحش يبيله '+(G.mon?G.mon.hm:3)+' ضربات عشان يطيح وينام — اضربه '+(MOB?'(زر 🍳)':'(زر R)'),300);return}
   if(s){G.sprites=G.sprites.filter(x=>x!==s);SFX.pick();
@@ -737,7 +738,24 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
   g.fillStyle='#2a3328';g.beginPath();g.ellipse(14.5,10,5.5,6.5,.15,0,7);g.fill();g.fillStyle='#ffe23a';g.fillRect(11,9,3,2);g.fillRect(16,9,3,2);g.fillStyle='#000';g.fillRect(12,13,5,2);g.fillStyle='#ddd';for(let i=0;i<3;i++)g.fillRect(12.4+i*1.6,13,.8,1.4);
   g.fillStyle='rgba(0,0,0,.35)';g.fillRect(9,28,16,4)});
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
+SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
+const CVER=7,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
+function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
+let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
+function appApk(){try{return window.CookApp&&CookApp.apk?+CookApp.apk():0}catch(e){return 0}}
+function updBar(){const el=document.getElementById('updBar');if(!el||!UPD)return;const j=UPD;let h='';
+  if(+j.v>CVER)h+=`<div>📢 فيه تحديث جديد للعبة (نسخة ${j.v})${j.notes?'<br><small>'+String(j.notes).replace(/</g,'&lt;')+'</small>':''}</div><button class="b g sm" id="uGo">⬇️ حمّل التحديث الحين</button>`;
+  else if(IN_APP&&j.apk&&(!window.CookApp||+j.apk>appApk()))h+=`<div>📲 فيه نسخة تطبيق جديدة</div><button class="b g sm" id="uApk">⬇️ حمّل التطبيق الجديد</button>`;
+  el.innerHTML=h;el.style.display=h?'block':'none';
+  const g=document.getElementById('uGo');if(g)g.onclick=()=>{au();doUpd()};const a=document.getElementById('uApk');if(a)a.onclick=()=>openLink(APK_URL)}
+function doUpd(){if(window.CookApp&&CookApp.update){const o=document.createElement('div');o.id='updOv';o.style.cssText='position:fixed;inset:0;z-index:999;background:#000d;display:flex;align-items:center;justify-content:center;color:#ffd27a;font:bold 26px sans-serif';o.textContent='⏳ جاري تحميل التحديث…';document.body.appendChild(o);persist();try{CookApp.update()}catch(e){cookUpdFail()}return}
+  if(IN_APP){uiOpen(`<h2>📲 تطبيقك قديم</h2><div class="sub">نزّل التطبيق الجديد مرة وحدة، وبعدها التحديثات تنزل من داخل اللعبة بزر واحد.</div><button class="b g" id="uA2">⬇️ حمّل التطبيق</button><button class="b d" data-ui="x">✔ سكّر</button>`);document.getElementById('uA2').onclick=()=>openLink(APK_URL);return}
+  persist();location.reload()}
+window.cookUpdFail=function(){const o=document.getElementById('updOv');if(o)o.remove();msgTop('❌ ما قدرت أحمّل التحديث — تأكد من الإنترنت وجرّب بعدين')};
+function msgTop(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:999;background:#300;color:#fff;padding:8px 14px;border-radius:8px;font:15px sans-serif';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),4000)}
+function dlPanel(){uiOpen(`<h2>📥 رابط تحميل اللعبة</h2><div class="sub">للأندرويد (APK) — أرسله لصاحبك عشان تلعبون مع بعض</div><div style="direction:ltr;background:#0008;padding:8px;border-radius:6px;word-break:break-all;font-size:13px;margin:8px 0;user-select:all">${APK_URL}</div><button class="b g" id="dlO">⬇️ حمّل الحين</button><button class="b" id="dlC">📋 انسخ الرابط</button><button class="b d" data-ui="x">✔ سكّر</button><div class="sub" style="margin-top:8px">🍎 للآيفون (ما يقبل APK): افتح هذا الرابط في Safari وبعدين زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»</div><div style="direction:ltr;background:#0008;padding:8px;border-radius:6px;word-break:break-all;font-size:13px;margin:6px 0;user-select:all">https://bob0byte.github.io/didyfdjjhfjf/cook.html</div><button class="b" id="dlI">📋 انسخ رابط الآيفون</button><div class="sub">📦 نسخة اللعبة: ${CVER}</div>`);document.getElementById('dlO').onclick=()=>openLink(APK_URL);document.getElementById('dlC').onclick=e=>copyTxt(APK_URL,e.target);document.getElementById('dlI').onclick=e=>copyTxt('https://bob0byte.github.io/didyfdjjhfjf/cook.html',e.target)}
 const KD='9,5',inKit=q=>q.x>1&&q.x<9&&q.y>1&&q.y<9;
 function isNight(){return G&&G.st&&G.st.night}
 function bloodAt(x,y){G.sprites.push({x:x+(Math.random()-.5)*.2,y:y+(Math.random()-.5)*.2,s:'blood',k:'blood'});SFX.splat()}
@@ -767,11 +785,11 @@ function fireShot(){const Q_=G.fireBy===1?PL[1]:PL[0];if(!(Q_.gun>0)){G.fire=0;r
   if(G.mon&&!(G.mon.hide>0))cand.push([G.mon,'mon']);
   let best=null,bd=13;for(const[c,t]of cand){const d=Math.hypot(c.x-Q_.x,c.y-Q_.y);if(d>=bd)continue;const an=Math.atan2(c.y-Q_.y,c.x-Q_.x)-Q_.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>Math.atan(.5/Math.max(.3,d))+.07)continue;if(!los(Q_.x,Q_.y,c.x,c.y))continue;bd=d;best=[c,t]}
   if(!best)return;const[c,t]=best;
-  if(t==='hum'){if(!G.humW){G.humW=1;msg('🙅 الرشاش ما يضرب الزباين الحقيقيين… بس الوحوش والمزيّفين',200)}return}
+  if(t==='hum'){if(c.k==='s7'){msg('👻 الرصاص يعدّي من خلاله… هذا مو بشر',180);return}const o=c.ord;if(o)G.orders=G.orders.filter(x=>x!==o);G.sprites=G.sprites.filter(x=>x!==c);bloodAt(c.x,c.y);SFX.scream();G.failed++;SV.coins=Math.max(0,SV.coins-20);G.shake=8;msg('💀 قتلت زبون! −20💰 والطلب راح… نظّف الدم قبل لا يشوفه أحد',280);return}
   if(t==='int'){c.hp--;SFX.splat();if(c.hp<=0){G.sprites=G.sprites.filter(x=>x!==c);bloodAt(c.x,c.y);SFX.scream();msg('💥 قتلت الوحش! بس خلّف دم… نظّفه قبل لا يجون الزباين',260)}return}
   if(t==='fake'){const o=c.ord;G.orders=G.orders.filter(x=>x!==o);G.sprites=G.sprites.filter(x=>x!==c);bloodAt(c.x,c.y);SFX.scream();SV.coins+=15;msg('💥 كان وحش متنكّر! +15💰 — نظّف الدم',240);return}
   if(t==='mon'){const m=c;m.gd=(m.gd||0)+1;if(m.gd>=3){m.gd=0;m.hl=(m.hl==null?3:m.hl)-1;SFX.scream();G.shake=8;if(m.hl<=0){bloodAt(m.x,m.y);m.hide=60;m.hl=m.hm+1;m.hm=m.hl;m.path=[];msg('🩸 الوحش الكبير طاح! بيختفي دقيقة… ويرجع أقوى ('+m.hm+' ضربات)',320);SFX.sting()}else msg('💥 أصبته! باقي '+m.hl+' ضربات',120)}}}
-function shoot(){const who=ACTOR?1:0;if(G.fire>0)return true;G.fire=5;G.fireT=0;G.fireBy=who;return true}
+function shoot(){const who=ACTOR?1:0;if(G.fire>0)return true;G.fire=8;G.fireT=0;G.fireBy=who;return true}
 function cookScare(){if(!isNight()||!(G.popCd<=0)||Math.random()>.13)return;G.popCd=22+Math.random()*14;const k=Math.random()*4|0;G.pop={t:k===1?1.1:.8,k,w:ACTOR?1:0,T:0};SFX.scream();G.shake=9;
   if(k===2)SFX.dbang(4.5,9.5);if(k===3)msg('…مين حط هذا في القدر؟!',160)}
 let POPC=null;function drawPop(dt){const p=G.pop;if(!p||p.t<=0)return;const me=NET.role==='guest'?1:0;if((p.w|0)!==me)return;p.T=(p.T||0)+dt;const W=VW,H=VH,k=p.k,a=Math.min(1,p.T*12);ctx.save();
@@ -986,7 +1004,7 @@ let HVG=null,HVK='';function hud(){const W=VW,H=VH,st=G.st;ctx.direction='rtl';c
     ctx.font=Math.round(sz*.3)+'px sans-serif';let bx=hx+sz*.95;if(P.hold.cut){ctx.fillText('🔪',bx,hy+sz*.1);bx-=sz*.3}if(P.hold.cook&&!P.hold.burnt)ctx.fillText('🔥',bx,hy+sz*.1);if(P.hold.burnt)ctx.fillText('💀',bx,hy+sz*.1);ctx.restore()}
   ctx.textAlign='center';ctx.font='bold 16px sans-serif';if(P.hold){ctx.fillStyle='#000a';const t='بيدك: '+iname(P.hold);const w=ctx.measureText(t).width+20;ctx.fillRect(W/2-w/2,H-110,w,26);ctx.fillStyle='#fff';ctx.fillText(t,W/2,H-91)}
   if(G.stove){const s=G.stove;ctx.font='13px sans-serif';ctx.fillStyle=s.t>s.need+9*60?'#f44':s.t>=s.need?'#7f7':'#fa6';ctx.fillText('🔥 الفرن: '+iname(s.it)+(s.t>=s.need?(s.t>s.need+9*60?' — احترق!':' — جاهز!'):' — '+Math.ceil((s.need-s.t)/60)+'ث'),W/2,H-120)}
-  {const ta=$('tA');if(ta){const v=P.wpn>0&&mode==='play'?'':'none';if(ta.style.display!==v)ta.style.display=v}
+  {const ta=$('tA');if(ta){const v=(P.wpn>0||P.gun>0)&&mode==='play'?'':'none';if(ta.style.display!==v)ta.style.display=v;const tx=P.gun>0?'🔫':'🍳';if(ta.textContent!==tx)ta.textContent=tx}
    if(P.wpn>0){const sz=Math.min(W,H)*.2,sw=G.swT>0?(G.swT-=1/60,G.swT/.3):0;ctx.save();ctx.translate((MOB?250:sz*1.2),H-sz*.3);ctx.rotate(-.5-sw*1.4);ctx.font=Math.round(sz*.85)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍳',0,-sz*.4);ctx.restore();
      ctx.font='bold 13px sans-serif';ctx.fillStyle='#fc6';ctx.textAlign='left';ctx.fillText('🍳 '+'▮'.repeat(P.wpn)+(MOB?'':'  (R)')+(G.mon&&G.mon.hm?'   👹 '+G.mon.hl+'/'+G.mon.hm:''),14,H-(MOB?16:40));ctx.textAlign='center'}}
   {const kn=mode==='play'&&custNear();const tk=$('tK');if(tk){const v=kn?'':'none';if(tk.style.display!==v)tk.style.display=v}if(kn&&!MOB&&!(P.hold&&P.hold.i==='plate')){ctx.font='bold 14px sans-serif';ctx.fillStyle='#f88';ctx.textAlign='center';ctx.fillText(kn.k==='s7'?'👻 زبون الطاولة ٧':'🚫 K = اطرد الزبون (إذا شكّيت إنه مزيّف)',W/2,H/2+80)}}
@@ -1189,11 +1207,13 @@ function uiMenuHtml(){const ec=Object.keys(SV.end).length,mx=Math.min(SV.max,STA
   <div class="stg">${STAGES.map((s,i)=>{const op=i<=mx,n=SV.stars[i]||0;return `<button class="stc${op?'':' lk'}" ${op?'':'disabled'} data-st="${i}"><i>${op?(s.night?'🌙':'☀️'):'🔒'}</i><b>${i+1}. ${op?s.n:'؟؟؟'}</b><small>${op?'★'.repeat(n)+'<span>'+'★'.repeat(3-n)+'</span>':'مقفلة'}</small></button>`}).join('')}</div>
   <div><button class="b d sm" id="mS">⚙️ الإعدادات</button><button class="b d sm" id="mH">🎮 طريقة اللعب</button><button class="b d sm" id="mO">📜 الأوراق ${SV.notes.length}/4</button><button class="b d sm" id="mE">🏁 النهايات ${ec}/4</button></div>
   <div class="sub">💰 ${SV.coins} · ${['good','bad','secret','myst'].map(k=>SV.end[k]?{good:'🌅',bad:'🌑',secret:'🗝️',myst:'❓'}[k]:'🔒').join(' ')}</div>
-  <div><button class="b d sm" id="mR">🗑️ ابدأ من جديد</button><button class="b d sm" id="mQ">🎨 الجودة: ${SV.q==='a'?'تلقائي ('+QN[Q]+')':QN[SV.q]}</button><a class="b d sm" href="${FIGHT_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">⚔️ حلبة الأساطير</a></div>
+  <div><button class="b d sm" id="mR">🗑️ ابدأ من جديد</button><button class="b d sm" id="mQ">🎨 الجودة: ${SV.q==='a'?'تلقائي ('+QN[Q]+')':QN[SV.q]}</button><a class="b d sm" href="${FIGHT_URL}" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">⚔️ حلبة الأساطير</a><button class="b d sm" id="mDL">📥 رابط التحميل</button><button class="b d sm" id="mU">🔄 تحديثات</button></div>
+  <div id="updBar" style="display:none;background:#0b2a14;border:1px solid #4c8;border-radius:10px;padding:8px 12px;margin:8px auto;max-width:480px"></div>
   <div class="sub" style="max-width:520px">🎧 العبها بسماعات عشان تسمع الأصوات من وين تجي.${MOB?'<span class="ph"><br>🔄 اللعبة أحلى والجوال بالعرض</span>':''}</div>`;return h}
-function uiMenuWire(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{au();f()}};b('mS',uiSettings);b('mH',uiControls);b('mO',()=>uiNotes());b('mE',uiEnds)}
+function uiMenuWire(){const b=(id,f)=>{const e=$(id);if(e)e.onclick=()=>{au();f()}};b('mS',uiSettings);b('mDL',dlPanel);b('mU',()=>{checkUpd();setTimeout(()=>{if(!UPD||!(+UPD.v>CVER))msgTop2('✅ عندك آخر نسخة ('+CVER+')')},1500)});updBar();b('mH',uiControls);b('mO',()=>uiNotes());b('mE',uiEnds)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play'&&!NET.inGame)pauseGame()});
-menu();requestAnimationFrame(loop);
+function msgTop2(t){const d=document.createElement('div');d.style.cssText='position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:999;background:#063;color:#fff;padding:8px 14px;border-radius:8px;font:15px sans-serif';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),3000)}
+menu();requestAnimationFrame(loop);checkUpd();setInterval(()=>{if(mode==='menu')checkUpd()},300000);
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
 </body>
