@@ -558,10 +558,10 @@ function interact(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='gu
     if(s.k==='note'){if(!SV.notes.includes(s.id))SV.notes.push(s.id);persist();if(ACTOR)NET.send({t:'note',id:s.id});else showNote(s.id)}return}
   const f=facing();if(!f)return;
   if(f.c==='F'){if(P.hold){if(P.hold.i==='jar'||P.hold.i==='plate'){msg('هذا ما يدخل الثلاجة');return}P.hold=null;SFX.door();return}if(!ACTOR)openFridge();return}
-  if(f.c==='C'){if(!P.hold)return msg('خذ شي من الثلاجة أول');if(!CUT.has(P.hold.i)||P.hold.cut)return msg('هذا ما يحتاج تقطيع'),SFX.bad();if(G.cutIt!==P.hold){G.cutIt=P.hold;G.cutN=0}G.cutN++;SFX.chop();G.shake=2;if(G.cutN>=cutNeed()){P.hold.cut=1;G.cutN=0;msg('🔪 '+iname(P.hold));if(G.st.night&&Math.random()<.25)setTimeout(()=>{SFX.whisper();msg('…سمعت أحد يهمس باسمك',150)},600)}return}
+  if(f.c==='C'){if(!P.hold)return msg('خذ شي من الثلاجة أول');if(!CUT.has(P.hold.i)||P.hold.cut)return msg('هذا ما يحتاج تقطيع'),SFX.bad();if(G.orders.length&&!G.orders.some(o=>DISH[o.d]&&DISH[o.d].c.some(n=>n.i===P.hold.i&&n.cut)))return msg('✋ ولا طلب يبي '+iname(P.hold)+' مقطّع',200),SFX.bad();if(G.cutIt!==P.hold){G.cutIt=P.hold;G.cutN=0}G.cutN++;SFX.chop();G.shake=2;if(G.cutN>=cutNeed()){P.hold.cut=1;G.cutN=0;msg('🔪 '+iname(P.hold));if(G.st.night&&Math.random()<.25)setTimeout(()=>{SFX.whisper();msg('…سمعت أحد يهمس باسمك',150)},600)}return}
   if(f.c==='S'){if(!G.power)return msg('⚡ الكهرباء طافية… الفرن ما يشتغل'),SFX.bad();const sk=f.x>=8?'stove2':'stove',st=G[sk];
     if(st){if(st.t>=st.need){if(P.hold)return msg('يدك مليانة');P.hold=st.it;if(st.t>st.need+9*60){P.hold.burnt=1}else P.hold.cook=1;G[sk]=null;SFX.pick();msg(iname(P.hold))}else msg('لسا يطبخ…');return}
-    if(!P.hold)return msg('خذ شي يتطبخ');if(!COOK.has(P.hold.i)||P.hold.cook)return msg('هذا ما ينطبخ'),SFX.bad();G[sk]={it:P.hold,t:0,need:(4-SV.up.stove*.6)*60};P.hold=null;SFX.sizzle();if(!G.stv2T&&!G[sk==='stove'?'stove2':'stove']){G.stv2T=1;msg('🔥🔥 عندك فرنين! تقدر تطبخ شيين بنفس الوقت',200)}return}
+    if(!P.hold)return msg('خذ شي يتطبخ');if(!COOK.has(P.hold.i)||P.hold.cook)return msg('هذا ما ينطبخ'),SFX.bad();if(G.orders.length&&!G.orders.some(o=>DISH[o.d]&&DISH[o.d].c.some(n=>n.i===P.hold.i&&n.cook)))return msg('✋ ولا طلب يبي '+iname(P.hold)+' مطبوخ — لا تطبخه!',200),SFX.bad();G[sk]={it:P.hold,t:0,need:(4-SV.up.stove*.6)*60};P.hold=null;SFX.sizzle();if(!G.stv2T&&!G[sk==='stove'?'stove2':'stove']){G.stv2T=1;msg('🔥🔥 عندك فرنين! تقدر تطبخ شيين بنفس الوقت',200)}return}
   if(f.c==='P'){if(!P.hold){if(G.plateReady){P.hold={i:'plate',d:G.plateReady.d,items:G.plate,cut:0,cook:0};G.plate=[];G.plateReady=null;SFX.pick();msg('🍽️ أخذت الصحن! وده للزبون في الصالة واضغط ✋ عنده',220)}return}
     if(P.hold.i==='plate')return msg('🍽️ الصحن جاهز… وده للزبون في الصالة!');if(G.plateReady){SFX.bad();return msg('🍽️ فيه صحن جاهز على الكاونتر… خذه ووده للزبون أول')}
     const o=G.orders.filter(o=>!o.s7).find(o=>{const need=DISH[o.d].c;const have=G.plate.concat([P.hold]);return have.every(h=>need.some(n=>n.i===h.i&&!!n.cut===!!h.cut&&!!n.cook===!!h.cook&&!h.burnt))&&have.length<=need.length})||null;const o7=G.orders.find(o=>o.s7);
@@ -1077,6 +1077,7 @@ function gpTutStep(){const o=G.orders.find(o=>!o.s7);if(!o)return{t:'⏳ است�
   if(o.usual&&!o.rev)return{t:'💡 ما تذكر «المعتاد»؟ '+(MOB?'اضغط 💡':'اضغط H')+' للتلميح'};
   const need=DISH[o.d].c.slice();for(const h of G.plate){const k=need.findIndex(n=>n.i===h.i);if(k>=0)need.splice(k,1)}
   if(P.hold){const n=need.find(n=>n.i===P.hold.i);if(!n||P.hold.burnt)return{t:'🗑️ هذا مو مطلوب… ارميه بالزبالة',st:'B'};
+    if(!n.cook&&P.hold.cook||!n.cut&&P.hold.cut)return{t:'❌ '+(P.hold.cook&&!n.cook?'طبخته':'قطّعته')+' وهو ما يبيله! ارميه بالزبالة 🗑️ وخذ واحد جديد',st:'B'};
     if(n.cut&&!P.hold.cut)return{t:'🔪 روح للوح التقطيع واضغط ✋ '+cutNeed()+' مرات',st:'C'};
     if(n.cook&&!P.hold.cook)return{t:'🔥 حطه على الفرن عشان ينطبخ',st:'S'};return{t:'🍽️ حطه في الصحن على الكاونتر',st:'P'}}
   const s=G.stove&&G.stove2?(G.stove.t-G.stove.need>G.stove2.t-G.stove2.need?G.stove:G.stove2):G.stove||G.stove2;let rem=need;if(s){const k=need.findIndex(n=>n.i===s.it.i);if(k>=0)rem=need.filter((_,j)=>j!==k)}
