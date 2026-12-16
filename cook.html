@@ -270,11 +270,14 @@ function netPanel(){netUI(`<div style="font-size:24px">🤝 العب مع صاح
   <input id="nC" inputmode="numeric" maxlength="4" placeholder="رقم الغرفة" style="font-size:22px;width:150px;text-align:center;padding:6px;border-radius:8px;border:0;margin:6px">
   <button class="b" id="nJ">🚪 ادخل</button><br><div id="nS" style="min-height:24px;color:#ffd27a"></div><button class="b" id="nX" style="background:#333">↩ رجوع</button>`);
   $('nH').onclick=netHost;$('nJ').onclick=()=>netJoin(($('nC').value||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).trim());$('nX').onclick=()=>{netClose();$('netP').classList.remove('on');menu()}}
+function copyTxt(t,btn){const ok=()=>{if(btn){btn.textContent='✅ تم النسخ!';setTimeout(()=>{btn.textContent='📋 انسخ رقم الغرفة'},1600)}};
+  const fb=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove();ok()}catch(e){if(btn)btn.textContent='الرقم: '+t}};
+  try{if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(String(t)).then(ok,fb);else fb()}catch(e){fb()}}
 function netSt(t){const e=$('nS');if(e)e.textContent=t}
 function netClose(){try{NET.conn&&NET.conn.close()}catch(e){}try{NET.peer&&NET.peer.destroy()}catch(e){}NET.conn=NET.peer=null;NET.role=null;NET.inGame=false;P=PL[0]}
 function netHost(){if(typeof Peer==='undefined')return netSt('❌ الأونلاين ما اشتغل في هالمتصفح');netClose();NET.code=String(1000+Math.random()*9000|0);NET.role='host';
   netSt('⏳ نسوي الغرفة…');const pe=NET.peer=new Peer(NETPRE+NET.code,netOpts());
-  pe.on('open',()=>{netUI(`<div style="font-size:22px">🏠 رقم غرفتك</div><div style="font-size:54px;letter-spacing:8px;color:#4aa8ff">${NET.code}</div><div>عطه لصاحبك… ننتظره يدخل ⏳</div><button class="b" id="nX" style="background:#333">✖ إلغاء</button>`);$('nX').onclick=()=>{netClose();$('netP').classList.remove('on');menu()}});
+  pe.on('open',()=>{netUI(`<div style="font-size:22px">🏠 رقم غرفتك</div><div style="font-size:54px;letter-spacing:8px;color:#4aa8ff">${NET.code}</div><button class="b" id="nCp" style="background:#1f6f4a">📋 انسخ رقم الغرفة</button><div>عطه لصاحبك… ننتظره يدخل ⏳</div><button class="b" id="nX" style="background:#333">✖ إلغاء</button>`);$('nCp').onclick=()=>copyTxt(NET.code,$('nCp'));$('nX').onclick=()=>{netClose();$('netP').classList.remove('on');menu()}});
   pe.on('error',e=>{if(e&&e.type==='unavailable-id'){netHost();return}netSt('❌ مشكلة اتصال: '+(e&&e.type||''))});
   pe.on('connection',c=>{if(NET.conn&&NET.conn.open){c.close();return}NET.conn=c;c.on('open',()=>{NET.inGame=true;P=PL[0];c.send({t:'hi',v:1});$('netP').classList.remove('on');$('menu').classList.remove('on');netToast('🤝 صاحبك دخل! أنت صاحب الغرفة: اختار المرحلة');menu()});c.on('data',netData);c.on('close',netLost)})}
 function netJoin(code){if(!/^\d{4}$/.test(code))return netSt('اكتب رقم من 4 خانات');if(typeof Peer==='undefined')return netSt('❌ الأونلاين ما اشتغل في هالمتصفح');netClose();NET.role='guest';netSt('⏳ ندوّر على الغرفة…');
