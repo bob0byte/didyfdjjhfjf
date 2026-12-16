@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 55</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 56</div>
 </div></div>
 </div></div>
 
@@ -496,7 +496,7 @@ const ABN={regen:'💚 تجدد الصحة',burn:'🔥 حرق (ضرر إضافي
 const ABPOOL={chars:['spd','pw','dr','en','sp'],skins:['dr','spd','en','thorn'],outfits:['dr','thorn','en','pw','ls'],weapons:['pw','crit','ls','stun','sp']};
 const ABBASE={dr:2,pw:3,spd:2,en:3,ls:2,crit:3,stun:2,thorn:2,sp:4},ABCAP={regen:12,burn:40,dr:30,pw:40,spd:20,en:40,ls:25,crit:40,stun:30,thorn:30,sp:60};
 {const hn=s=>{let h=7;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h};
- for(const c in CAT)for(const k in CAT[c]){const d=CAT[c][k],pool=ABPOOL[c],t=pool[hn(c+k)%pool.length],lv=d.price<0?8:1+Math.min(7,Math.floor(d.price/160));d.ab={t,v:Math.min(ABCAP[t],ABBASE[t]*lv)}}
+ for(const c in CAT)for(const k in CAT[c]){const d=CAT[c][k],pool=ABPOOL[c],t=pool[hn(c+k)%pool.length],lv=d.price<0?8:1+Math.min(7,Math.floor(d.price/160));d.ab={t,v:Math.min(ABCAP[t],ABBASE[t]*lv)};if(d.price>=0&&d.price<1500)d.ab.v=Math.max(1,Math.floor(d.ab.v*.5))}
  for(const c in CAT)for(const k in CAT[c])if(CAT[c][k].price===-1)CAT[c][k].price=5000;
  for(const [c,k] of [['chars','hacker'],['skins','hack'],['outfits','hackhood'],['weapons','hacker']]){const d=CAT[c][k];d.ab.v=Math.max(2,Math.round(d.ab.v*.45))}
  for(const c in CAT)for(const k in CAT[c]){const d=CAT[c][k];if(!d.leg)continue;const pl=ABPOOL[c],a=pl[d.li%pl.length],b2=pl[(d.li+2)%pl.length];d.ab={t:a,v:Math.round(ABCAP[a]*(.7+(d.li%4)*.07))};d.ab2=b2!==a?{t:b2,v:Math.round(ABCAP[b2]*(.45+(d.li%3)*.05))}:null;d.abn='✨ أسطوري'}
@@ -4227,6 +4227,7 @@ const _T=Fighter.prototype.takeHit;Fighter.prototype.takeHit=function(dmg,stun,k
   this._hc=(this._hc||0)+(huge?5:(att&&att.tfT>0?2:1));
   if(this._hc>=hm){this.hp=0;this.die(dir)}else this.hp=Math.max(1,this.maxHp*(1-this._hc/hm));return res};
 const _D=Fighter.prototype.draw;Fighter.prototype.draw=function(c){const r=_D.call(this,c);
+  try{if(!this.mon&&this.team===0&&!this.ko&&!this.hide&&typeof cheatFor==='function'&&cheatFor(this)&&S.cheat&&S.cheat.god){c=c||ctx;c.save();c.font='bold 13px Tahoma';c.textAlign='center';c.fillStyle='rgba(0,0,0,.55)';c.fillRect(this.x-62,this.y-232*this.sc-14,124,19);c.fillStyle='#7fe0ff';c.fillText('🛡 لا يُصاب (هاك مفعّل)',this.x,this.y-232*this.sc);c.restore()}}catch(e){}
   try{if(this.mon&&this.team===1&&!this.ko&&!this.hide&&S.monHits!==false){c=c||ctx;const hm=hitsMax(this),left=Math.max(1,Math.ceil(this.hp/this.maxHp*hm-1e-6));
     c.save();c.font='bold 15px Tahoma';c.textAlign='center';const t='💥 '+left+'/'+hm;const w=c.measureText(t).width+12,y=this.y-(this.isBoss&&!this.minion?205:150)*this.sc;
     c.fillStyle='rgba(0,0,0,.6)';c.fillRect(this.x-w/2,y-15,w,20);c.fillStyle=left<=Math.ceil(hm*.25)?'#ff6a6a':'#ffe066';c.fillText(t,this.x,y);c.restore()}}catch(e){}return r};
