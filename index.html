@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 53</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 54</div>
 </div></div>
 </div></div>
 
@@ -1754,7 +1754,7 @@ function showFinale(part){const f=$('fin');ensureAudio();snd('win');
   if(part===1){S.fin=true;giveCoins(10000);const L=randLeg(['chars','skins','outfits','weapons']);if(L)S.owned[L[0]].push(L[1])}
   else{S.fin2=true;giveCoins(30000)}
   persist();
-  f.innerHTML=`<div style="font-size:70px;animation:ssp 1.4s infinite">${part===1?'🏆':'👑'}</div><h1 style="font-size:46px;margin:6px">${part===1?'🎉 مبروك! ختمت اللعبة 100% / 100% 🎉':'👑 أسطورة الأساطير! ختمت الجزء الثاني 100% 👑'}</h1><div style="font-size:19px;max-width:700px;line-height:1.8;margin:8px">${part===1?'أنجزت كل الإنجازات وهزمت كل العوالم — أنت بطل حلبة الأساطير الحقيقي!<br>🎁 جائزة الختم: 10000 💰 لكل لاعب + غرض أسطوري عشوائي<br><b style="color:#6fff8a">🔓 انفتح الجزء الثاني: 4 عوالم جديدة أصعب بكثير (مملكة الظلال · كوكب النيزك · جزيرة الحلوى · ما وراء الزمن) + إنجازات جديدة!</b>':'أنهيت كل عوالم الجزء الثاني وكل إنجازاته.<br>🎁 جائزة: 30000 💰 لكل لاعب<br>لا يوجد أعظم منك في هذه الحلبة! 🔥'}</div><button class="b" id="finOk">متابعة ▶</button>`;
+  f.innerHTML=`<div style="font-size:70px;animation:ssp 1.4s infinite">${part===1?'🏆':'👑'}</div><h1 style="font-size:46px;margin:6px">${part===1?'🎉 مبروك! ختمت الجزء الأول 🎉':'👑 أسطورة الأساطير! ختمت الجزء الثاني 100% 👑'}</h1><div style="font-size:19px;max-width:700px;line-height:1.8;margin:8px">${part===1?'أنجزت إنجازات الجزء الأول وهزمت كل العوالم — والختم الكامل 100% لسا بعيد! — أنت بطل حلبة الأساطير الحقيقي!<br>🎁 جائزة الختم: 10000 💰 لكل لاعب + غرض أسطوري عشوائي<br><b style="color:#6fff8a">🔓 انفتح الجزء الثاني: 4 عوالم جديدة أصعب بكثير (مملكة الظلال · كوكب النيزك · جزيرة الحلوى · ما وراء الزمن) + إنجازات جديدة!</b>':'أنهيت كل عوالم الجزء الثاني وكل إنجازاته.<br>🎁 جائزة: 30000 💰 لكل لاعب<br>لا يوجد أعظم منك في هذه الحلبة! 🔥'}</div><button class="b" id="finOk">متابعة ▶</button>`;
   const cf=['🎊','✨','🎉','⭐','🏆','💎'];for(let i=0;i<26;i++){const e=document.createElement('div');e.textContent=cf[i%6];e.style.cssText=`position:absolute;top:-40px;left:${(i*37)%100}%;font-size:${20+(i%4)*8}px;animation:cfall ${3+(i%5)}s linear ${(i%7)*.4}s infinite;pointer-events:none`;f.appendChild(e)}
   f.style.display='flex';$('finOk').onclick=()=>{f.style.display='none';if(part===1){setTimeout(()=>toast('🔓 الجزء الثاني مفتوح! (قتال البوتات ← استكشاف)',5000),200);const L2=0}renderMenu()}}
 let achTab='m';
@@ -1764,7 +1764,7 @@ const MPOOL=[{k:'kills',n:'اقتل {n} وحش',a:[15,25,40],r:[120,200,320]},{k
 function renderAch(){achCheck();ensureMissions();S.ach=S.ach||{};
   const tot=ACH.length,dn=ACH.filter(a=>S.ach[a.id]).length;
   let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🏆 المهام والإنجازات</h2><span class="coin">💰 <b class="cc"></b></span></div>
-  <div style="width:90%;margin:4px auto"><div style="font-size:15px;color:#ffe066">${S.fin?'👑 ختمت الجزء الأول 100%':'التقدم نحو ختم اللعبة'}: <b>${achPct()}%</b> (${dn}/${tot})</div><div style="height:14px;background:#0008;border-radius:8px;overflow:hidden;border:1px solid #fff3"><div style="height:100%;width:${achPct()}%;background:linear-gradient(90deg,#ffcf33,#6fff8a)"></div></div></div>
+  <div style="width:90%;margin:4px auto"><div style="font-size:15px;color:#ffe066">${S.fin?'👑 ختمت القصة — الختم الكامل':'التقدم نحو ختم اللعبة'}: <b>${achPct()}%</b> (${dn}/${tot})${window.compParts?'<div style="font-size:12px;opacity:.85;margin-top:3px;line-height:1.6">'+compParts().map(x=>x[0]+': '+Math.floor(x[1]*100)+'%').join(' · ')+'</div>':''}</div><div style="height:14px;background:#0008;border-radius:8px;overflow:hidden;border:1px solid #fff3"><div style="height:100%;width:${achPct()}%;background:linear-gradient(90deg,#ffcf33,#6fff8a)"></div></div></div>
   <div class="tabs"><button class="b sm ${achTab==='m'?'gr':'dk'}" data-at="m">📋 مهام اليوم</button><button class="b sm ${achTab==='a'?'gr':'dk'}" data-at="a">🏅 الإنجازات</button><button class="b sm ${achTab==='p'?'gr':'dk'}" data-at="p">👑 الجزء الثاني${S.fin?'':' 🔒'}</button> <button class="b sm alt" data-xopen="ad">🏅 تحديات · 📅 هدايا يومية وعجلة الحظ</button></div>`;
   const bar=(v,n)=>`<div style="height:8px;background:#0008;border-radius:5px;overflow:hidden"><div style="height:100%;width:${Math.min(100,Math.floor(v/n*100))}%;background:#6fff8a"></div></div>`;
   if(achTab==='m'){h+=`<div class="row" style="flex-wrap:wrap;justify-content:center;gap:8px;width:100%">`;
@@ -4231,6 +4231,18 @@ const _D=Fighter.prototype.draw;Fighter.prototype.draw=function(c){const r=_D.ca
     c.save();c.font='bold 15px Tahoma';c.textAlign='center';const t='💥 '+left+'/'+hm;const w=c.measureText(t).width+12,y=this.y-(this.isBoss&&!this.minion?205:150)*this.sc;
     c.fillStyle='rgba(0,0,0,.6)';c.fillRect(this.x-w/2,y-15,w,20);c.fillStyle=left<=Math.ceil(hm*.25)?'#ff6a6a':'#ffe066';c.fillText(t,this.x,y);c.restore()}}catch(e){}return r};
 })()}catch(e){console.error('hits',e)}
+try{(function(){
+/* ---- نسبة ختم اللعبة صارت أصعب بكثير ---- */
+const cl=v=>Math.max(0,Math.min(1,v||0));
+function compParts(){S.ach=S.ach||{};const all=ACH.concat(ACH2,window.ACH3||[]);const a=all.filter(x=>S.ach[x.id]).length/all.length;
+  let t=0;try{const st=(S.thief&&S.thief.st)||[];for(const v of st)t+=v||0}catch(e){}
+  let r=0;try{const c=(S.trap&&S.trap.c)||[];r=c.filter(Boolean).length/(TRL.length||100)}catch(e){}
+  const lv=typeof lvlOf==='function'?lvlOf(S.xpT):1;
+  return[['🏆 الإنجازات',a,28],['🦹 نجوم الحرامي (300)',t/300,14],['🕳️ العالم المخادع',r,10],['⭐ المستوى 100',(lv-1)/99,16],['💀 20000 وحش',stv('kills')/20000,12],['👑 100 زعيم',stv('boss')/100,10],['💎 50 أسطوري',legOwned()/50,10]].map(x=>[x[0],cl(x[1]),x[2]])}
+window.compParts=compParts;
+achPct=function(){const p=compParts().reduce((s,x)=>s+x[1]*x[2],0);const v=Math.floor(p*10)/10;return v>=100?100:Math.min(99.9,v)};
+window.achPct=achPct;
+})()}catch(e){console.error('pct',e)}
 (function(){const fin=()=>{window.__bootDone=true};const w=Math.max(0,1800-(Date.now()-(window.__bootT0||0)));setTimeout(fin,w)})();
 </script>
 </body>
