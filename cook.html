@@ -102,7 +102,7 @@ let SV;try{SV=JSON.parse(localStorage.getItem('mk_save'))}catch(e){}
 if(!SV)SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};
 const persist=()=>{try{localStorage.setItem('mk_save',JSON.stringify(SV))}catch(e){}};
 SV=Object.assign({st:0,coins:0,notes:[],s7:0,end:{},max:0},SV);SV.up=Object.assign({bat:0,stove:0,lock:0,cam:0,shoe:0},SV.up);if(!Array.isArray(SV.notes))SV.notes=[];if(!isFinite(SV.coins))SV.coins=0;
-if(SV.q==null)SV.q='a';setQ(SV.q==='a'?(MOB?1:2):SV.q);
+if(SV.q==null)SV.q='a';setQ(SV.q==="a"?2:SV.q);
 
 /* ---------- audio ---------- */
 let AC=null,MG=null,drone=null;
@@ -168,7 +168,7 @@ function buildMap(){M=[];for(let y=0;y<MH;y++){M.push([]);for(let x=0;x<MW;x++)M
   const set=(x,y,c)=>M[y][x]=c;
   set(1,1,'F');set(2,1,'F');set(4,1,'C');set(5,1,'C');set(7,1,'S');set(8,1,'S');set(0,5,'B');
   for(let x=1;x<=8;x++)set(x,9,'#');set(3,9,'P');set(4,9,'P');set(5,9,'P');
-  set(9,5,'D');set(9,13,'D');set(13,2,'D');set(13,7,'D');set(13,13,'D');set(20,13,'K');
+  set(9,5,'D');set(9,13,'D');set(7,9,'D');set(13,2,'D');set(13,7,'D');set(13,13,'D');set(20,13,'K');
   set(24,1,'G');set(24,7,'M');set(11,17,'X');set(9,1,'#');
   for(const[x,y]of[[0,12],[0,15],[2,17],[6,17]])set(x,y,'V');
   DOORS={};for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const c=M[y][x];if(c==='D')DOORS[x+','+y]={open:true,hold:0};if(c==='K')DOORS[x+','+y]={open:false,lock:true,hold:0}}}
@@ -178,8 +178,8 @@ function solid(x,y){if(x<0||y<0||x>=MW||y>=MH)return true;const c=M[y][x];if(c==
 const ROOM=(x,y)=>x<=9&&y<=9?'المطبخ':x<=9?'الصالة':x<=12?'الممر':y<=4?'غرفة المولد':y<=9?'غرفة الكاميرات':x>=21?'المخزن السري':'المخزن';
 
 /* ---------- textures ---------- */
-const TS=32,TT=64;
-function mkTex(fn,nz,hd){const c=document.createElement('canvas');c.width=c.height=TT;const g=c.getContext('2d');if(!hd)g.scale(2,2);fn(g);const d=g.getImageData(0,0,TT,TT).data;const k=nz==null?9:nz;
+const TS=32,TT=128;
+function mkTex(fn,nz,hd){const c=document.createElement('canvas');c.width=c.height=TT;const g=c.getContext('2d');g.scale(TT/(hd?64:TS),TT/(hd?64:TS));fn(g);const d=g.getImageData(0,0,TT,TT).data;const k=nz==null?9:nz;
   for(let i=0;i<TT*TT;i++){const n=(Math.random()-.5)*k,x=i%TT,y=i/TT|0;const e=(x===0||y===0)?-10:(x===TT-1||y===TT-1)?-18:0;for(let j=0;j<3;j++)d[i*4+j]=Math.max(0,Math.min(255,d[i*4+j]+n+e))}return d}
 function grime(g,n,a){for(let i=0;i<n;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*a})`;g.fillRect(Math.random()*TS|0,Math.random()*TS|0,1+Math.random()*3|0,1+Math.random()*4|0)}}
 const TX={
@@ -238,7 +238,7 @@ TX.lost=decal('Z',g=>{g.save();g.translate(32,28);g.rotate(-.06);g.fillStyle='#d
   g.fillStyle='#f4f4f4';g.fillRect(-5,-9,10,3);g.fillStyle='#444';g.font='4px sans-serif';g.fillText('الطباخ… آخر مرة شفناه',0,16);g.restore();g.fillStyle='#888';g.fillRect(31,9,2,2)});
 const TXI={};for(const k in TX){const d=TX[k],a=new Uint8Array(TT*TT*3);for(let i=0;i<TT*TT;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}TXI[k]=a}
 
-const TXE={};{const mk=(k,f)=>{const t=TXI[k],m=new Uint8Array(TT*TT);for(let i=0;i<TT*TT;i++)m[i]=f(t[i*3],t[i*3+1],t[i*3+2],i%TT,i/TT|0)?1:0;TXE[k]=m};
+const TXE={};{const mk=(k,f)=>{const t=TXI[k],m=new Uint8Array(TT*TT);for(let i=0;i<TT*TT;i++)m[i]=f(t[i*3],t[i*3+1],t[i*3+2],(i%TT)*64/TT|0,(i/TT|0)*64/TT|0)?1:0;TXE[k]=m};
   mk('V',(r,g,b)=>b>150&&b>r+30);mk('X',(r,g,b,x,y)=>y>=2&&y<11&&x>=16&&x<48);mk('G',(r,g,b)=>g>190&&r<90||r>210&&g<70);mk('M',(r,g,b)=>g>120&&r<90||r>190&&g<60);mk('S',(r,g,b,x,y)=>y>20&&r>200&&g>60&&b<120)}
 /* ---------- sprites ---------- */
 const SPW=32,SPH=48;
@@ -339,7 +339,7 @@ function wallTex(c,mx,my,side,stx,sty){WE=null;const e=EMV[c];if(e>0){WE=TXE[c];
 /* particles: steam / smoke at the stove, sparks at the generator, dust in the flashlight */
 let FX=[],FXT=0;
 function fxTick(){const now=performance.now(),dt=Math.min(.05,FXT?(now-FXT)/1000:0);FXT=now;if(!dt)return;const cap=Q===0?14:Q===1?30:48;
-  const s=G.stove;if(s&&G.power&&FX.length<cap){const burnt=s.t>s.need+9*60,ready=s.t>=s.need;if(Math.random()<dt*(burnt?22:ready?7:12))FX.push({x:7.2+Math.random()*1.6,y:2.04,z:.64,vx:(Math.random()-.5)*.08,vy:.05+Math.random()*.05,vz:.22+Math.random()*.12,l:0,L:1.6+Math.random(),t:burnt?1:0,sz:.05})}
+  for(const[s,sx_]of[[G.stove,7.2],[G.stove2,8.1]])if(s&&G.power&&FX.length<cap){const burnt=s.t>s.need+9*60,ready=s.t>=s.need;if(Math.random()<dt*(burnt?22:ready?7:12))FX.push({x:sx_+Math.random()*.75,y:2.04,z:.64,vx:(Math.random()-.5)*.08,vy:.05+Math.random()*.05,vz:.22+Math.random()*.12,l:0,L:1.6+Math.random(),t:burnt?1:0,sz:.05})}
   if(!G.power&&G.st.night&&FX.length<cap&&Math.random()<dt*3){const n=3+Math.random()*4|0;for(let i=0;i<n;i++)FX.push({x:23.96,y:1.25+Math.random()*.5,z:.5+Math.random()*.1,vx:-.4-Math.random()*.8,vy:(Math.random()-.5)*.9,vz:.2+Math.random()*.8,l:0,L:.35+Math.random()*.35,t:2,sz:.012})}
   if(P.flash&&Q>=1){let n=0;for(const p of FX)if(p.t===3)n++;if(n<(Q===2?36:22)){const a=P.a+(Math.random()-.5)*.6,d=.6+Math.random()*2.6;FX.push({x:P.x+Math.cos(a)*d,y:P.y+Math.sin(a)*d,z:.2+Math.random()*.7,vx:(Math.random()-.5)*.04,vy:(Math.random()-.5)*.04,vz:(Math.random()-.5)*.03,l:0,L:3+Math.random()*3,t:3,sz:.008})}}
   for(const p of FX){p.l+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;if(p.t===2)p.vz-=2.2*dt;if(p.t<2)p.sz+=dt*.05}
@@ -445,7 +445,7 @@ function netSnap(){const g=G;if(!g)return;const sp=g.sprites.map(s=>{const o={x:
   let dr='';for(const k in DOORS)dr+=DOORS[k].open?'1':DOORS[k].lock?'2':'0';
   const q=PL[0];const m=g.mon?{x:+g.mon.x.toFixed(2),y:+g.mon.y.toFixed(2),h:g.mon.hide>0?1:0,hl:g.mon.hl,hm:g.mon.hm}:null;
   NET.send({t:'s',p:[+q.x.toFixed(2),+q.y.toFixed(2),+q.a.toFixed(2),q.flash?1:0],h1:PL[1].hold,w1:PL[1].wpn||0,gn:[PL[0].gun|0,PL[1].gun|0],c:SV.coins,
-    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0})),plate:g.plate,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw},
+    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0})),plate:g.plate,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,stove2:g.stove2?{t:g.stove2.t,need:g.stove2.need,it:g.stove2.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw},
     m,dr,sp,sq:NET.sq.splice(0)})}
 function netApply(d){if(!G)return;Object.assign(G,d.g);const q=PL[0];q.x=d.p[0];q.y=d.p[1];q.a=d.p[2];q.flash=!!d.p[3];PL[1].hold=d.h1;PL[1].wpn=d.w1;if(d.gn){PL[0].gun=d.gn[0];PL[1].gun=d.gn[1]}NET.hc=d.c;
   if(d.m){if(!G.mon)G.mon={x:0,y:0,hide:0,path:[]};G.mon.x=d.m.x;G.mon.y=d.m.y;G.mon.hide=d.m.h?1:0;G.mon.hl=d.m.hl;G.mon.hm=d.m.hm}else G.mon=null;
@@ -529,11 +529,12 @@ const tend=e=>{for(const t of e.changedTouches){if(t.identifier===JOY.id){JOY.id
 tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
 
 /* ---------- interaction ---------- */
-function facing(){// tile in front within 1.5
-  const dx=Math.cos(P.a),dy=Math.sin(P.a);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
-function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}return best}
+function facing(){const r=facing0(P.a);if(r)return r;return facing0(P.a+.28)||facing0(P.a-.28)}
+function facing0(A){// tile in front within 1.5
+  const dx=Math.cos(A),dy=Math.sin(A);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
 function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='cam')return'📹 شوف الكاميرات';if(s&&s.k==='blood')return'🧽 نظّف الدم'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
-  const f=facing();if(!f)return'';const st=G.stove;
+  const f=facing();if(!f)return'';const st=f.x>=8?G.stove2:G.stove;
   switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/'+cutNeed()+')':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
    case'S':return st?(st.t>=st.need?'🔥 خذ '+iname(st.it):'🔥 يطبخ…'):(P.hold?(COOK.has(P.hold.i)&&!P.hold.cook?'🔥 حط على النار':'🔥 ما ينطبخ'):'🔥 الفرن');
    case'P':return P.hold&&P.hold.i==='plate'?'🍽️ وده للزبون':!P.hold&&G.plateReady?'🍽️ خذ الصحن الجاهز':P.hold?'🍽️ حط في الصحن':'🍽️ الصحن: '+(G.plate.length?G.plate.map(iname).join(' + '):'فاضي');
@@ -558,9 +559,9 @@ function interact(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='gu
   const f=facing();if(!f)return;
   if(f.c==='F'){if(P.hold){if(P.hold.i==='jar'||P.hold.i==='plate'){msg('هذا ما يدخل الثلاجة');return}P.hold=null;SFX.door();return}if(!ACTOR)openFridge();return}
   if(f.c==='C'){if(!P.hold)return msg('خذ شي من الثلاجة أول');if(!CUT.has(P.hold.i)||P.hold.cut)return msg('هذا ما يحتاج تقطيع'),SFX.bad();if(G.cutIt!==P.hold){G.cutIt=P.hold;G.cutN=0}G.cutN++;SFX.chop();G.shake=2;if(G.cutN>=cutNeed()){P.hold.cut=1;G.cutN=0;msg('🔪 '+iname(P.hold));if(G.st.night&&Math.random()<.25)setTimeout(()=>{SFX.whisper();msg('…سمعت أحد يهمس باسمك',150)},600)}return}
-  if(f.c==='S'){if(!G.power)return msg('⚡ الكهرباء طافية… الفرن ما يشتغل'),SFX.bad();const st=G.stove;
-    if(st){if(st.t>=st.need){if(P.hold)return msg('يدك مليانة');P.hold=st.it;if(st.t>st.need+9*60){P.hold.burnt=1}else P.hold.cook=1;G.stove=null;SFX.pick();msg(iname(P.hold))}else msg('لسا يطبخ…');return}
-    if(!P.hold)return msg('خذ شي يتطبخ');if(!COOK.has(P.hold.i)||P.hold.cook)return msg('هذا ما ينطبخ'),SFX.bad();G.stove={it:P.hold,t:0,need:(4-SV.up.stove*.6)*60};P.hold=null;SFX.sizzle();return}
+  if(f.c==='S'){if(!G.power)return msg('⚡ الكهرباء طافية… الفرن ما يشتغل'),SFX.bad();const sk=f.x>=8?'stove2':'stove',st=G[sk];
+    if(st){if(st.t>=st.need){if(P.hold)return msg('يدك مليانة');P.hold=st.it;if(st.t>st.need+9*60){P.hold.burnt=1}else P.hold.cook=1;G[sk]=null;SFX.pick();msg(iname(P.hold))}else msg('لسا يطبخ…');return}
+    if(!P.hold)return msg('خذ شي يتطبخ');if(!COOK.has(P.hold.i)||P.hold.cook)return msg('هذا ما ينطبخ'),SFX.bad();G[sk]={it:P.hold,t:0,need:(4-SV.up.stove*.6)*60};P.hold=null;SFX.sizzle();if(!G.stv2T&&!G[sk==='stove'?'stove2':'stove']){G.stv2T=1;msg('🔥🔥 عندك فرنين! تقدر تطبخ شيين بنفس الوقت',200)}return}
   if(f.c==='P'){if(!P.hold){if(G.plateReady){P.hold={i:'plate',d:G.plateReady.d,items:G.plate,cut:0,cook:0};G.plate=[];G.plateReady=null;SFX.pick();msg('🍽️ أخذت الصحن! وده للزبون في الصالة واضغط ✋ عنده',220)}return}
     if(P.hold.i==='plate')return msg('🍽️ الصحن جاهز… وده للزبون في الصالة!');if(G.plateReady){SFX.bad();return msg('🍽️ فيه صحن جاهز على الكاونتر… خذه ووده للزبون أول')}
     const o=G.orders.filter(o=>!o.s7).find(o=>{const need=DISH[o.d].c;const have=G.plate.concat([P.hold]);return have.every(h=>need.some(n=>n.i===h.i&&!!n.cut===!!h.cut&&!!n.cook===!!h.cook&&!h.burnt))&&have.length<=need.length})||null;const o7=G.orders.find(o=>o.s7);
@@ -740,7 +741,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=7,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=8,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -822,7 +823,7 @@ function update(dt){const st=G.st;G.t+=dt;if(mode==='play'){movePlayer(dt);jsChe
   if(!solid(Math.floor(P.x),Math.floor(ny+Math.sign(ny-P.y)*r))&&!solid(Math.floor(P.x+r),Math.floor(ny))&&!solid(Math.floor(P.x-r),Math.floor(ny)))P.y=ny;
   }
   // stove
-  if(G.stove&&G.power){const s=G.stove;s.t++;if(s.t===Math.round(s.need))SFX.ding();if(s.t%50===0&&s.t<s.need)SFX.sizzle();if(s.t===Math.round(s.need+9*60)){msg('🔥 الأكل احترق!');nz(.6,600,.5,.15)}}
+  for(const sk_ of ['stove','stove2'])if(G[sk_]&&G.power){const s=G[sk_];s.t++;if(s.t===Math.round(s.need))SFX.ding();if(s.t%50===0&&s.t<s.need)SFX.sizzle();if(s.t===Math.round(s.need+9*60)){msg('🔥 الأكل احترق!');nz(.6,600,.5,.15)}}
   // orders
   const realOrders=G.orders.filter(o=>!o.s7);
   if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&!G.sprites.some(s=>s.k==='blood')&&realOrders.length<2&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
@@ -927,7 +928,7 @@ function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P
   if(!FTG)ftGrid();const sh=G.shake>0?(Math.random()-.5)*G.shake:0;const hor=h2+Math.round(sh*H/225);
   const amb=G.amb,kf=st.night?.2:.06,fl=P.flash,night=st.night,lampOn=G.power&&amb>.2,pool=lampOn?(night?.6:.25):0,CL=TXI.cl,LP=TXI.lp;
   const rfr=G.rf&&G.rf.t>0&&RID&&(G.t*3|0)%3!==0?G.rf.r:-1;const fogR=night?7:0,fogG=night?8:0,fogB=night?14:0;
-  fxTick();EMV.V=night?.55:1.1;EMV.X=night&&Math.random()<.07?.2:1;EMV.G=1;EMV.M=G.power?.95:0;EMV.S=G.stove&&G.power?1.1:0;const WL=WINL,wlR=night?30:0,wlG=night?52:0,wlB=night?115:0;
+  fxTick();EMV.V=night?.55:1.1;EMV.X=night&&Math.random()<.07?.2:1;EMV.G=1;EMV.M=G.power?.95:0;EMV.S=(G.stove||G.stove2)&&G.power?1.1:0;const WL=WINL,wlR=night?30:0,wlG=night?52:0,wlB=night?115:0;
   // floor & ceiling
   const r0x=ca-plx,r0y=sa-ply,r1x=ca+plx,r1y=sa+ply;wallSpan(W,H,hor,ca,sa,plx,ply);const WT_=WT,WB_=WB;
   for(let y=0;y<H;y++){const isF=y>hor;const p=isF?y-hor:hor-y;if(p===0)continue;const rd=(.5*H)/p;const stx=rd*(r1x-r0x)/W,sty=rd*(r1y-r0y)/W;let fx=P.x+rd*r0x,fy=P.y+rd*r0y;const row=y*W;
@@ -948,15 +949,15 @@ function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P
     if(pool){const hx=side===0?mx+(rx<0?1:0):P.x+pd*rx,hy=side===1?my+(ry<0?1:0):P.y+pd*ry;const lxp=Math.round((hx-1.5)/3)*3+1.5,lyp=Math.round((hy-1.5)/3)*3+1.5,dd=(hx-lxp)**2+(hy-lyp)**2;if(dd<4)base+=pool*.6*(1-dd/4)}
     const fla=fl?1.35/(1+pd*pd*.07):0;const ys=Math.max(0,ds),ye=Math.min(H-1,de);const step=TT/lh;let tp=(ys-ds)*step;
     for(let y=ys;y<=ye;y++,tp+=step){const ty=Math.min(TT-1,tp|0),o=(ty*TT+tx)*3;let v=base+BAY[(y&3)*4+(x&3)];if(fla)v+=FLM[y*W+x]*fla;
-      const e=ty<TT-1-ty?ty:TT-1-ty;if(e<9)v*=.62+e*.042;v*=sd;if(E&&E[ty*TT+tx]&&v<EV)v=EV;if(v>1.2)v=1.2;const fo=v<1?1-v:0;
+      const e=ty<TT-1-ty?ty:TT-1-ty;if(e<18)v*=.62+e*.021;v*=sd;if(E&&E[ty*TT+tx]&&v<EV)v=EV;if(v>1.2)v=1.2;const fo=v<1?1-v:0;
       pix[y*W+x]=pk(T[o]*v+fogR*fo,T[o+1]*v+fogG*fo,T[o+2]*v+fogB*fo)}}
   // sprites
   const sl=[];for(const s of G.sprites)sl.push(s);if(G.mon&&!(G.mon.hide>0))sl.push({x:G.mon.x,y:G.mon.y,s:'mon',big:1.15});if(NET.inGame){const o=P===PL[0]?PL[1]:PL[0];if(!o.hid)sl.push({x:o.x,y:o.y,s:'chef'})}
   for(const d of DECO)sl.push(d);if(G.plate.length){const L=G.plateReady&&DISH[G.plateReady.d]?[DISH[G.plateReady.d].e]:G.plate.slice(0,3).map(iemo);sl.push({x:4.5,y:8.9,_sp:dishSpr(L)})}
   for(const ic of ICONS){const dd=(ic.x-P.x)**2+(ic.y-P.y)**2;if(dd>64||dd<2.6)continue;let L=[STI[ic.c]],col;
-    if(ic.c==='S'&&G.stove){const s=G.stove;L=[iemo(s.it),s.t>s.need+9*60?'💀':s.t>=s.need?'✅':'⏳'];col=s.t>s.need+9*60?'#f44':s.t>=s.need?'#6f6':'#fa6'}
+    if(ic.c==='S'&&(ic.x>8?G.stove2:G.stove)){const s=ic.x>8?G.stove2:G.stove;L=[iemo(s.it),s.t>s.need+9*60?'💀':s.t>=s.need?'✅':'⏳'];col=s.t>s.need+9*60?'#f44':s.t>=s.need?'#6f6':'#fa6'}
     if(ic.c==='P'&&G.plate.length){L=['🍽️'].concat(G.plate.slice(0,2).map(iemo));col='#9fd'}
-    if(ic.c==='G'&&!G.power)col='#f44';if(ic.c==='S'&&!G.power&&!G.stove)col='#f44';
+    if(ic.c==='G'&&!G.power)col='#f44';if(ic.c==='S'&&!G.power)col='#f44';
     sl.push({x:ic.x,y:ic.y,_sp:emoSpr(L,col),ic:1})}
   for(const s of sl)s._d=(s.x-P.x)**2+(s.y-P.y)**2;sl.sort((a,b)=>b._d-a._d);
   const inv=1/(plx*sa-ca*ply);
@@ -1003,7 +1004,7 @@ let HVG=null,HVK='';function hud(){const W=VW,H=VH,st=G.st;ctx.direction='rtl';c
     if(P.hold.i==='plate'&&DISH[P.hold.d]){ctx.font=Math.round(sz*.46)+'px sans-serif';ctx.fillText(DISH[P.hold.d].e,hx+sz*.5,hy+sz*.36)}
     ctx.font=Math.round(sz*.3)+'px sans-serif';let bx=hx+sz*.95;if(P.hold.cut){ctx.fillText('🔪',bx,hy+sz*.1);bx-=sz*.3}if(P.hold.cook&&!P.hold.burnt)ctx.fillText('🔥',bx,hy+sz*.1);if(P.hold.burnt)ctx.fillText('💀',bx,hy+sz*.1);ctx.restore()}
   ctx.textAlign='center';ctx.font='bold 16px sans-serif';if(P.hold){ctx.fillStyle='#000a';const t='بيدك: '+iname(P.hold);const w=ctx.measureText(t).width+20;ctx.fillRect(W/2-w/2,H-110,w,26);ctx.fillStyle='#fff';ctx.fillText(t,W/2,H-91)}
-  if(G.stove){const s=G.stove;ctx.font='13px sans-serif';ctx.fillStyle=s.t>s.need+9*60?'#f44':s.t>=s.need?'#7f7':'#fa6';ctx.fillText('🔥 الفرن: '+iname(s.it)+(s.t>=s.need?(s.t>s.need+9*60?' — احترق!':' — جاهز!'):' — '+Math.ceil((s.need-s.t)/60)+'ث'),W/2,H-120)}
+  [G.stove,G.stove2].filter(Boolean).forEach((s,k)=>{ctx.font='13px sans-serif';ctx.fillStyle=s.t>s.need+9*60?'#f44':s.t>=s.need?'#7f7':'#fa6';ctx.fillText('🔥 الفرن '+(k+1)+': '+iname(s.it)+(s.t>=s.need?(s.t>s.need+9*60?' — احترق!':' — جاهز!'):' — '+Math.ceil((s.need-s.t)/60)+'ث'),W/2,H-120-k*17)})
   {const ta=$('tA');if(ta){const v=(P.wpn>0||P.gun>0)&&mode==='play'?'':'none';if(ta.style.display!==v)ta.style.display=v;const tx=P.gun>0?'🔫':'🍳';if(ta.textContent!==tx)ta.textContent=tx}
    if(P.wpn>0){const sz=Math.min(W,H)*.2,sw=G.swT>0?(G.swT-=1/60,G.swT/.3):0;ctx.save();ctx.translate((MOB?250:sz*1.2),H-sz*.3);ctx.rotate(-.5-sw*1.4);ctx.font=Math.round(sz*.85)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('🍳',0,-sz*.4);ctx.restore();
      ctx.font='bold 13px sans-serif';ctx.fillStyle='#fc6';ctx.textAlign='left';ctx.fillText('🍳 '+'▮'.repeat(P.wpn)+(MOB?'':'  (R)')+(G.mon&&G.mon.hm?'   👹 '+G.mon.hl+'/'+G.mon.hm:''),14,H-(MOB?16:40));ctx.textAlign='center'}}
@@ -1039,7 +1040,7 @@ function startStage(i){$('menu').classList.remove('on');$('netP').classList.remo
 function menu(){if(NET.role==='host'&&NET.inGame)NET.send({t:'menu'});mode='menu';$('scr').classList.remove('on');$('pick').classList.remove('on');G=null;showTouch(false);droneSet(.03,.8);const m=$('menu');const ec=Object.keys(SV.end).length;
   let h=uiMenuHtml();
   m.innerHTML=h;m.classList.add('on');uiMenuWire();
-  $('mQ').onclick=()=>{const o=['a',2,1,0],i=(o.indexOf(SV.q)+1)%4;SV.q=o[i];setQ(SV.q==='a'?(MOB?1:2):SV.q);persist();menu()};
+  $('mQ').onclick=()=>{const o=['a',2,1,0],i=(o.indexOf(SV.q)+1)%4;SV.q=o[i];setQ(SV.q==="a"?2:SV.q);persist();menu()};
   $('mC').onclick=()=>{au();startStage(Math.min(SV.st,STAGES.length-1))};$('mN').onclick=()=>{au();netPanel()};
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{au();startStage(+b.dataset.st)});
   $('mR').onclick=()=>{if(confirm('أكيد تبي تمسح التقدم كله؟')){SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0,set:SV.set,tut:SV.tut,q:SV.q,stars:[]};ensUsual();persist();menu()}}}
@@ -1078,7 +1079,7 @@ function gpTutStep(){const o=G.orders.find(o=>!o.s7);if(!o)return{t:'⏳ است�
   if(P.hold){const n=need.find(n=>n.i===P.hold.i);if(!n||P.hold.burnt)return{t:'🗑️ هذا مو مطلوب… ارميه بالزبالة',st:'B'};
     if(n.cut&&!P.hold.cut)return{t:'🔪 روح للوح التقطيع واضغط ✋ '+cutNeed()+' مرات',st:'C'};
     if(n.cook&&!P.hold.cook)return{t:'🔥 حطه على الفرن عشان ينطبخ',st:'S'};return{t:'🍽️ حطه في الصحن على الكاونتر',st:'P'}}
-  const s=G.stove;let rem=need;if(s){const k=need.findIndex(n=>n.i===s.it.i);if(k>=0)rem=need.filter((_,j)=>j!==k)}
+  const s=G.stove&&G.stove2?(G.stove.t-G.stove.need>G.stove2.t-G.stove2.need?G.stove:G.stove2):G.stove||G.stove2;let rem=need;if(s){const k=need.findIndex(n=>n.i===s.it.i);if(k>=0)rem=need.filter((_,j)=>j!==k)}
   if(rem.length)return{t:'🧊 روح للثلاجة وخذ: '+ING[rem[0].i]+(rem[0].cut?' (يبيله تقطيع)':'')+(rem[0].cook?' (يبيله طبخ)':''),st:'F'};
   if(s)return s.t>=s.need?{t:'🔥 الأكل استوى! خذه من الفرن بسرعة قبل لا يحترق',st:'S'}:{t:'⏳ استنى الفرن يخلص…',st:'S'};
   return{t:'🍽️ رتّب الصحن على الكاونتر',st:'P'}}
@@ -1129,7 +1130,7 @@ function uiSetVal(k){const v=k==='q'?SV.q:SV.set[k];if(k==='q')return v==='a'?'�
 function uiSettings(){uiOpen(`<div class="uih">⚙️ الإعدادات</div>`+SETS.map(([k,n,o])=>`<div class="uir"><span>${n}</span><span class="uic">${o.length>2?`<button class="b sm d" data-sv="${k}" data-dir="-1">➖</button>`:''}<button class="b sm d uiv" data-sv="${k}" data-dir="0">${uiSetVal(k)}</button>${o.length>2?`<button class="b sm d" data-sv="${k}" data-dir="1">➕</button>`:''}</span></div>`).join('')+
   `<div class="sub" style="margin:6px">${MOB?'الإعدادات تنحفظ في جوالك':'الإعدادات تنحفظ في جهازك'}</div><button class="b g" data-ui="x">✔ تمام</button>`)}
 function uiSetStep(k,dir){const o=SETS.find(s=>s[0]===k)[2],cur=k==='q'?SV.q:SV.set[k];let i=o.indexOf(cur);if(i<0)i=o.indexOf(1);
-  i=o.length>2&&k!=='q'&&dir?Math.max(0,Math.min(o.length-1,i+dir)):(i+1)%o.length;if(k==='q'){SV.q=o[i];setQ(SV.q==='a'?(MOB?1:2):SV.q)}else SV.set[k]=o[i];
+  i=o.length>2&&k!=='q'&&dir?Math.max(0,Math.min(o.length-1,i+dir)):(i+1)%o.length;if(k==='q'){SV.q=o[i];setQ(SV.q==="a"?2:SV.q)}else SV.set[k]=o[i];
   persist();if(k==='vol'&&MG)MG.gain.value=.8*uiVol();if(k==='vib'&&SV.set.vib)uiBuzz();if(k==='bs'||k==='lh')uiLayout();if(k==='vol')tone(900,.06,'sine',.06);uiSettings()}
 function uiControls(){const R=[['✋','E / Space','تفاعل: خذ، حط، قطّع، اطبخ، قدّم الصحن، افتح وسكّر الأبواب'],['🔦','F','الكشاف: يبعد الوحش… بس البطارية تخلص'],['🚫','K','اطرد الزبون المزيّف (يطلع الزر لما تكون جنب زبون)'],
   ['🍳','R','اضرب بالمقلاة (يطلع لما تلقاها وتشيلها)'],['💡','H','تلميح لطلب «المعتاد» (−10💰)'],['🗺️','M','الخريطة الصغيرة: وين أنت'],['⏸','P / Esc','إيقاف مؤقت والإعدادات']];
