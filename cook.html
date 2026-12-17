@@ -94,7 +94,7 @@ const buf=document.createElement('canvas');const bctx=buf.getContext('2d');let i
 function setQ(q){Q=Math.max(0,Math.min(2,q));[RW,RH]=QS[Q];buf.width=RW;buf.height=RH;img=bctx.createImageData(RW,RH);pix=new Uint32Array(img.data.buffer);zb=new Float32Array(RW);
   FLM=new Float32Array(RW*RH);const cx=RW/2,cy=RH*.54,rr=RW*.26;for(let y=0;y<RH;y++)for(let x=0;x<RW;x++){const d=Math.hypot(x-cx,(y-cy)*1.15),t=d/rr;FLM[y*RW+x]=Math.max(0,1-t*t)**1.3+.12*Math.max(0,1-d/(RW*.55))}}
 let DPR=1,VW=0,VH=0;
-function fit(){DPR=Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
+function fit(){DPR=MOB?1:Math.min(2,devicePixelRatio||1);VW=innerWidth;VH=innerHeight;cv.width=VW*DPR;cv.height=VH*DPR}
 addEventListener('resize',fit);fit();
 
 /* ---------- save ---------- */
@@ -102,7 +102,7 @@ let SV;try{SV=JSON.parse(localStorage.getItem('mk_save'))}catch(e){}
 if(!SV)SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};
 const persist=()=>{try{localStorage.setItem('mk_save',JSON.stringify(SV))}catch(e){}};
 SV=Object.assign({st:0,coins:0,notes:[],s7:0,end:{},max:0},SV);SV.up=Object.assign({bat:0,stove:0,lock:0,cam:0,shoe:0},SV.up);if(!Array.isArray(SV.notes))SV.notes=[];if(!isFinite(SV.coins))SV.coins=0;
-if(SV.q==null)SV.q='a';setQ(SV.q==="a"?2:SV.q);
+if(SV.q==null)SV.q='a';setQ(SV.q==="a"?(MOB?1:2):SV.q);
 
 /* ---------- audio ---------- */
 let AC=null,MG=null,drone=null;
@@ -349,7 +349,7 @@ function fxDraw(W,H,hor,inv,ca,sa,plx,ply,amb,kf){for(const p of FX){const dx=p.
     let cr,cg,cb,al;if(p.t===0){const lv=Math.min(1,amb*Math.exp(-tY*kf)+.25);cr=cg=250*lv;cb=255*lv;al=.42*(1-f)}else if(p.t===1){cr=cg=cb=22;al=.72*(1-f*.8)}else if(p.t===2){cr=255;cg=200-f*120;cb=70;al=1}else{const lv=FLM[sy*W+sx];if(lv<.15)continue;cr=cg=235;cb=210;al=Math.min(.85,lv*.8)*Math.sin(f*Math.PI)}
     for(let y=Math.max(0,sy-r+1);y<Math.min(H,sy+r);y++)for(let x=Math.max(0,sx-r+1);x<Math.min(W,sx+r);x++){if(r>2&&(x-sx)*(x-sx)+(y-sy)*(y-sy)>r*r)continue;const i=y*W+x,c=pix[i];pix[i]=pk((c&255)*(1-al)+cr*al,((c>>8)&255)*(1-al)+cg*al,((c>>16)&255)*(1-al)+cb*al)}}}
 /* colour grading: warm day, cold blue night */
-function grade(){if(!G||Q<1)return;ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=G.st.night?'rgba(40,70,160,.45)':'rgba(255,190,110,.32)';ctx.fillRect(0,0,VW,VH);ctx.restore()}
+function grade(){if(!G||Q<1||MOB&&Q<2)return;ctx.save();ctx.globalCompositeOperation='soft-light';ctx.fillStyle=G.st.night?'rgba(40,70,160,.45)':'rgba(255,190,110,.32)';ctx.fillRect(0,0,VW,VH);ctx.restore()}
 const EMIS=new Set();
 const ESC={};function emoSpr(list,col){const k=list.join('')+(col||'');if(ESC[k])return ESC[k];const n=list.length,w=32,h=48;const c=document.createElement('canvas');c.width=w*4;c.height=h*4;const g=c.getContext('2d');g.scale(4,4);
   const bw=Math.min(31,8+n*9);g.fillStyle='rgba(10,10,16,.78)';g.beginPath();g.roundRect?g.roundRect(16-bw/2,1,bw,12,5):g.rect(16-bw/2,1,bw,12);g.fill();g.strokeStyle=col||'#ffd27a';g.lineWidth=.8;g.stroke();g.fillStyle='rgba(10,10,16,.78)';g.beginPath();g.moveTo(14,13);g.lineTo(18,13);g.lineTo(16,15.5);g.fill();
@@ -741,7 +741,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=8,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=9,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -976,7 +976,7 @@ function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P
 let VIG=null,VIGK='',GRN=null;
 function post(){grade();const W=VW,H=VH,k=W+'x'+H+(G&&G.st.night?'n':'d');if(VIGK!==k){VIGK=k;VIG=ctx.createRadialGradient(W/2,H*.52,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.56);const n=G&&G.st.night;VIG.addColorStop(0,'rgba(0,0,0,0)');VIG.addColorStop(1,n?'rgba(0,0,0,.72)':'rgba(0,0,0,.4)')}
   ctx.fillStyle=VIG;ctx.fillRect(0,0,W,H);
-  if(Q>=1){if(!GRN){GRN=[];for(let k=0;k<3;k++){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);GRN.push(ctx.createPattern(c,'repeat'))}}
+  if(Q>=(MOB?2:1)){if(!GRN){GRN=[];for(let k=0;k<3;k++){const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),d=g.createImageData(128,128);for(let i=0;i<d.data.length;i+=4){const v=Math.random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}g.putImageData(d,0,0);GRN.push(ctx.createPattern(c,'repeat'))}}
     ctx.save();ctx.globalAlpha=G&&G.st.night?.055:.03;ctx.globalCompositeOperation='overlay';ctx.fillStyle=GRN[Math.random()*3|0];ctx.translate(Math.random()*128|0,Math.random()*128|0);ctx.fillRect(-128,-128,W+256,H+256);ctx.restore()}
   if(G&&G.st.night&&!G.power){ctx.fillStyle='rgba(10,20,60,.12)';ctx.fillRect(0,0,W,H)}hzPost(W,H)}
 function drawCam(){const W=VW,H=VH;ctx.fillStyle='#020802';ctx.fillRect(0,0,W,H);const s=Math.min(W/(MW+2),(H-60)/(MH+2)),ox=(W-MW*s)/2,oy=40;
@@ -1030,7 +1030,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000
   if(mode==='dead'){drawDead();return}
   if(mode==='cam'){if(G.mon&&!NET.inGame)monUpdate(dt*.6);drawCam();return}
   render();ctx.imageSmoothingEnabled=false;ctx.drawImage(buf,0,0,VW,VH);post();hud();uiHud(dt);if(G.jsT>0)drawJS(dt);drawGunHUD();drawPop(dt);autoQ(dt)}
-let fEMA=1/60,fSlow=0;function autoQ(dt){if(SV.q!=='a'||mode!=='play')return;fEMA=fEMA*.95+dt*.05;if(fEMA>1/34){fSlow+=dt;if(fSlow>3&&Q>0){setQ(Q-1);fSlow=0;fEMA=1/60;msg('🎨 خففنا الجودة شوي عشان ما تعلق',150)}}else fSlow=Math.max(0,fSlow-dt)}
+let fEMA=1/60,fSlow=0;function autoQ(dt){if(SV.q!=='a'||mode!=='play')return;fEMA=fEMA*.95+dt*.05;if(fEMA>1/40){fSlow+=dt;if(fSlow>1.5&&Q>0){setQ(Q-1);fSlow=0;fEMA=1/60;msg('🎨 خففنا الجودة شوي عشان ما تعلق',150)}}else fSlow=Math.max(0,fSlow-dt)}
 function menuBg(t){uiMenuBg(t)}
 
 /* ---------- menus ---------- */
@@ -1040,7 +1040,7 @@ function startStage(i){$('menu').classList.remove('on');$('netP').classList.remo
 function menu(){if(NET.role==='host'&&NET.inGame)NET.send({t:'menu'});mode='menu';$('scr').classList.remove('on');$('pick').classList.remove('on');G=null;showTouch(false);droneSet(.03,.8);const m=$('menu');const ec=Object.keys(SV.end).length;
   let h=uiMenuHtml();
   m.innerHTML=h;m.classList.add('on');uiMenuWire();
-  $('mQ').onclick=()=>{const o=['a',2,1,0],i=(o.indexOf(SV.q)+1)%4;SV.q=o[i];setQ(SV.q==="a"?2:SV.q);persist();menu()};
+  $('mQ').onclick=()=>{const o=['a',2,1,0],i=(o.indexOf(SV.q)+1)%4;SV.q=o[i];setQ(SV.q==="a"?(MOB?1:2):SV.q);persist();menu()};
   $('mC').onclick=()=>{au();startStage(Math.min(SV.st,STAGES.length-1))};$('mN').onclick=()=>{au();netPanel()};
   m.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{au();startStage(+b.dataset.st)});
   $('mR').onclick=()=>{if(confirm('أكيد تبي تمسح التقدم كله؟')){SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0,set:SV.set,tut:SV.tut,q:SV.q,stars:[]};ensUsual();persist();menu()}}}
@@ -1131,7 +1131,7 @@ function uiSetVal(k){const v=k==='q'?SV.q:SV.set[k];if(k==='q')return v==='a'?'�
 function uiSettings(){uiOpen(`<div class="uih">⚙️ الإعدادات</div>`+SETS.map(([k,n,o])=>`<div class="uir"><span>${n}</span><span class="uic">${o.length>2?`<button class="b sm d" data-sv="${k}" data-dir="-1">➖</button>`:''}<button class="b sm d uiv" data-sv="${k}" data-dir="0">${uiSetVal(k)}</button>${o.length>2?`<button class="b sm d" data-sv="${k}" data-dir="1">➕</button>`:''}</span></div>`).join('')+
   `<div class="sub" style="margin:6px">${MOB?'الإعدادات تنحفظ في جوالك':'الإعدادات تنحفظ في جهازك'}</div><button class="b g" data-ui="x">✔ تمام</button>`)}
 function uiSetStep(k,dir){const o=SETS.find(s=>s[0]===k)[2],cur=k==='q'?SV.q:SV.set[k];let i=o.indexOf(cur);if(i<0)i=o.indexOf(1);
-  i=o.length>2&&k!=='q'&&dir?Math.max(0,Math.min(o.length-1,i+dir)):(i+1)%o.length;if(k==='q'){SV.q=o[i];setQ(SV.q==="a"?2:SV.q)}else SV.set[k]=o[i];
+  i=o.length>2&&k!=='q'&&dir?Math.max(0,Math.min(o.length-1,i+dir)):(i+1)%o.length;if(k==='q'){SV.q=o[i];setQ(SV.q==="a"?(MOB?1:2):SV.q)}else SV.set[k]=o[i];
   persist();if(k==='vol'&&MG)MG.gain.value=.8*uiVol();if(k==='vib'&&SV.set.vib)uiBuzz();if(k==='bs'||k==='lh')uiLayout();if(k==='vol')tone(900,.06,'sine',.06);uiSettings()}
 function uiControls(){const R=[['✋','E / Space','تفاعل: خذ، حط، قطّع، اطبخ، قدّم الصحن، افتح وسكّر الأبواب'],['🔦','F','الكشاف: يبعد الوحش… بس البطارية تخلص'],['🚫','K','اطرد الزبون المزيّف (يطلع الزر لما تكون جنب زبون)'],
   ['🍳','R','اضرب بالمقلاة (يطلع لما تلقاها وتشيلها)'],['💡','H','تلميح لطلب «المعتاد» (−10💰)'],['🗺️','M','الخريطة الصغيرة: وين أنت'],['⏸','P / Esc','إيقاف مؤقت والإعدادات']];
