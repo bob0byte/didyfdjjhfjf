@@ -445,7 +445,7 @@ function netSnap(){const g=G;if(!g)return;const sp=g.sprites.map(s=>{const o={x:
   let dr='';for(const k in DOORS)dr+=DOORS[k].open?'1':DOORS[k].lock?'2':'0';
   const q=PL[0];const m=g.mon?{x:+g.mon.x.toFixed(2),y:+g.mon.y.toFixed(2),h:g.mon.hide>0?1:0,hl:g.mon.hl,hm:g.mon.hm}:null;
   NET.send({t:'s',p:[+q.x.toFixed(2),+q.y.toFixed(2),+q.a.toFixed(2),q.flash?1:0],h1:PL[1].hold,w1:PL[1].wpn||0,gn:[PL[0].gun|0,PL[1].gun|0],bm:[PL[0].brm|0,PL[1].brm|0],c:SV.coins,
-    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0,crit:o.crit})),plate:g.plate,pl3:g.pl3,ps:g.ps,wash:g.wash,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,stove2:g.stove2?{t:g.stove2.t,need:g.stove2.need,it:g.stove2.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw,pol:g.pol||0,pops:g.pops,rushT:g.rushT||0,discoT:g.discoT||0,cmb:g.cmb},
+    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0,crit:o.crit})),plate:g.plate,pl3:g.pl3,earn:g.earn,ps:g.ps,wash:g.wash,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,stove2:g.stove2?{t:g.stove2.t,need:g.stove2.need,it:g.stove2.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw,pol:g.pol||0,pops:g.pops,rushT:g.rushT||0,discoT:g.discoT||0,cmb:g.cmb},
     m,dr,sp,sq:NET.sq.splice(0)})}
 function netApply(d){if(!G)return;Object.assign(G,d.g);const q=PL[0];q.x=d.p[0];q.y=d.p[1];q.a=d.p[2];q.flash=!!d.p[3];PL[1].hold=d.h1;PL[1].wpn=d.w1;if(d.gn){PL[0].gun=d.gn[0];PL[1].gun=d.gn[1]}if(d.bm){PL[0].brm=d.bm[0];PL[1].brm=d.bm[1]}NET.hc=d.c;
   if(d.m){if(!G.mon)G.mon={x:0,y:0,hide:0,path:[]};G.mon.x=d.m.x;G.mon.y=d.m.y;G.mon.hide=d.m.h?1:0;G.mon.hl=d.m.hl;G.mon.hm=d.m.hm}else G.mon=null;
@@ -478,7 +478,7 @@ function netData(d){if(!d||!d.t)return;NET.lt=performance.now();if(d.t==='k'){NE
   else if(d.t==='wait'){guestWait(d.h)}
   else if(d.t==='stage'){$('scr').classList.remove('on');$('pick').classList.remove('on');newStage(d.i);P=PL[1];Object.assign(PL[1],{x:6.5,y:5.5,a:-Math.PI/2,hold:null,flash:false,bat:100});mode='play';showTouch(true);if(G.st.night)setTimeout(()=>SFX.creak(),1500)}
   else if(d.t==='note'){if(!SV.notes.includes(d.id))SV.notes.push(d.id);persist();showNote(d.id)}
-  else if(d.t==='clear'){SV.coins+=Math.max(0,d.c|0);persist();guestWait('✅ خلّصتوا «'+(d.n||'المرحلة')+'»!\n💰 +'+Math.max(0,d.c|0)+' انضافت لك\n\n⏳ ننتظر صاحبك يكمّل…')}
+  else if(d.t==='clear'){SV.coins+=Math.max(0,d.c|0);persist();guestWait('✅ خلّصتوا «'+(d.n||'المرحلة')+'»!\n💰 +'+Math.max(0,d.c|0)+' انضافت لك'+(d.hs!=null?'\n🤝 قسمة الفلوس: أنت '+(d.c|0)+'💰 · صاحبك '+d.hs+'💰':'')+'\n\n⏳ ننتظر صاحبك يكمّل…')}
   else if(d.t==='sum'){gpShowSum(d,1)}
   else if(d.t==='dead'){if(G){G.dead=false;caught()}}
   else if(d.t==='end'){ending(d.k)}
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=5,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=7,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -831,7 +831,7 @@ function update(dt){const st=G.st;G.t+=dt;if(mode==='play'){movePlayer(dt);jsChe
   for(const sk_ of ['stove','stove2'])if(G[sk_]&&G.power){const s=G[sk_];s.t++;if(s.t===Math.round(s.need))SFX.ding();if(s.t%50===0&&s.t<s.need)SFX.sizzle();if(s.t===Math.round(s.need+9*60)){msg('🔥 الأكل احترق!');nz(.6,600,.5,.15)}}
   // orders
   const realOrders=G.orders.filter(o=>!o.s7);
-  if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&!G.sprites.some(s=>s.k==='blood')&&realOrders.length<(st.maxO||2)&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
+  if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&!G.sprites.some(s=>s.k==='blood')&&realOrders.length<(st.maxO||2)+(window.RXO?RXO():0)&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
     const used=new Set(G.orders.map(o=>o.seat));if(window.SEATB)SEATB(used);const seats=[0,1,2,3].filter(s=>!used.has(s));if(seats.length){const seat=seats[Math.random()*seats.length|0];
       const here=new Set(G.orders.filter(o=>o.reg!=null).map(o=>o.reg));const regs=[0,1,2].filter(r=>!here.has(r));
       if(regs.length&&Math.random()<(st.night?.6:.55)){const r=regs[Math.random()*regs.length|0],R_=REG[r],fake=st.night&&Math.random()<.32+G.i*.03;const d=SV.usual[r];
@@ -899,7 +899,7 @@ function monUpdate(dt){const m=G.mon;if(hzPre(m,dt))return;let PS=(NET.inGame?PL
 function caught(who){if(G.dead)return;G.dead=true;$('pick').classList.remove('on');const g0=G;if(NET.role==='host'&&NET.inGame)NET.send({t:'dead',who:who||0});mode='dead';showTouch(false);SFX.scream();document.exitPointerLock&&document.exitPointerLock();G.deadT=0;
   setTimeout(()=>{if(G!==g0||mode!=='dead')return;const s=$('scr');s.innerHTML=`<h1>💀 مسكك!</h1><div class="txt">الشي اللي يمشي بالليل لقاك.\nنصيحة: سكّر الأبواب، راقب الكاميرات، ووجّه الكشاف 🔦 عليه لما يقرّب.</div><button class="b g" id="dA">🔄 حاول مرة ثانية</button><button class="b d" id="dM">🏠 القائمة</button>`;s.classList.add('on');
     $('dA').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;startStage(G.i)};$('dM').onclick=()=>{s.classList.remove('on');SV.coins=G.coins0;persist();if(NET.role==='guest'&&NET.inGame)netLeave();else menu()};if(NET.role==='guest'){$('dA').style.display='none';s.insertAdjacentHTML('beforeend','<div class="sub">⏳ صاحبك (صاحب الغرفة) يقرر يعيد المرحلة</div>')}},1600)}
-function stageClear(g){if(g&&g!==G)return;if(G&&!G.dead&&(mode==='pause'||mode==='scr')){setTimeout(stageClear,400,G);return}if(mode!=='play'&&mode!=='cam'&&mode!=='pick')return;$('pick').classList.remove('on');if(NET.role==='host'&&NET.inGame)NET.send({t:'clear',c:SV.coins-G.coins0,n:G.st.n,sv:G.served});mode='scr';showTouch(false);document.exitPointerLock&&document.exitPointerLock();const n=G.i+1;SV.st=Math.max(SV.st,n);SV.max=Math.max(SV.max,n);persist();uiStars();droneSet(.01,1);
+function stageClear(g){if(g&&g!==G)return;if(G&&!G.dead&&(mode==='pause'||mode==='scr')){setTimeout(stageClear,400,G);return}if(mode!=='play'&&mode!=='cam'&&mode!=='pick')return;$('pick').classList.remove('on');if(NET.role==='host'&&NET.inGame)NET.send({t:'clear',c:G.split?G.split[1]:SV.coins-G.coins0,hs:G.split?G.split[0]:null,n:G.st.n,sv:G.served});mode='scr';showTouch(false);document.exitPointerLock&&document.exitPointerLock();const n=G.i+1;SV.st=Math.max(SV.st,n);SV.max=Math.max(SV.max,n);persist();uiStars();droneSet(.01,1);
   const s=$('scr');s.innerHTML=`<h1 style="color:#ffd27a;text-shadow:0 0 14px #f80">☀️ طلع الصبح</h1><div class="txt">خلّصت «${G.st.n}» · قدّمت ${G.served} طلب · 💰 ${SV.coins}</div><div class="sub">النهار: وقت تشتري أدوات وتطوّر المطعم</div><div class="shop" id="shp"></div><button class="b g" id="nx">🌙 الليلة الجاية ▶</button><button class="b d" id="hm">🏠 القائمة</button>`;s.classList.add('on');
   renderShop();$('nx').onclick=()=>{s.classList.remove('on');startStage(n)};$('hm').onclick=()=>{s.classList.remove('on');menu()};SFX.ding()}
 function renderShop(){const el=$('shp');if(!el)return;el.innerHTML=UPG.map(([k,n,d,pr])=>{const l=SV.up[k]||0;return `<div class="sh"><b>${n}</b><small>${d} · مستوى ${l}/3</small>${l>=3?'<em>✔ أعلى مستوى</em>':`<button class="b sm ${SV.coins>=pr[l]?'g':'d'}" data-up="${k}">${pr[l]} 💰</button>`}</div>`}).join('')+`<div style="width:100%">💰 ${SV.coins}</div>`;
@@ -2338,6 +2338,86 @@ SHADOWED.add('crazy1');SHADOWED.add('crazy2');SHADOWED.add('crazy3');if(window.P
 const CRZ_LOOK=[['crazy','🤪 المجنون أبو شعر أحمر'],['crazy1','🤡 المهرّج المجنون'],['crazy2','😎 البانك المجنون'],['crazy3','😵‍💫 أبو عيون دوّارة']];
 {const _u=update;update=function(dt){const had=G&&G.sprites.some(s=>s.k==='crazy');_u.apply(this,arguments);if(!G||had||NET.role==='guest')return;const s=G.sprites.find(s=>s.k==='crazy');if(!s||s.lk)return;
   const L=CRZ_LOOK[Math.random()*CRZ_LOOK.length|0];s.s=L[0];s.lk=1;msg('🚨 '+L[1]+' دخل المطعم! بيضرب الزباين ويخرّب… اطرده (E ×3) — وما بيجي أحد لين تطرده!',340)}}
+
+
+// ---- v17g: 🏠 restaurant upgrades in the shop: level, wall colour, floor, decorations → more customers + bigger tips
+SV.rs=Object.assign({lv:0,wall:'w0',floor:'f0',own:{w0:1,f0:1},dec:{}},SV.rs||{});
+const RS_LV=[150,300,500,800];
+const RS_WALL=[['w0','🪵 خشب (الأصلي)',null],['w1','🌿 نعناعي','#4fae8a'],['w2','🩵 سماوي','#5aa8e8'],['w3','🩷 وردي','#e88ab8'],['w4','💜 بنفسجي','#9a6ad8'],['w5','💛 ذهبي','#e8c050'],['w6','🤍 أبيض','#e8e4dc']];
+const RS_FLOOR=[['f0','🪵 خشب (الأصلي)'],['f1','♟️ أبيض وأسود'],['f2','🟥 سجاد أحمر'],['f3','🟦 بلاط أزرق'],['f4','🟩 عشب صناعي']];
+const RS_DEC=[['pic','🖼️ لوحات حلوة',90],['flw','💐 ورود على الطاولات',70],['lamp','💡 ثريات فوق الطاولات',120],['fish','🐠 حوض سمك',150],['tv','📺 تلفزيون',180],['rug','🟫 سجادة كبيرة',80],['bal','🎈 بالونات',50]];
+const RS_WP=40,RS_FP=60;
+function rsA(){const r=SV.rs;return r.lv*3+Object.keys(r.dec).length+(r.wall!=='w0'?1:0)+(r.floor!=='f0'?1:0)}
+window.RXO=function(){const l=SV.rs.lv;return (l>=2?1:0)+(l>=4?1:0)};
+// --- textures: recolour hall walls, swap hall floor
+const RS_O={W:TXI.W.slice(),V:TXI.V.slice(),hw:TXI.hw.slice()};
+function rsTexA(fn){const d=mkTex(fn,8),a=new Uint8Array(TT*TT*3);for(let i=0;i<TT*TT;i++){a[i*3]=d[i*4];a[i*3+1]=d[i*4+1];a[i*3+2]=d[i*4+2]}return a}
+const RS_FT={f1:()=>rsTexA(g=>{for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)&1?'#202024':'#ecebe6';g.fillRect(x*8,y*8,8,8)}}),
+  f2:()=>rsTexA(g=>{g.fillStyle='#a8202a';g.fillRect(0,0,TS,TS);g.fillStyle='#c83038';g.fillRect(2,2,28,28);g.strokeStyle='#e8b84a';g.lineWidth=1;g.strokeRect(4,4,24,24);g.fillStyle='#e8b84a';g.fillRect(15,10,2,12);g.fillRect(10,15,12,2)}),
+  f3:()=>rsTexA(g=>{g.fillStyle='#2a6ab8';g.fillRect(0,0,TS,TS);g.fillStyle='#4a8ad8';g.fillRect(1,1,14,14);g.fillRect(17,17,14,14);g.fillStyle='#8ac0f0';g.fillRect(17,1,14,14);g.fillRect(1,17,14,14);g.fillStyle='#1a4a88';g.fillRect(0,15,TS,2);g.fillRect(15,0,2,TS)}),
+  f4:()=>rsTexA(g=>{g.fillStyle='#3a9a3a';g.fillRect(0,0,TS,TS);for(let i=0;i<120;i++){g.fillStyle=i%2?'#4ab84a':'#2a7a2a';g.fillRect(Math.random()*TS,Math.random()*TS,1,2+Math.random()*2)}})};
+const RS_FC={};
+function rsTint(src,dst,hex,skipBlue){const R=parseInt(hex.slice(1,3),16),G_=parseInt(hex.slice(3,5),16),B=parseInt(hex.slice(5,7),16);
+  for(let i=0;i<dst.length;i+=3){const r=src[i],g=src[i+1],b=src[i+2];if(skipBlue&&(b>r+10||(r>200&&g>200)||(r<60&&g<45&&b<35&&false))){dst[i]=r;dst[i+1]=g;dst[i+2]=b;continue}
+    const l=(r*.5+g*.35+b*.15)/95;dst[i]=Math.min(255,R*l);dst[i+1]=Math.min(255,G_*l);dst[i+2]=Math.min(255,B*l)}}
+function rsApply(){const r=SV.rs;const w=RS_WALL.find(x=>x[0]===r.wall);
+  if(!w||!w[2]){TXI.W.set(RS_O.W);TXI.V.set(RS_O.V)}else{rsTint(RS_O.W,TXI.W,w[2]);rsTint(RS_O.V,TXI.V,w[2],1)}
+  if(r.floor==='f0'||!RS_FT[r.floor])TXI.hw.set(RS_O.hw);else{if(!RS_FC[r.floor])RS_FC[r.floor]=RS_FT[r.floor]();TXI.hw.set(RS_FC[r.floor])}
+  DECO=DECO.filter(d=>!d.rx);const a=(x,y,s)=>DECO.push({x,y,s,k:'deco',rx:1}),T=[[2.5,11.5],[6,11.5],[2.5,14.5],[6,14.5]];
+  if(r.dec.pic){a(8.7,11.2,'rpic1');a(8.7,15.6,'rpic2');a(1.3,11.0,'rpic2')}
+  if(r.dec.flw)T.forEach(([x,y])=>a(x+.18,y+.08,'rflw'));
+  if(r.dec.lamp)T.forEach(([x,y])=>a(x,y,'rlamp'));
+  if(r.dec.fish)a(1.32,13.5,'rfish');if(r.dec.tv)a(4.2,16.66,'rtv');if(r.dec.rug)a(4.3,13.1,'rrug');
+  if(r.dec.bal){a(1.4,16.5,'rbal');a(8.55,10.5,'rbal');a(5.6,10.35,'rbal')}
+  if(r.lv>=1)a(7.6,16.66,'rstar'+Math.min(4,r.lv))}
+// --- decoration sprites
+SP.rpic1=mkSpr(g=>{g.fillStyle='#c9a24a';g.fillRect(6,8,20,15);g.fillStyle='#8ad0ff';g.fillRect(8,10,16,11);g.fillStyle='#ffd23f';g.beginPath();g.arc(19,13,2.2,0,7);g.fill();g.fillStyle='#3a9a3a';g.beginPath();g.moveTo(8,21);g.lineTo(13,14);g.lineTo(18,21);g.fill();g.fillStyle='#2a7a2a';g.beginPath();g.moveTo(14,21);g.lineTo(19,16);g.lineTo(24,21);g.fill()});
+SP.rpic2=mkSpr(g=>{g.fillStyle='#7a4a2a';g.fillRect(7,7,18,17);g.fillStyle='#f6eedc';g.fillRect(9,9,14,13);g.font='9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🍔',16,15.5)});
+SP.rflw=mkSpr(g=>{g.fillStyle='#4ac0e0';g.fillRect(14,24,4,6);g.fillStyle='#2a8a2a';g.fillRect(15.4,19,1.2,6);g.fillRect(13,21,1,4);g.fillRect(18,21,1,4);for(const[x,y,c]of[[16,18,'#f44'],[13,20,'#fd3'],[19,20,'#f8c']]){g.fillStyle=c;g.beginPath();g.arc(x,y,1.8,0,7);g.fill()}});
+SP.rlamp=mkSpr(g=>{g.fillStyle='#555';g.fillRect(15.6,0,.8,5);g.fillStyle='#e8c050';g.beginPath();g.moveTo(10,9);g.lineTo(22,9);g.lineTo(19,5);g.lineTo(13,5);g.fill();g.fillStyle='#fff6c0';g.beginPath();g.ellipse(16,9.5,5,1.4,0,0,7);g.fill();g.fillStyle='rgba(255,240,170,.35)';g.beginPath();g.moveTo(11,10);g.lineTo(21,10);g.lineTo(25,22);g.lineTo(7,22);g.fill()});
+SP.rfish=mkSpr(g=>{g.fillStyle='#4a3a2a';g.fillRect(5,30,22,17);g.fillStyle='#bfe8ff';g.fillRect(5,14,22,16);g.fillStyle='#3a8ad8';g.fillRect(6,17,20,12);g.fillStyle='#2a6a3a';g.fillRect(8,24,1.5,5);g.fillRect(22,22,1.5,7);
+  for(const[x,y,c]of[[11,20,'#f80'],[19,24,'#ff3'],[15,26,'#f4a']]){g.fillStyle=c;g.beginPath();g.ellipse(x,y,2,1.2,0,0,7);g.fill();g.beginPath();g.moveTo(x+2,y);g.lineTo(x+3.4,y-1.2);g.lineTo(x+3.4,y+1.2);g.fill()}g.fillStyle='#fff';g.fillRect(13,18,.8,.8);g.fillRect(17,16,.8,.8)});
+SP.rtv=mkSpr(g=>{g.fillStyle='#222';g.fillRect(4,12,24,16);g.fillStyle='#1a8ad8';g.fillRect(6,14,20,12);g.fillStyle='#fff';g.font='7px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🍳',16,20);g.fillStyle='#333';g.fillRect(14,28,4,4);g.fillRect(10,32,12,2);g.fillStyle='#5a3a20';g.fillRect(6,34,20,13)});
+SP.rrug=mkSpr(g=>{g.fillStyle='#8a3a6a';g.beginPath();g.ellipse(16,45.5,15,2.6,0,0,7);g.fill();g.strokeStyle='#e8c050';g.lineWidth=.6;g.beginPath();g.ellipse(16,45.5,12,1.9,0,0,7);g.stroke()});
+SP.rbal=mkSpr(g=>{g.strokeStyle='#888';g.lineWidth=.4;for(const[x,y,c]of[[11,8,'#f44'],[17,5,'#4af'],[22,9,'#fd3']]){g.beginPath();g.moveTo(x,y+3);g.lineTo(16,40);g.stroke();g.fillStyle=c;g.beginPath();g.ellipse(x,y,3,3.8,0,0,7);g.fill();g.fillStyle='#fff8';g.fillRect(x-1.5,y-2,1,1.5)}g.fillStyle='#555';g.fillRect(14,40,4,7)});
+for(let n=1;n<=4;n++)SP['rstar'+n]=mkSpr(g=>{g.fillStyle='#3a2410';g.fillRect(4,8,24,10);g.fillStyle='#ffd23f';g.font='6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('⭐'.repeat(n+1),16,13.5);g.fillStyle='#555';g.fillRect(15,18,2,29)});
+['rlamp','rfish','rtv','rstar1','rstar2','rstar3','rstar4'].forEach(k=>EMIS.add(k));
+try{rsApply()}catch(e){console.error(e)}
+// --- effects: faster customers + bigger tips
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||NET.role==='guest')return;const A=rsA();if(A&&G.st.orders)G.spawnT-=dt*A*.03}}
+{const _sv=serve;serve=function(o){const c0=SV.coins;const r=_sv.apply(this,arguments);try{const got=SV.coins-c0,A=rsA();if(got>0&&A&&G){const b=Math.round(got*A*.025);if(b>0){SV.coins+=b;G.msg=(G.msg||'')+' · 🏠 +'+b+'💰';persist()}}}catch(e){}return r}}
+// --- shop UI
+function rsBtn(lbl,id,price,state){return state==='on'?`<button class="b sm g" ${id}>✔ ${lbl}</button>`:state==='own'?`<button class="b sm" ${id}>${lbl}</button>`:`<button class="b sm ${SV.coins>=price?'':'d'}" ${id}>${lbl} · ${price}💰</button>`}
+function rsHtml(){const r=SV.rs,A=rsA();let h=`<div class="sh" style="width:100%;max-width:740px;text-align:center"><b>🏠 تطوير المطعم وزينته</b>
+  <small style="min-height:0">⭐ جاذبية المطعم: ${A} — بخشيش +${Math.round(A*2.5)}% · الزباين يجون أسرع +${A*3}%${RXO()?' · زباين أكثر بنفس الوقت +'+RXO():''}</small>
+  <div style="margin:6px 0"><b style="font-size:14px">⭐ مستوى المطعم: ${r.lv+1}/5</b>${r.lv<4?`<button class="b sm ${SV.coins>=RS_LV[r.lv]?'g':'d'}" data-rs="lv">⬆️ طوّره للمستوى ${r.lv+2} · ${RS_LV[r.lv]}💰</button><small style="min-height:0">كل مستوى: بخشيش أكثر وزباين أسرع${r.lv===0||r.lv===2?' · والمستوى الجاي يخلي زبون زيادة يجي بنفس الوقت':''}</small>`:'<em>✔ أعلى مستوى 👑</em>'}</div>
+  <div style="margin:6px 0"><b style="font-size:14px">🎨 لون الجدران</b>${RS_WALL.map(([k,n])=>rsBtn(n,`data-rw="${k}"`,RS_WP,r.wall===k?'on':r.own[k]?'own':'')).join('')}</div>
+  <div style="margin:6px 0"><b style="font-size:14px">🧱 الأرضية</b>${RS_FLOOR.map(([k,n])=>rsBtn(n,`data-rf="${k}"`,RS_FP,r.floor===k?'on':r.own[k]?'own':'')).join('')}</div>
+  <div style="margin:6px 0"><b style="font-size:14px">✨ الزينة</b>${RS_DEC.map(([k,n,p])=>r.dec[k]?`<button class="b sm g" disabled>✔ ${n}</button>`:rsBtn(n,`data-rd="${k}"`,p,'')).join('')}</div></div>`;return h}
+function rsBuy(p){if(SV.coins<p){SFX.bad();return false}SV.coins-=p;try{SFX.coin()}catch(e){}return true}
+{const _rs=renderShop;renderShop=function(){_rs.apply(this,arguments);const el=$('shp');if(!el)return;const coin=[...el.children].pop();coin.insertAdjacentHTML('beforebegin',rsHtml());
+  const on=(sel,fn)=>el.querySelectorAll(sel).forEach(b=>b.onclick=()=>{fn(b);rsApply();persist();renderShop()});
+  on('[data-rs]',()=>{const r=SV.rs;if(r.lv<4&&rsBuy(RS_LV[r.lv])){r.lv++;msg&&G&&msg('⭐ المطعم صار مستوى '+(r.lv+1)+'!')}});
+  on('[data-rw]',b=>{const k=b.dataset.rw,r=SV.rs;if(!r.own[k]){if(!rsBuy(RS_WP))return;r.own[k]=1}r.wall=k});
+  on('[data-rf]',b=>{const k=b.dataset.rf,r=SV.rs;if(!r.own[k]){if(!rsBuy(RS_FP))return;r.own[k]=1}r.floor=k});
+  on('[data-rd]',b=>{const k=b.dataset.rd,it=RS_DEC.find(x=>x[0]===k);if(!SV.rs.dec[k]&&rsBuy(it[2]))SV.rs.dec[k]=1})}}
+
+{const _nsR=newStage;newStage=function(i){_nsR.apply(this,arguments);try{rsApply()}catch(e){}}}
+
+// ---- v17h: co-op wallets — each cook earns their own money, split at the end of the stage
+function ernAdd(c0){if(!NET.inGame||!G||NET.role==='guest')return;const d=SV.coins-c0;if(!d)return;G.earn=G.earn||[0,0];G.earn[ACTOR?1:0]+=d}
+{const _it=interact;interact=function(){const c0=SV.coins;const r=_it.apply(this,arguments);try{ernAdd(c0)}catch(e){}return r}}
+{const _kn=kickNear;kickNear=function(){const c0=SV.coins;const r=_kn.apply(this,arguments);try{ernAdd(c0)}catch(e){}return r}}
+{const _ns=newStage;newStage=function(){_ns.apply(this,arguments);if(G){G.earn=[0,0];G.split=null}}}
+{const _sc=stageClear;stageClear=function(g){try{if((!g||g===G)&&G&&NET.role==='host'&&NET.inGame&&!G.split&&!G.dead&&(mode==='play'||mode==='cam'||mode==='pick')){
+    const e=G.earn||[0,0],T=SV.coins-G.coins0,sh=T-e[0]-e[1],gs=Math.max(0,Math.round(e[1]+sh/2)),hs=T-gs;G.split=[hs,gs];SV.coins=G.coins0+hs}}catch(er){console.error(er)}
+  const r=_sc.apply(this,arguments);
+  try{if(G&&G.split&&!G.splitShown&&mode==='scr'){G.splitShown=1;const e=G.earn||[0,0];$('scr').insertAdjacentHTML('afterbegin',`<div class="sub" style="font-size:17px;background:#0006;border-radius:12px;padding:8px 14px;margin:4px">🤝 قسمة الفلوس<br>🧑‍🍳 أنت: <b style="color:#7f7">${G.split[0]}💰</b> (شغلك ${e[0]}) · 👩‍🍳 صاحبك: <b style="color:#7cf">${G.split[1]}💰</b> (شغله ${e[1]})${G.split[0]+G.split[1]-e[0]-e[1]?'<br><small>والباقي تقسّم بالنص</small>':''}</div>`)}}catch(er){}
+  return r}}
+// HUD: my money / partner's money this stage
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!NET.inGame||!G||!G.earn||(mode!=='play'&&mode!=='pick'))return;const me=NET.role==='guest'?1:0,e=G.earn;
+  ctx.save();ctx.textAlign='center';ctx.font='bold 14px sans-serif';const t='🧑‍🍳 أنا: '+e[me]+'💰   ·   🤝 صاحبي: '+e[1-me]+'💰';const w=ctx.measureText(t).width+20,x=VW/2,y=VH-(MOB?150:44);
+  ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-w/2,y-12,w,24);ctx.fillStyle='#ffe08a';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}catch(er){}}}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
