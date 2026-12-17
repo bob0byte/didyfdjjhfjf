@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=12,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=13,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -1753,6 +1753,34 @@ function jail(){if(!G||G.dead)return;G.dead=true;G.pol=0;const g0=G;if(NET.role=
   if(G.sub>0){G.sub-=1/60;if(!JSC){const sp=SP.mon;JSC=document.createElement('canvas');JSC.width=sp.w;JSC.height=sp.h;JSC.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(sp.d),sp.w,sp.h),0,0)}const s=H*1.4/SP.mon.h;ctx.save();ctx.globalAlpha=.75;ctx.translate(W*(.25+Math.random()*.5),H*.55);ctx.scale(s,s);ctx.drawImage(JSC,-SP.mon.w/2,-SP.mon.h*.35);ctx.restore()}
   if(G.red>0){G.red-=1/60;ctx.fillStyle=`rgba(160,0,0,${Math.min(.45,G.red*.4)})`;ctx.fillRect(0,0,W,H)}}}
 window.__v12={massacre,jail};
+/* ===================== v13: question a suspicious customer ===================== */
+const ASKQ=[['name','👤 وش اسمك؟'],['usual','🍽️ وش تطلب دايماً؟'],['from','🏠 من وين جاي؟'],['time','🕛 كم الساعة الحين؟'],['look','👀 ليش تطالعني كذا؟']];
+const ASKR={reg:{name:n=>['أنا '+n+'! كل يوم أجيك، نسيتني؟ 😄',''+n+'… أعرفك من أول يوم فتحت فيه 😊'],
+  usual:()=>['المعتاد طبعاً 😉 أنت عارف وش أحب','نفس كل يوم… لا تغيّر شي!'],from:()=>['من البيت، الشارع اللي ورا المطعم','من الدوام… تعبان وجوعان 😮‍💨'],
+  time:()=>['تقريباً '+(1+Math.random()*3|0)+' الفجر… ليش؟','ما أدري، جوالي طافي 😅'],look:()=>['أطالعك؟ لا والله… سرحت بس 😅','آسف، أنتظر أكلي بس']},
+ fake:{name:n=>['أنا… '+n+'. أنا '+n+'. أنا '+n+'.','اسمي؟ …ليش تسأل عن اسمي؟','أنا '+n+'… صح؟ هذا اسمي؟'],
+  usual:()=>['المعتاد. المعتاد. المعتاد.','…اللحم. أبيه نيّ. نيّ مرة.','نفس اللي أكلته آخر مرة… قبل ما يختفي الطباخ القديم'],
+  from:()=>['من تحت.','من نفس المكان اللي أنت رايح له','…من المخزن'],time:()=>['ما عاد فيه وقت.','الساعة صفر.','نفس الساعة اللي مات فيها'],
+  look:()=>['…','أطالعك لأنك ريحتك حلوة','ما أطالعك. أنا دايماً كنت هنا']},
+ other:{name:()=>['أنا مجرد زبون جوعان 😅','ما يهم اسمي… جيب الأكل بس'],usual:()=>['أول مرة أجي هنا!','اللي في الطلب يا طباخ 🙂'],from:()=>['كنت مسافر وشفت المطعم فاتح','من المدينة… الطريق طويل'],
+  time:()=>['متأخر مرة… ليش مفتوحين؟','ما أدري، نعسان'],look:()=>['آسف 😅','المطعم شكله غريب بالليل…']},
+ faceless:{name:()=>['…ليش تبي تعرف؟','ما عندي اسم… بس عندي جوع'],usual:()=>['…اللي في الطلب','أي شي حار'],from:()=>['من بعيد','…من الطريق'],time:()=>['متأخر.','…'],look:()=>['ما أقدر أطالعك… ما عندي عيون','…']}};
+function askKind(s){const n=s.s||'';if(n.startsWith('fake'))return['fake',+n.slice(4)];const r={cust:0,cust2:1,old:2}[n];if(n==='faceless')return['faceless'];if(r!=null&&s.ord&&s.ord.reg!=null&&!s.ord.fake)return['reg',r];if(r!=null&&s.reg!=null)return['reg',r];return['other']}
+let ASKS=null;
+function askCust(){if(!G||mode!=='play')return;const s=custNear();if(!s)return msg('❓ ما فيه زبون قريب تسأله');au();
+  if(s.k==='s7'){SFX.whisper();return msg('👻 زبون الطاولة ٧ ما يرد… بس يبتسم',200)}
+  ASKS=s;mode='pick';const k=askKind(s);ASKS._k=k;let h=`<div style="font-size:20px;margin-bottom:6px">❓ اسأل الزبون</div><div class="sub" style="margin-bottom:8px">طالع ردوده زين… المزيّف يرد بطريقة غريبة</div><div id="askA" style="min-height:44px;font-size:17px;color:#ffe9b0;margin:8px;white-space:pre-line"></div>`;
+  for(const[q,t]of ASKQ)h+=`<button class="b d sm" data-q="${q}">${t}</button>`;
+  h+='<br><button class="b sm" style="background:#7a1a1a" id="askK">🚫 اطرده</button><button class="b sm" id="pkX">إغلاق</button>';$('pickB').innerHTML=h;$('pick').classList.add('on');tone(600,.08,'sine',.05)}
+$('pick').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b&&ASKS){e.stopPropagation();const[k,r]=ASKS._k,pool=ASKR[k][b.dataset.q](r!=null?REG[r].n:'');const a=pool[Math.random()*pool.length|0],el=$('askA');
+    el.textContent='…';const fake=k==='fake';setTimeout(()=>{el.textContent='«'+a+'»';if(fake&&Math.random()<.35){SFX.whisper()}else tone(300+Math.random()*200,.06,'triangle',.04)},fake?900+Math.random()*700:350+Math.random()*300);return}
+  if(e.target.id==='askK'&&ASKS){e.stopPropagation();const s=ASKS;ASKS=null;closePick();if(G.sprites.includes(s)){if(NET.role==='guest'){NET.send({t:'kick'})}else kick(s)}}},true);
+addEventListener('keydown',e=>{if(mode==='play'&&e.code==='KeyT')askCust()});
+{const tq=document.createElement('div');tq.className='tb';tq.id='tQ';tq.textContent='❓';tq.style.cssText='display:none;background:rgba(120,90,10,.55);border-color:#fd6';$('tc').appendChild(tq);
+ tq.addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();try{uiBuzz()}catch(_){}askCust()},{passive:false});LAYB.push(['tQ','❓']);
+ const _ul=uiLayout;uiLayout=function(){const W=innerWidth,H=innerHeight,s=(+SV.set.bs||1)*(Math.min(W,H)<420?.9:1),sd=SV.set.lh?'left':'right',os=SV.set.lh?'right':'left';tq.style[sd]=Math.round(104*s)+'px';tq.style[os]='auto';tq.style.bottom=Math.round(270*s)+'px';tq.style.top='auto';tq.style.width=tq.style.height=Math.round(62*s)+'px';tq.style.fontSize=Math.round(26*s)+'px';_ul()};uiLayout()}
+{const _h=hud;hud=function(){_h();const kn=mode==='play'&&custNear();const tq=$('tQ');if(tq){const v=kn&&kn.k!=='s7'?'':'none';if(tq.style.display!==v)tq.style.display=v}
+  if(kn&&kn.k!=='s7'&&!MOB){ctx.font='bold 14px sans-serif';ctx.fillStyle='#fd6';ctx.textAlign='center';ctx.fillText('❓ T = اسأل الزبون',VW/2,VH/2+100)}}}
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
 </body>
