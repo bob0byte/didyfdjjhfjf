@@ -497,7 +497,7 @@ function newStage(i){buildMap();mkIcons();mkDeco();const st=STAGES[i];
   [[2.5,11.5],[6,11.5],[2.5,14.5],[6,14.5],[4.3,16]].forEach(([x,y],k)=>G.sprites.push({x,y,s:'table',k:'table',tbl:k}));
   if(st.key)G.sprites.push({x:16,y:15.5,s:'key',k:'key'});
   if(st.mon)G.sprites.push({x:7.4,y:7.4,s:'pan',k:'wpn'});
-  G.sprites.push({x:6.1,y:8.45,s:'gun',k:'gun'});G.sprites.push({x:8.35,y:2.7,s:'monitor',k:'cam'});
+  G.sprites.push({x:1.35,y:3.0,s:'gun',k:'gun'});G.sprites.push({x:8.35,y:2.7,s:'monitor',k:'cam'});
   if(i>=2&&i<=5&&!SV.notes.includes(0))G.sprites.push({x:23,y:12,s:'note',k:'note',id:0});
   if(st.notes){if(!SV.notes.includes(1))G.sprites.push({x:16,y:1.6,s:'note',k:'note',id:1});if(!SV.notes.includes(2))G.sprites.push({x:15,y:9,s:'note',k:'note',id:2})}
   if(i>=4&&!SV.notes.includes(3))G.sprites.push({x:19.4,y:16.5,s:'note',k:'note',id:3,dark:1});
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=25,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=26,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -1959,7 +1959,7 @@ UPG.push(['phone','📱 جوال الوصفات','جوال في جدار الم�
 SP.phonew=mkSpr(g=>{g.fillStyle='#555';g.fillRect(14,30,4,18);g.fillStyle='#1b1b22';g.beginPath();g.roundRect?g.roundRect(9,8,14,24,3):g.rect(9,8,14,24);g.fill();
   g.fillStyle='#3ad0ff';g.fillRect(10.5,11,11,17);g.fillStyle='#fff';g.fillRect(12,13,8,2);g.fillStyle='#ffd23f';g.fillRect(12,17,3,3);g.fillStyle='#ff6a3d';g.fillRect(16.5,17,3,3);
   g.fillStyle='#7f7';g.fillRect(12,22,3,3);g.fillStyle='#fff';g.fillRect(16.5,22,3,3);g.fillStyle='#888';g.fillRect(14.5,29.2,3,1.4)});EMIS.add('phonew');
-{const _ns=newStage;newStage=function(i){_ns.apply(this,arguments);try{if(G&&(SV.up.phone|0)>=1&&!G.sprites.some(s=>s.k==='phonew'))G.sprites.push({x:1.28,y:3.6,s:'phonew',k:'phonew'})}catch(e){}}}
+{const _ns=newStage;newStage=function(i){_ns.apply(this,arguments);try{if(G&&(SV.up.phone|0)>=1&&!G.sprites.some(s=>s.k==='phonew'))G.sprites.push({x:1.28,y:4.35,s:'phonew',k:'phonew'})}catch(e){}}}
 {const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G){const s=nearSprite();if(s&&s.k==='phonew')return'📱 جوال الوصفات — شوف كيف تطبخ'}return _pt.apply(this,arguments)}}
 function rcpEmoji(D){const parts=D.c.map(c=>(IEM[c.i]||'❓')+(c.cut?'🔪':'')+(c.cook?'🔥':''));return parts.join(' + ')+' 🍽️ = '+D.e}
 function rcpText(D){const grp=new Map();D.c.forEach(c=>{const k=c.i+'|'+(c.cut?1:0)+'|'+(c.cook?1:0);const g=grp.get(k)||{c,n:0};g.n++;grp.set(k,g)});
@@ -2247,6 +2247,31 @@ const DIRT_N=['فتات خبز 🍞','آثار جزم 👣','موية على ا�
   if(dr.length){for(const o of G.orders)if(!o.s7&&o.pat>60)o.pat-=dt*60*.2*Math.min(3,dr.length);G.dmT=(G.dmT==null?18:G.dmT)-dt;if(G.dmT<=0){G.dmT=22;msg('🤢 الزباين متضايقين من الوصخ… صبرهم يخلص أسرع! نظّفه 🧹',220)}}else G.dmT=18}}
 {const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G){const s=nearSprite();if(s&&s.dirt)return'🧹 نظّف الوصخ'+(s.cl?' ('+s.cl+'/3)':'')}return _pt.apply(this,arguments)}}
 SPK.push('dirt');
+
+// ---- v17j (horror only): gun lives on the kitchen's west wall; you can put it back in its place
+const GUNP={x:1.35,y:3.0};
+SP.gunrack=mkSpr(g=>{g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(16,46.5,10,2,0,0,7);g.fill();g.fillStyle='#6a1a1a';g.fillRect(6,44,20,3);g.fillStyle='#555';g.fillRect(15,18,2,27);
+  g.fillStyle='#2a2a30';g.fillRect(9,10,14,9);g.strokeStyle='#e33';g.lineWidth=.8;g.strokeRect(9.5,10.5,13,8);g.font='6px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🔫',16,15)});
+{const _ns=newStage;newStage=function(){_ns.apply(this,arguments);if(G&&!G.sprites.some(s=>s.k==='rack'))G.sprites.push({x:GUNP.x-.05,y:GUNP.y+.02,s:'gunrack',k:'rack'})}}
+function gunGone(){return !G.sprites.some(s=>s.k==='gun')}
+function atRack(){if(!(P.gun>0)||!gunGone())return false;const d=Math.hypot(GUNP.x-P.x,GUNP.y-P.y);if(d>1.5)return false;const f=facing();if(f&&'FCSPBGMX'.includes(f.c)&&d>.8)return false;
+  const an=Math.atan2(GUNP.y-P.y,GUNP.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));return da<.9||d<.6}
+{const _it=interact;interact=function(){if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)){
+    if(atRack()){G.sprites.push({x:GUNP.x,y:GUNP.y,s:'gun',k:'gun',ammo:P.gun|0});P.gun=0;SFX.pick();msg('🔫 رجّعت الرشاش مكانه (فيه '+G.sprites[G.sprites.length-1].ammo+' طلقة)',200);return}
+    const s=nearSprite();if(s&&s.k==='gun'&&s.ammo!=null){G.sprites=G.sprites.filter(x=>x!==s);P.gun=(P.gun|0)+s.ammo;SFX.pick();msg('🔫 أخذت الرشاش ('+P.gun+' طلقة) — اضغط '+(MOB?'زر 🔫':'R')+' عشان تطلق · وتقدر ترجّعه مكانه بـ E',260);return}}
+  return _it.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G&&atRack())return'🔫 رجّع الرشاش مكانه';return _pt.apply(this,arguments)}}
+
+// ---- v17k: in-app update popup (like the fight game): "📢 سيتم تحديث اللعبة الآن" → accept downloads it inside the app, no new APK needed
+let UPDQ=0,UPDNO={};
+function updPop(){if(!UPD||!(+UPD.v>CVER)||!IN_APP||!window.CookApp||!CookApp.update||UPDNO[UPD.v]||$('updPop'))return;if(mode!=='menu'){clearTimeout(UPDQ);UPDQ=setTimeout(updPop,2000);return}
+  const es=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));const d=document.createElement('div');d.id='updPop';
+  d.style.cssText='position:fixed;inset:0;z-index:998;background:#000c;display:flex;align-items:center;justify-content:center;font-family:inherit';
+  d.innerHTML=`<div style="background:#1b1440;border:3px solid #ffcf33;border-radius:16px;padding:18px 22px;max-width:540px;width:88%;text-align:center;color:#fff"><div style="font-size:26px;color:#ffe066;font-weight:bold">📢 سيتم تحديث اللعبة الآن</div><div style="margin:6px 0;color:#9dd8ff">النسخة الجديدة: ${+UPD.v}</div>${UPD.notes?`<div style="font-size:15px;margin:8px 0;white-space:pre-line;text-align:right;max-height:170px;overflow:auto;background:#0004;border-radius:10px;padding:8px">${es(UPD.notes)}</div>`:''}<div style="font-size:13px;color:#aab;margin-bottom:10px">تقدمك وفلوسك ما راح تروح 💾</div><button class="b g" id="updY">✔ قبول</button><button class="b d" id="updN">✖ رفض</button></div>`;
+  document.body.appendChild(d);
+  $('updY').onclick=()=>{d.remove();au();doUpd()};$('updN').onclick=()=>{UPDNO[UPD.v]=1;d.remove();try{msgTop2('👍 تمام — بنسألك مرة ثانية لما تفتح اللعبة')}catch(e){}}}
+{const _ub=updBar;updBar=function(){_ub.apply(this,arguments);try{updPop()}catch(e){}}}
+setInterval(()=>{if(mode==='menu')checkUpd()},120000);
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
