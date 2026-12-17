@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 64</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 65</div>
 </div></div>
 </div></div>
 
@@ -1524,12 +1524,12 @@ function draw(){
 }
 let last=performance.now(),acc=0;
 let ema=16,slowN=0;
-function adapt(dt){ema=ema*.93+Math.min(dt,120)*.07;if(phase==='fight'&&ema>24){if(++slowN>100){slowN=0;ema=16;if(R>1.05){QF=Math.max(.3,QF*.75);try{LS.setItem('fg_q',QF)}catch(e){}fit()}else if(!lite){lite=true;try{LS.setItem('fg_lite','1')}catch(e){}}}}else if(slowN>0)slowN--}
+function adapt(dt){ema=ema*.93+Math.min(dt,120)*.07;if(phase!=='menu'&&ema>21){if(++slowN>60){slowN=0;ema=16;if(R>1.05){QF=Math.max(.3,QF*.75);try{LS.setItem('fg_q',QF)}catch(e){}fit()}else if(!lite){lite=true;try{LS.setItem('fg_lite','1')}catch(e){}}}}else if(slowN>0)slowN--}
 function loop(t){adapt(t-last);acc+=Math.min(100,t-last);last=t;while(acc>=1000/60){step();acc-=1000/60}if((curPanel!=='trap'&&curPanel!=='stars'&&curPanel!=='thief'||phase!=='menu')&&(phase!=='menu'||!(frame&1)||QF>=1&&!lite))draw();animPrev();requestAnimationFrame(loop)}
 
 /* =================== UI =================== */
 function fit(){const s=Math.min(innerWidth/960,innerHeight/540);stage.style.transform='scale('+s+')';
-  R=Math.min(2,Math.max(1,s*(devicePixelRatio||1)*QF));cv.width=Math.round(960*R);cv.height=Math.round(540*R);buildBg()}
+  R=Math.min(matchMedia('(pointer:coarse)').matches?1.25:2,Math.max(1,s*(devicePixelRatio||1)*QF));cv.width=Math.round(960*R);cv.height=Math.round(540*R);buildBg()}
 addEventListener('resize',fit);
 
 /* =================== الأسرار + الألعاب =================== */
@@ -1885,6 +1885,16 @@ function testEnter(){try{const T=JSON.parse(JSON.stringify(S));Object.assign(T,{
 function testExit(){LS.removeItem('fg_test');toast('🔙 رجعت لحفظك الحقيقي…');setTimeout(()=>location.reload(),900)}
 const cTest=()=>{if(TESTM){testExit();return'🔙 طلعت من الوضع التجريبي — ترجع لحفظك الحقيقي مثل ما كان'}testEnter();return'🧪 الوضع التجريبي اشتغل! كل شي مفتوح وما تنضرب — وما ينحفظ شي منه في حفظك الحقيقي. لحظة وتنفتح اللعبة…'};
 const CODES={7688896900910053:cTest,1725818709786714:cTest,3115357286204224:cTest,4187968200114525:cTest,4706331572627790:cCreator,8776065482776578:cChat,1142028242168493:cMap,1312671239512887:cCheat,1021735617809587:masterCode,6885245502476386:cBots,7778263532504609:cBots,2005450227233016:cHack,971247028674221:cHack,6887153012800829:cHack,2089640616607523:cHack,2395606290046013:cCoin,367377818769924:cCoin,8554883985847745:cCoin,7830676241721078:cCoin,8312640607727475:cCoin};
+{const C100={8319663801288561:"c700",622413683210730:"x60",1751389821425006:"i0",6846704582573699:"c1000",6147072514216377:"c1100",2807266412704816:"b1",7970461610871700:"c500",6028011329166767:"x60",8553298858528384:"p0",1025175735363088:"b0",2606724679137395:"i0",3101109970206615:"b0",6586514806701595:"c1600",5099969992323859:"c1400",5913303931925815:"i0",839902752052882:"c400",1497002164847279:"i0",1164564220599221:"b0",6145875676124934:"p0",6915580996595377:"c2000",1090309305526838:"c400",4083620926399503:"b1",3877455825668977:"c1800",3715525218257317:"i0",4659250055735534:"x220",5727370440038107:"p0",2986878558264848:"c500",4983111606920296:"x90",2150301506448155:"p0",826377279366304:"c1700",1667967037118993:"c1100",5373416878794922:"b0",4175199485537459:"c1100",213754747660240:"c1900",6867981201612590:"i0",786667292361122:"p0",7537380781158884:"x170",1610102679319199:"p0",4093862990355354:"c700",6023427725890099:"x70",4027420526450928:"i0",2356509528464254:"i0",2355366593012077:"c2000",5621552628887789:"g1",5259161707601655:"x50",1442090786340595:"c1100",4547659833755005:"c1700",7660557502587422:"x220",5236246028146800:"x80",1976740010912728:"c1300",7095531755899136:"c1700",184727696414526:"x200",5901676786451428:"x140",5589529928465030:"x60",1601273636819873:"p0",8792455995655360:"c1200",6783286987090658:"x180",3656298950425307:"b1",3250268873228031:"x50",952519264381538:"g1",498735843667763:"c2000",4923777312382844:"b0",4818410681053460:"x180",3195055030608416:"c1900",1870483631028646:"p0",6552873392725480:"b0",2778873927041802:"g1",7334199394844163:"c1800",3784343064658397:"x120",3120957968024493:"p0",5042281141882201:"x70",8433946690262639:"c500",7010720805137095:"c1400",3281672065086934:"i0",6381693060758408:"b1",6372253118623443:"c1600",7189572291538600:"c500",6134865674798107:"c1100",8069015041016287:"p0",311607088290595:"c1500",4905228504244929:"c1900",3203576760755319:"c1900",1466398492515998:"c900",7405374915239434:"c1400",593443054672950:"b1",6875742567455757:"b0",1959520160590561:"x200",8614417990356121:"i0",7584198227454585:"c1800",2287577084942630:"i0",4912553749042115:"b1",3008770975216480:"x220",152953521837344:"x200",8571971607830027:"c600",5282622306080802:"c600",4662110992778391:"b0",7416976177852324:"c500",8665487656552989:"g1",409504864040088:"i0",4408771024565723:"c1500"};
+ const give=(h,t)=>()=>{S.cUsed=S.cUsed||[];if(S.cUsed.includes(h))return'✅ استعملت هذا الكود من قبل — كل كود مرة وحدة بس';S.cUsed.push(h);const k=t[0],v=+t.slice(1);let m;
+  if(k==='c'){S.wal=S.wal.map(x=>x+v);m='💰 +'+v+' فلوس!'}
+  else if(k==='x'){try{window.addXP?addXP(v):(S.xpT=(S.xpT||0)+v)}catch(e){}m='⭐ +'+v+' XP!'}
+  else if(k==='g'){S.gem=(S.gem||0)+v;m='💎 +'+v+' جوهرة!'}
+  else if(k==='p'){const L=Object.keys(PETS).filter(q=>!PETS[q].gem&&!(S.pets||[]).includes(q)&&PETS[q].p<=1500);if(L.length){const q=L[Math.random()*L.length|0];S.pets=S.pets||[];S.pets.push(q);m='🐾 حيوان أليف: '+PETS[q].e+' '+PETS[q].n}else{S.wal=S.wal.map(x=>x+800);m='💰 +800 (عندك كل الحيوانات)'}}
+  else if(k==='i'){const L=[];for(const c of['chars','skins','outfits','weapons'])for(const q in CAT[c]){const d=CAT[c][q];if(d.price>0&&d.price<2000&&!d.gem&&!d.master&&!d.world&&!S.owned[c].includes(q))L.push([c,q])}if(L.length){const[c,q]=L[Math.random()*L.length|0];S.owned[c].push(q);m='🎁 '+CATN[c]+': '+CAT[c][q].n}else{S.wal=S.wal.map(x=>x+800);m='💰 +800 (عندك كل الأغراض)'}}
+  else if(k==='b'){const P=[3000,12000][v];persist();setTimeout(()=>{try{$('modal').classList.remove('on');S.wal[0]+=P;openPack(v)}catch(e){S.wal[0]-=0}},900);m=(v?'🥈 صندوق فضي':'📦 صندوق خشبي')+' مجاني! يفتح لك الحين'}
+  persist();try{coinsUpdate()}catch(e){}return m};
+ for(const h in C100)if(!CODES[h])CODES[h]=give(+h,C100[h])}
 const RIDDLES=[['🤖 يفتح وضع قتال البوتات','ليس لي قلب ولا دم، لا أتعب ولا أنام، وأقاتلك بتروسي وأسلاكي. من أنا؟'],['💚 يعطيك سلاح الهكر','أُمطر أحرفاً خضراء على الشاشة، ولي فيلم شهير باسمي، وسلاحي يخرج من الأصفار والآحاد. من أنا؟'],['💰 يعطيك 1000 فلوس','مستدير وصغير ولست كرة، أرنّ في الجيب، ولا يشتري أحدٌ شيئاً بدوني. من أنا؟']];
 $('riddleBtn').onclick=()=>{const b=$('riddles');b.style.display=b.style.display==='block'?'none':'block';b.innerHTML=RIDDLES.map(x=>`<div class="rd"><b>${x[0]}</b><br>${x[1]}</div>`).join('')+'<div class="rd" style="opacity:.7">👑 والكود الكبير... لا لغز له، فقط من يعرفه.</div>'};
 $('codeOk').onclick=()=>{const raw=$('codeIn').value.trim(),dg=v=>v.replace(/[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let k=hsh(norm($('codeIn').value));if(!CODES[k])k=hsh(norm(dg($('codeIn').value)));const fn=CODES[k];ensureAudio();
@@ -3942,7 +3952,7 @@ function thUI(){const u=$('thUI');if(!u)return;const s=thSv(),n=Math.max(1,Math.
 addEventListener('keydown',e=>{if(curPanel!=='thief'||e.repeat)return;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();{const m=/^Digit([1-7])$/.exec(e.code);if(m&&TH.ps){const v=thVis()[+m[1]-1];if(v)thAb(v[0]);return}}
   if(!TH.ps)return;if(TH.ps.length===1){if(e.code==='Space'||e.code==='KeyE'||e.code===thBind(0).p)thAct(0);return}
   TH.ps.forEach(p=>{if(e.code===thBind(p.sl).p||(p.sl===0&&e.code==='KeyE'))thAct(p.sl)})});
-function thLoop(t){requestAnimationFrame(thLoop);if(curPanel!=='thief'){TH.on=false;return}if(!TH.on){TH.on=true;TH.last=t;TH.acc=0;const s=thSv();thLoad(Math.min(s.u,TH.lvSel!=null?TH.lvSel:s.u));try{const cv=$('thc'),q=Math.min(2,(devicePixelRatio||1)*.75+.5);cv.width=Math.round(960*q);cv.height=Math.round(540*q)}catch(_){}}
+function thLoop(t){requestAnimationFrame(thLoop);if(curPanel!=='thief'){TH.on=false;return}if(!TH.on){TH.on=true;TH.last=t;TH.acc=0;const s=thSv();thLoad(Math.min(s.u,TH.lvSel!=null?TH.lvSel:s.u));try{const cv=$('thc'),q=Math.min(matchMedia('(pointer:coarse)').matches?1.25:2,(devicePixelRatio||1)*.75+.5);cv.width=Math.round(960*q);cv.height=Math.round(540*q)}catch(_){}}
   TH.acc+=Math.min(100,t-TH.last);TH.last=t;while(TH.acc>=1000/60){thStep();TH.acc-=1000/60}thDraw()}
 requestAnimationFrame(thLoop);
 function thCard(){const s=thSv(),dn=s.c.filter(Boolean).length;return `<div class="pl" data-thief="1" style="border-color:#7affe8"><div style="height:64px;display:flex;align-items:center;justify-content:center;font-size:42px;background:radial-gradient(#2a3a5a,#05070d)">🦹</div><span>🦹 لعبة الحرامي</span><small style="position:absolute;bottom:20px;left:0;right:0;font-size:11px;text-shadow:0 0 4px #000">${s.all?'🏆 مختوم':dn+'/100'}</small></div>`}
