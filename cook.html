@@ -554,7 +554,7 @@ function interact(){if(!G||(mode!=='play'&&!ACTOR))return;au();if(NET.role==='gu
   if(s&&(s.k==='hide'||s.k==='phone')){if(s.k==='hide')hzIn(P,s);else hzPhone();return}
   if(s&&s.k==='cam'){if(!ACTOR){mode='cam';SFX.on()}return}
   if(s&&s.k==='gun'){G.sprites=G.sprites.filter(x=>x!==s);P.gun=(P.gun|0)+40+G.i*8;SFX.pick();msg('🔫 أخذت الرشاش! اضغط '+(MOB?'زر 🔫 اللي طلع':'R')+' عشان تطلق',280);return}
-  if(s&&s.k==='blood'){s.cl=(s.cl|0)+1;SFX.scrub();if(s.cl>=3){G.sprites=G.sprites.filter(x=>x!==s);msg(G.sprites.some(x=>x.k==='blood')?'✨ نظّفت هذي… فيه دم ثاني!':'✨ المطعم نظيف! الزباين بيرجعون',200)}else msg('🧽 تنظيف… ('+s.cl+'/3)',120);return}
+  if(s&&s.k==='blood'){s.cl=(s.cl|0)+1;SFX.scrub();if(s.cl>=3){G.sprites=G.sprites.filter(x=>x!==s);msg(G.sprites.some(x=>x.k==='blood')?'✨ نظّفت هذي… فيه وسخ ثاني!':'✨ المطعم نظيف! الزباين بيرجعون',200)}else msg('🧽 تنظيف… ('+s.cl+'/3)',120);return}
   if(s&&s.k==='wpn'){G.sprites=G.sprites.filter(x=>x!==s);P.wpn=G.mon?G.mon.hm+2:4;SFX.pick();msg('🍳 أخذت المقلاة الحديد! الوحش يبيله '+(G.mon?G.mon.hm:3)+' ضربات عشان يطيح وينام — اضربه '+(MOB?'(زر 🍳)':'(زر R)'),300);return}
   if(s){G.sprites=G.sprites.filter(x=>x!==s);SFX.pick();
     if(s.k==='key'){G.keyGot=true;msg('🔑 لقيت المفتاح! روح للباب الحديدي في آخر المخزن')}
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=24,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=25,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -785,7 +785,7 @@ function inUpdate(dt){const st=G.st;const kd=DOORS[KD];const PS=(NET.inGame?PL:[
   // cooking scares cooldown
   if(G.popCd>0)G.popCd-=dt;if(G.pop&&G.pop.t>0){G.pop.t-=dt;if(G.pop.t<=0)G.pop=null}
   // blood blocks customers
-  if(G.sprites.some(s=>s.k==='blood')){if(G.spawnT<2)G.spawnT=2;G.bmT=(G.bmT||0)-dt;if(G.bmT<=0){G.bmT=14;msg('🩸 فيه دم في المطعم… الزباين ما بيدخلون لين تنظفه!',220)}}}
+  if(G.sprites.some(s=>s.k==='blood'&&!s.dirt)){if(G.spawnT<2)G.spawnT=2;G.bmT=(G.bmT||0)-dt;if(G.bmT<=0){G.bmT=14;msg('🩸 فيه دم في المطعم… الزباين ما بيدخلون لين تنظفه!',220)}}}
 function fireShot(){const Q_=G.fireBy===1?PL[1]:PL[0];if(!(Q_.gun>0)){G.fire=0;return}Q_.gun--;G.mf=.07;G.mfw=G.fireBy|0;SFX.gun();G.shake=Math.max(G.shake,3);
   const cand=[];for(const s of G.sprites){if(s.k==='int'&&!(s.give>0))cand.push([s,'int']);else if(s.k==='cust'&&s.ord&&s.ord.fake)cand.push([s,'fake']);else if(s.k==='cust'||s.k==='s7')cand.push([s,'hum'])}
   if(G.mon&&!(G.mon.hide>0))cand.push([G.mon,'mon']);
@@ -831,7 +831,7 @@ function update(dt){const st=G.st;G.t+=dt;if(mode==='play'){movePlayer(dt);jsChe
   for(const sk_ of ['stove','stove2'])if(G[sk_]&&G.power){const s=G[sk_];s.t++;if(s.t===Math.round(s.need))SFX.ding();if(s.t%50===0&&s.t<s.need)SFX.sizzle();if(s.t===Math.round(s.need+9*60)){msg('🔥 الأكل احترق!');nz(.6,600,.5,.15)}}
   // orders
   const realOrders=G.orders.filter(o=>!o.s7);
-  if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&!G.sprites.some(s=>s.k==='blood')&&realOrders.length<2+(window.RXO?RXO():0)&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
+  if(st.orders&&G.served<st.orders){G.spawnT-=dt;if(G.spawnT<=0&&!G.sprites.some(s=>s.k==='blood'&&!s.dirt)&&realOrders.length<2+(window.RXO?RXO():0)&&G.served+realOrders.length<st.orders){G.spawnT=(st.night?9:6)+Math.random()*7;
     const used=new Set(G.orders.map(o=>o.seat));if(window.SEATB)SEATB(used);const seats=[0,1,2,3].filter(s=>!used.has(s));if(seats.length){const seat=seats[Math.random()*seats.length|0];
       const here=new Set(G.orders.filter(o=>o.reg!=null).map(o=>o.reg));const regs=[0,1,2].filter(r=>!here.has(r));
       if(regs.length&&Math.random()<(st.night?.6:.55)){const r=regs[Math.random()*regs.length|0],R_=REG[r],fake=st.night&&Math.random()<.32+G.i*.03;const d=SV.usual[r];
@@ -1264,7 +1264,7 @@ function padDraw(W,H){const pd=G.sprites.find(s=>s.k==='pad');if(!pd||Math.hypot
 function broom(){if(!G||mode!=='play'&&!ACTOR)return;au();if(NET.role==='guest'&&!ACTOR){G.brT=.35;NET.send({t:'brm'});return}
   let b=null,bd=1.9;for(const s of G.sprites)if(s.k==='blood'){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){bd=d;b=s}}G.brT=.35;
   if(!b){nz(.12,1500,1,.05);return msg(G.sprites.some(s=>s.k==='blood')?'🧹 قرّب من بقعة الدم وامسح':'🧹 المطعم نظيف ✨',120)}
-  b.cl=(b.cl|0)+1;SFX.scrub();if(b.cl>=3){G.sprites=G.sprites.filter(x=>x!==b);msg(G.sprites.some(x=>x.k==='blood')?'🧹✨ نظّفتها… فيه دم ثاني!':'🧹✨ المطعم نظيف! الزباين بيرجعون',200)}else msg('🧹 مسح… ('+b.cl+'/3)',100)}
+  b.cl=(b.cl|0)+1;SFX.scrub();if(b.cl>=3){G.sprites=G.sprites.filter(x=>x!==b);msg(G.sprites.some(x=>x.k==='blood')?'🧹✨ نظّفتها… فيه وسخ ثاني!':'🧹✨ المطعم نظيف! الزباين بيرجعون',200)}else msg('🧹 مسح… ('+b.cl+'/3)',100)}
 addEventListener('keydown',e=>{if(mode==='play'&&e.code==='KeyC')broom();
   if(mode==='cam'){if(e.code==='ArrowLeft'||e.code==='KeyA')camStep(-1);if(e.code==='ArrowRight'||e.code==='KeyD')camStep(1)}});
 {const tb=document.createElement('div');tb.className='tb';tb.id='tB';tb.textContent='🧹';tb.style.cssText='display:none;background:rgba(40,90,140,.55);border-color:#8cf';$('tc').appendChild(tb);
@@ -1737,7 +1737,7 @@ function jail(){if(!G||G.dead)return;G.dead=true;G.pol=0;const g0=G;if(NET.role=
   if(NET.role==='guest'){$('dA').style.display='none';s.insertAdjacentHTML('beforeend','<div class="sub">⏳ صاحبك (صاحب الغرفة) يقرر يعيد المرحلة</div>')}}
 // ---- per-frame: police timer + extra horror
 {const _up=update;update=function(dt){_up(dt);if(!G||G.dead)return;
-  if(G.pol>0){G.pol-=dt;const bl=G.sprites.filter(s=>s.k==='blood').length;
+  if(G.pol>0){G.pol-=dt;const bl=G.sprites.filter(s=>s.k==='blood'&&!s.dirt).length;
     if(!bl){G.pol=0;for(let i=0;i<4;i++)setTimeout(()=>tone(i%2?950:700,.35,'square',.06),i*400);msg('😮‍💨 نظّفت كل شي… الشرطة وصلت، طالعت، وطلعت. محد درى!',320)}
     else{if(G.pol<20){G.sirT-=dt;if(G.sirT<=0){G.sirT=.9;tone(Math.floor(G.pol)%2?950:700,.4,'square',.05)}}if(G.pol<=0){jail();return}}}
   if(G.st.night&&mode==='play'){G.hzT=(G.hzT==null?20+Math.random()*15:G.hzT)-dt;if(G.hzT<=0){G.hzT=18+Math.random()*22;const r=Math.random();
@@ -1747,7 +1747,7 @@ function jail(){if(!G||G.dead)return;G.dead=true;G.pol=0;const g0=G;if(NET.role=
     else if(r<.85){tone(1200,1.4,'sine',.04,600);setTimeout(()=>tone(900,1.2,'sine',.03,450),300);if(G.msgT<40)msg('…سمعت أحد يضحك وراك',150)}
     else{G.flick=1.5;SFX.whisper();if(G.msgT<40)msg('…'+['لا تلتفت','أنا وراك','شفتك','ليش طبخت له؟','الكل مات هنا'][Math.random()*5|0],150)}}}}}
 {const _h=hud;hud=function(){_h();const W=VW,H=VH;
-  if(G.pol>0){const t=Math.ceil(G.pol),bl=G.sprites.filter(s=>s.k==='blood').length;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';const fl=G.pol<20&&(G.t*4|0)%2;
+  if(G.pol>0){const t=Math.ceil(G.pol),bl=G.sprites.filter(s=>s.k==='blood'&&!s.dirt).length;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';const fl=G.pol<20&&(G.t*4|0)%2;
     uiRR(W/2-150,104,300,46,10);ctx.fillStyle=fl?'rgba(20,40,160,.85)':'rgba(140,0,0,.85)';ctx.fill();ctx.font='bold 18px sans-serif';ctx.fillStyle='#fff';ctx.fillText('🚔 الشرطة بعد '+t+' ثانية',W/2,118);ctx.font='13px sans-serif';ctx.fillText('🩸 باقي '+bl+' بقع دم'+(P.brm?' — امسحها 🧹':' — خذ المكنسة 🧹!'),W/2,138);
     if(G.pol<20){ctx.fillStyle=`rgba(${fl?'0,40,255':'255,0,0'},.12)`;ctx.fillRect(0,0,W,H)}ctx.restore()}
   if(G.sub>0){G.sub-=1/60;if(!JSC){const sp=SP.mon;JSC=document.createElement('canvas');JSC.width=sp.w;JSC.height=sp.h;JSC.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(sp.d),sp.w,sp.h),0,0)}const s=H*1.4/SP.mon.h;ctx.save();ctx.globalAlpha=.75;ctx.translate(W*(.25+Math.random()*.5),H*.55);ctx.scale(s,s);ctx.drawImage(JSC,-SP.mon.w/2,-SP.mon.h*.35);ctx.restore()}
@@ -2011,7 +2011,7 @@ function leaveWalk(s,em){G.sprites.push({x:s.x,y:s.y,s:s.s,k:'walk',big:s.big,em
 const EATE=['😋','🍴','😋','😍','🍴','😋','💖'];
 {const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||!G.pl3)return;plSave();if(NET.role==='guest')return;
   const prev=G._cl||[],now=G.sprites.filter(s=>s.k==='cust');
-  for(const s of prev)if(!now.includes(s)&&!s._srv){const o=s.ord;if(!o||o.fake||o.s7||G.smash||G.sprites.some(x=>x.k==='blood'))continue;leaveWalk(s,'😠')}
+  for(const s of prev)if(!now.includes(s)&&!s._srv){const o=s.ord;if(!o||o.fake||o.s7||G.smash||G.sprites.some(x=>x.k==='blood'&&!x.dirt))continue;leaveWalk(s,'😠')}
   G._cl=now;
   for(const s of now){if(!s._w0){s._w0=1;s.tx=s.x;s.ty=s.y;s.x=11.5;s.y=16.4;s.wp=PIN(s.tx,s.ty);s.wi=1}
     if(s.wi){if(s.ord)s.ord.pat=Math.min(s.ord.pat+1,s.ord.pat0||s.ord.pat+1);if(walkStep(s,dt)){s.wi=0;s.lift=0;s.x=s.tx;s.y=s.ty}}}
@@ -2024,7 +2024,7 @@ const EATE=['😋','🍴','😋','😍','🍴','😋','💖'];
     for(const h of hs)if(h.hold&&['plate','cplate','dplate'].includes(h.hold.i))n++;n+=G.sprites.filter(s=>s.k==='dplate'||(s.k==='eat'&&!s.np)).length;
     for(const c of G.pl3){if(n>=3)break;if(!c.has){c.has=1;c.it=[];c.rd=null;n++}}}}}
 {const _sv=serve;serve=function(o){const cs=G&&G.sprites.find(s=>s.ord===o&&s.k==='cust');if(cs)cs._srv=1;const r=_sv.apply(this,arguments);
-  try{if(cs&&G&&!o.fake&&!o.s7&&!G.sprites.some(x=>x.k==='blood')){const tb=G.sprites.find(s=>s.tbl===o.seat);
+  try{if(cs&&G&&!o.fake&&!o.s7&&!G.sprites.some(x=>x.k==='blood'&&!x.dirt)){const tb=G.sprites.find(s=>s.tbl===o.seat);
     G.sprites.push({x:cs.tx!=null?cs.tx:cs.x,y:cs.ty!=null?cs.ty:cs.y,s:cs.s,k:'eat',big:cs.big,et:10,ep:1,seat:o.seat,em:'😋',de:DISH[o.d].e,tbx:tb?tb.x:cs.x,tby:tb?tb.y+.02:cs.y+.35})}}catch(e){console.error(e)}return r}}
 SPK.push('de','tbx','tby');
 // ---- interact
@@ -2230,6 +2230,23 @@ function ernAdd(c0){if(!NET.inGame||!G||NET.role==='guest')return;const d=SV.coi
 {const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!NET.inGame||!G||!G.earn||(mode!=='play'&&mode!=='pick'))return;const me=NET.role==='guest'?1:0,e=G.earn;
   ctx.save();ctx.textAlign='center';ctx.font='bold 14px sans-serif';const t='🧑‍🍳 أنا: '+e[me]+'💰   ·   🤝 صاحبي: '+e[1-me]+'💰';const w=ctx.measureText(t).width+20,x=VW/2,y=VH-(MOB?150:44);
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-w/2,y-12,w,24);ctx.fillStyle='#ffe08a';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}catch(er){}}}
+
+// ---- v17i: random dirt on the floor (crumbs, footprints, water, paper, mud) — clean it with the broom 🧹
+SP.dirt0=mkSpr(g=>{g.fillStyle='#c8963c';for(let i=0;i<14;i++){g.fillRect(6+Math.random()*20,43+Math.random()*4,1+Math.random()*1.6,.8+Math.random())}g.fillStyle='#8a5a20';for(let i=0;i<6;i++)g.fillRect(8+Math.random()*16,44+Math.random()*3,1,1)});
+SP.dirt1=mkSpr(g=>{g.fillStyle='rgba(70,45,25,.85)';for(const[x,y,r]of[[9,46.5,.2],[14,44.6,-.2],[19,46.4,.2],[24,44.4,-.2]]){g.beginPath();g.ellipse(x,y,2.2,.9,r,0,7);g.fill();g.beginPath();g.ellipse(x+2.3,y,.9,.6,r,0,7);g.fill()}});
+SP.dirt2=mkSpr(g=>{g.fillStyle='rgba(120,180,230,.75)';g.beginPath();g.ellipse(16,45.6,10,2.2,0,0,7);g.fill();g.beginPath();g.ellipse(24,46.4,3,1,0,0,7);g.fill();g.fillStyle='rgba(255,255,255,.7)';g.fillRect(11,44.6,4,.6);g.fillRect(19,45.2,2,.5)});
+SP.dirt3=mkSpr(g=>{g.fillStyle='#f2f0e6';g.beginPath();g.moveTo(10,46.5);g.lineTo(12,42.5);g.lineTo(15,43.5);g.lineTo(16,41.8);g.lineTo(19,44);g.lineTo(18,46.8);g.fill();g.strokeStyle='#999';g.lineWidth=.4;g.beginPath();g.moveTo(12,44);g.lineTo(16,45);g.lineTo(17,43);g.stroke();
+  g.fillStyle='#e8d060';g.fillRect(21,45,4,2);g.fillStyle='#c33';g.fillRect(22,44.4,2,.8)});
+SP.dirt4=mkSpr(g=>{g.fillStyle='#5a3a1c';g.beginPath();g.ellipse(15,45.8,9,1.9,.1,0,7);g.fill();g.fillStyle='#6e4a24';g.beginPath();g.ellipse(22,46.6,4,1.1,0,0,7);g.fill();g.fillStyle='#3e2810';g.fillRect(12,45,2,.7);g.fillRect(17,46,3,.6)});
+const DIRT_N=['فتات خبز 🍞','آثار جزم 👣','موية على الأرض 💧','ورق وزبالة 🗑️','طين 🟫'];
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||NET.role==='guest'||!G.st.orders||G.dead)return;
+  const dr=G.sprites.filter(s=>s.dirt);
+  G.drT=(G.drT==null?25+Math.random()*25:G.drT)-dt;
+  if(G.drT<=0){G.drT=30+Math.random()*35;if(dr.length<3){for(let t=0;t<20;t++){const hall=Math.random()<.6,x=1+Math.random()*8,y=hall?10+Math.random()*7:2+Math.random()*7,tx=Math.floor(x),ty=Math.floor(y);
+      if(solid(tx,ty)||door(tx,ty)||G.sprites.some(s=>Math.hypot(s.x-x,s.y-y)<.7))continue;const k=Math.random()*5|0;G.sprites.push({x,y,s:'dirt'+k,k:'blood',dirt:1,big:1.3});msg('🤢 فيه '+DIRT_N[k]+' في '+(hall?'الصالة':'المطبخ')+'… نظّفه بالمكنسة 🧹 قبل ما يتضايقون الزباين',260);break}}}
+  if(dr.length){for(const o of G.orders)if(!o.s7&&o.pat>60)o.pat-=dt*60*.2*Math.min(3,dr.length);G.dmT=(G.dmT==null?18:G.dmT)-dt;if(G.dmT<=0){G.dmT=22;msg('🤢 الزباين متضايقين من الوصخ… صبرهم يخلص أسرع! نظّفه 🧹',220)}}else G.dmT=18}}
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G){const s=nearSprite();if(s&&s.dirt)return'🧹 نظّف الوصخ'+(s.cl?' ('+s.cl+'/3)':'')}return _pt.apply(this,arguments)}}
+SPK.push('dirt');
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
