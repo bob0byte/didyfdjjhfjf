@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=4,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=5,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2266,6 +2266,78 @@ function eatDraw(W,H){if(!G)return;ctx.save();ctx.textAlign='center';ctx.textBas
 {const _h=hud;hud=function(){_h.apply(this,arguments);try{if(mode==='play'||mode==='pick')eatDraw(VW,VH)}catch(e){}}}
 {const _fd=fpDraw;fpDraw=function(W,H){if(FP.k==='wash'){const p=(ANT()-FP.t)/.35;if(p>=1)return;const sz=Math.min(W,H)*.2,hx=W-sz*1.1-(MOB?150:20),hy=H-sz*.95;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.font=Math.round(sz*.6)+'px sans-serif';ctx.fillText('🧽',hx+Math.sin(p*Math.PI*2)*sz*.3,hy-sz*.1);ctx.globalAlpha=1-p;ctx.font=Math.round(sz*.25)+'px sans-serif';for(let i=0;i<3;i++)ctx.fillText('🫧',hx+(i-1)*sz*.35,hy-sz*.3-p*sz*.6);ctx.restore();return}return _fd.apply(this,arguments)}}
+
+
+// ---- v17e: 🤪 crazy customers: hit other customers, wreck plates, make a mess, slam doors. Nobody new comes in until you kick them out (E ×3)
+SP.crazy=mkSpr(g=>person(g,'#e8a020','#e0b48a',g=>{g.fillStyle='#fff';g.fillRect(12,5.5,4,4);g.fillRect(17,5.5,4,4);g.fillStyle='#000';g.fillRect(13.5,7,1.5,1.5);g.fillRect(18,6,1.5,1.5);
+  g.fillStyle='#600';g.fillRect(14,11,5,2.4);g.fillStyle='#fff';g.fillRect(14.5,11,4,.8);g.fillStyle='#e33';for(let i=0;i<6;i++)g.fillRect(9+i*2.4,-1+(i%2)*1.5,2,4)},['#e33','s']));
+SP.mess=mkSpr(g=>{g.fillStyle='#b8401a';g.beginPath();g.ellipse(16,45.5,10,2.3,0,0,7);g.fill();g.fillStyle='#e8c040';g.beginPath();g.ellipse(12,45,2.6,.9,0,0,7);g.fill();g.fillStyle='#7a2a10';g.beginPath();g.ellipse(20,46,3,.8,0,0,7);g.fill();
+  g.fillStyle='#f4f4f0';g.fillRect(18,43.5,3,1.2);g.fillRect(9,44.5,2,1)});
+SHADOWED.add('crazy');
+const CRZ_SAY=['🤪','😜','🤡','😈','🤪'];
+function crazy(){return G&&G.sprites.find(s=>s.k==='crazy')}
+{const _sb=window.SEATB;window.SEATB=function(used){if(_sb)_sb(used);if(crazy())for(let i=0;i<4;i++)used.add(i)}}
+function crzGo(s,x,y){s.wp=[[x,y]]}
+function crzPlan(s){const cs=G.sprites.filter(c=>c.k==='cust'&&!c.wi&&c.ord&&!c.ord.s7);const r=Math.random();
+  if(cs.length&&r<.4){const c=cs[Math.random()*cs.length|0];s.act={k:'hit',c};crzGo(s,c.x+(Math.random()<.5?-.55:.55),c.y+.45);return}
+  if(r<.62&&G.pl3&&G.pl3.some(c=>c.has&&(c.it.length||c.rd))){const k=G.pl3.findIndex(c=>c.has&&(c.it.length||c.rd));s.act={k:'plate',n:k};crzGo(s,3.5+k,10.25);return}
+  if(r<.85){s.act={k:'mess'};crzGo(s,1.6+Math.random()*6.8,10.4+Math.random()*5.8);return}
+  s.act={k:'door'};crzGo(s,8.3,13.5)}
+function crzDo(s){const a=s.act;s.act=null;if(!a)return;
+  if(a.k==='hit'){const c=a.c;if(!G.sprites.includes(c)||!c.ord)return;SFX.bang();G.shake=Math.max(G.shake||0,5);c.em='😵';c.emT=2.5;const o=c.ord;o.hitN=(o.hitN|0)+1;
+    if(o.hitN>=2){G.orders=G.orders.filter(x=>x!==o);G.sprites=G.sprites.filter(x=>x!==c);G.failed++;msg('😭 المجنون ضرب الزبون مرتين… الزبون هرب! اطرده بسرعة (E)',260)}
+    else{o.pat=Math.max(60,o.pat-(o.pat0||o.pat)*.35);msg('🤪👊 الزبون المجنون ضرب زبون! صبره نقص… اطرده (E ×3)',240)}s.em='👊';s.emT=1.2;return}
+  if(a.k==='plate'){const c=G.pl3[a.n];if(!c||!c.has||(!c.it.length&&!c.rd))return;c.it.length=0;c.rd=null;if(G.ps===a.n){G.plate=c.it;G.plateReady=null}
+    G.sprites.push({x:3.5+a.n,y:10.3,s:'mess',k:'blood'});nz(.3,700,1,.2);s.em='😂';s.emT=1.5;msg('🤪🍽️ المجنون رمى الأكل اللي في الصحن على الأرض!',240);return}
+  if(a.k==='mess'){if(solid(Math.floor(s.x),Math.floor(s.y)))return;G.sprites.push({x:s.x,y:s.y,s:'mess',k:'blood'});nz(.25,900,1,.15);s.em='🤮';s.emT=1.5;msg('🤪 المجنون وسّخ الأرض! نظّفها بالمكنسة 🧹',200);return}
+  if(a.k==='door'){const d=DOORS['9,13'];if(d&&!d.lock){d.open=!d.open;SFX.door();setTimeout(()=>{try{if(G&&d){d.open=!d.open;SFX.door()}}catch(e){}},500)}s.em='🚪';s.emT=1;msg('🤪 المجنون يلعب بالباب!',120)}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||!G.pl3||NET.role==='guest')return;const st=G.st;
+  for(const c of G.sprites)if(c.emT>0){c.emT-=dt;if(c.emT<=0){c.emT=0;if(c.k!=='eat'&&c.k!=='walk')c.em=''}}
+  let s=crazy();
+  if(!s){if(!st.orders||G.i<1||G.smash||G.dead)return;G.crT=(G.crT==null?40+Math.random()*30:G.crT)-dt;
+    if(G.crT<=0&&G.sprites.some(c=>c.k==='cust')){G.crT=60+Math.random()*50-(st.endless?20:0);
+      G.sprites.push({x:11.5,y:16.4,s:'crazy',k:'crazy',hp:3,em:'🤪',wp:[[11.5,13.5],[10.4,13.5],'o',[8.45,13.5],'c'],in:1,wt:0});msg('🚨🤪 زبون مجنون دخل المطعم! بيضرب الزباين ويخرّب… اطرده (E ×3) — وما بيجي أحد لين تطرده!',340);SFX.bad()}
+    return}
+  if(s.st>0){s.st-=dt;s.lift=Math.abs(Math.sin(G.t*20))*.03;return}
+  if(s.out){if(walkStep(s,dt*1.6))G.sprites=G.sprites.filter(x=>x!==s);return}
+  if(s.wt>0){s.wt-=dt;return}
+  if(!s.wp||!s.wp.length){if(s.in){s.in=0}if(s.act){crzDo(s);s.wt=1+Math.random()*1.5;return}crzPlan(s);return}
+  walkStep(s,dt*1.15);if(!s.emT)s.em=CRZ_SAY[Math.floor(G.t/1.2)%CRZ_SAY.length]}}
+function crzNear(){const s=crazy();if(!s||s.out)return null;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d>1.7)return null;const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));return da<1.1||d<.7?s:null}
+function crzPush(s){s.hp--;SFX.bang();G.shake=Math.max(G.shake||0,4);s.st=.7;s.em='😵';s.emT=.8;
+  if(s.hp<=0){s.out=1;s.st=0;s.em='😭';s.emT=99;s.wp=[[8.45,13.5],'o',[10.4,13.5],'c',[11.5,13.5],[11.5,16.4]];s.wt=0;SV.coins+=15;G.crT=60+Math.random()*50;msg('💪 طردت الزبون المجنون! +15💰 — الزباين يقدرون يجون الحين 😄',260);try{SFX.coin()}catch(e){}return}
+  msg('👋 دفيته! باقي '+s.hp+' عشان يطلع',120)}
+{const _it=interact;interact=function(){if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)){const s=crzNear();if(s&&!s.st){crzPush(s);return}}return _it.apply(this,arguments)}}
+{const _kn=kickNear;kickNear=function(){if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)){const s=crzNear();if(s&&!s.st){crzPush(s);return}}return _kn.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G){const s=crzNear();if(s)return'🤪 اطرد الزبون المجنون (باقي '+(s.hp|0)+')'}return _pt.apply(this,arguments)}}
+SPK.push('hp','emT');
+// draw emoji over crazy + hit customers
+{const _ed=eatDraw;eatDraw=function(W,H){_ed(W,H);if(!G)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const s of G.sprites){if(!((s.k==='crazy'||s.k==='cust')&&s.em))continue;const q=w2s(s.x,s.y,W,H);if(!q)continue;const hh=q.hh*((window.PSZ&&PSZ[s.s])||.84);
+    ctx.font=Math.round(Math.max(14,Math.min(48,hh*.28)))+'px sans-serif';ctx.fillText(s.em,q.sx+(s.k==='crazy'?Math.sin(ANT()*12)*hh*.04:0),q.fl-hh*(s.k==='crazy'?1.3:1.12)+(s.k==='cust'?-hh*.25:0));
+    if(s.k==='crazy'&&!s.out){ctx.font='bold '+Math.round(Math.max(10,Math.min(18,hh*.1)))+'px sans-serif';ctx.fillStyle='#f44';ctx.fillText('❤'.repeat(Math.max(0,s.hp|0)),q.sx,q.fl-hh*1.55)}}
+  ctx.restore()}}
+if(window.PSZ)PSZ.crazy=.86;
+
+// ---- v17f: special looks for crazy customers (3 kinds)
+SP.crazy1=mkSpr(g=>person(g,'#f0f0f0','#fbe6d4',g=>{// clown: white face, red nose, rainbow wig, big smile, polka dots
+  g.fillStyle='#fff';g.fillRect(11,3,10,11);g.fillStyle='#1a1a1a';g.fillRect(13,6,2,2);g.fillRect(18,6,2,2);g.fillStyle='#38f';g.fillRect(13,4.5,2,1);g.fillRect(18,4.5,2,1);
+  g.fillStyle='#e22';g.beginPath();g.arc(16.5,9,1.7,0,7);g.fill();g.fillRect(12.5,11.5,8,1.6);g.fillRect(12,10.5,1.4,1.4);g.fillRect(19.6,10.5,1.4,1.4);
+  const cs=['#f33','#fb2','#4d4','#39f','#c4f'];for(let i=0;i<10;i++){g.fillStyle=cs[i%5];g.beginPath();g.arc(8+i*1.8+(i>4?1:0),2+(i%3)*1.6,2.1,0,7);g.fill()}
+  g.fillStyle='#e22';[[12,20],[19,24],[14,27],[20,18]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,1.3,0,7);g.fill()});g.fillStyle='#fb2';[[16,22],[12,25],[19,28]].forEach(([x,y])=>{g.beginPath();g.arc(x,y,1.1,0,7);g.fill()})}));
+SP.crazy2=mkSpr(g=>person(g,'#1e1e24','#d9a882',g=>{// punk: green mohawk, shades, torn shirt, spikes
+  g.fillStyle='#3f3';for(let i=0;i<6;i++)g.fillRect(14+((i%2)*1),-4+i*1.1,3,4);g.fillRect(14,-5,4,6);g.fillStyle='#111';g.fillRect(11.5,6,10,3);g.fillStyle='#f33';g.fillRect(12.5,6.5,3,1.2);g.fillRect(17.5,6.5,3,1.2);
+  g.fillStyle='#600';g.fillRect(14,11,5,1.4);g.fillStyle='#ccc';for(let i=0;i<5;i++){g.beginPath();g.moveTo(8+i*4,17);g.lineTo(10+i*4,14);g.lineTo(12+i*4,17);g.fill()}
+  g.fillStyle='#d9a882';g.fillRect(12,22,3,2);g.fillRect(18,26,2.5,2);g.fillStyle='#f33';g.font='bold 6px sans-serif';g.fillText('☠',13.2,26)}));
+SP.crazy3=mkSpr(g=>person(g,'#7a3cc8','#c89870',g=>{// spiral eyes, wild white hair, tongue out, mismatched socks
+  g.strokeStyle='#000';g.lineWidth=.7;for(const cx of [14,19]){g.beginPath();for(let a=0;a<12;a+=.4){const r=a*.17;g.lineTo(cx+Math.cos(a)*r,7.5+Math.sin(a)*r)}g.stroke()}
+  g.fillStyle='#300';g.fillRect(14,11,5,2.2);g.fillStyle='#f6a';g.fillRect(15.5,12.4,2.2,2.6);
+  g.fillStyle='#eee';for(let i=0;i<9;i++){g.beginPath();g.arc(9+i*1.8,1.5+(i%2)*1.5-(i===4?2:0),2.3,0,7);g.fill()}g.fillRect(7.5,3,2,6);g.fillRect(22.5,3,2,6);
+  g.fillStyle='#ff0';g.fillRect(11,42,4,3);g.fillStyle='#0cf';g.fillRect(17,42,4,3)}));
+SHADOWED.add('crazy1');SHADOWED.add('crazy2');SHADOWED.add('crazy3');if(window.PSZ){PSZ.crazy1=PSZ.crazy2=PSZ.crazy3=.86}
+const CRZ_LOOK=[['crazy','🤪 المجنون أبو شعر أحمر'],['crazy1','🤡 المهرّج المجنون'],['crazy2','😎 البانك المجنون'],['crazy3','😵‍💫 أبو عيون دوّارة']];
+{const _u=update;update=function(dt){const had=G&&G.sprites.some(s=>s.k==='crazy');_u.apply(this,arguments);if(!G||had||NET.role==='guest')return;const s=G.sprites.find(s=>s.k==='crazy');if(!s||s.lk)return;
+  const L=CRZ_LOOK[Math.random()*CRZ_LOOK.length|0];s.s=L[0];s.lk=1;msg('🚨 '+L[1]+' دخل المطعم! بيضرب الزباين ويخرّب… اطرده (E ×3) — وما بيجي أحد لين تطرده!',340)}}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
