@@ -445,7 +445,7 @@ function netSnap(){const g=G;if(!g)return;const sp=g.sprites.map(s=>{const o={x:
   let dr='';for(const k in DOORS)dr+=DOORS[k].open?'1':DOORS[k].lock?'2':'0';
   const q=PL[0];const m=g.mon?{x:+g.mon.x.toFixed(2),y:+g.mon.y.toFixed(2),h:g.mon.hide>0?1:0,hl:g.mon.hl,hm:g.mon.hm}:null;
   NET.send({t:'s',p:[+q.x.toFixed(2),+q.y.toFixed(2),+q.a.toFixed(2),q.flash?1:0],h1:PL[1].hold,w1:PL[1].wpn||0,gn:[PL[0].gun|0,PL[1].gun|0],bm:[PL[0].brm|0,PL[1].brm|0],c:SV.coins,
-    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0,crit:o.crit})),plate:g.plate,pl3:g.pl3,earn:g.earn,ps:g.ps,wash:g.wash,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,stove2:g.stove2?{t:g.stove2.t,need:g.stove2.need,it:g.stove2.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw,pol:g.pol||0,pops:g.pops,rushT:g.rushT||0,discoT:g.discoT||0,cmb:g.cmb},
+    g:{orders:g.orders.map(o=>({d:o.d,pat:o.pat,reg:o.reg,usual:o.usual,rev:o.rev,s7:o.s7,seat:o.seat,pat0:o.pat0,crit:o.crit})),plate:g.plate,pl3:g.pl3,earn:g.earn,cln:g.cln,closing:g.closing,brk:g.brk,fixN:g.fixN,tools:g.tools,ps:g.ps,wash:g.wash,stove:g.stove?{t:g.stove.t,need:g.stove.need,it:g.stove.it}:null,stove2:g.stove2?{t:g.stove2.t,need:g.stove2.need,it:g.stove2.it}:null,served:g.served,failed:g.failed,power:g.power,amb:g.amb,flick:g.flick,msg:g.msg,msgT:g.msgT,keyGot:g.keyGot,plateReady:g.plateReady?1:0,xkey:g.xkey,camGhost:g.camGhost,shake:g.shake,t:g.t,fixT:g.fixT,hd:[hzH(PL[0]),hzH(PL[1])],tn:[PL[0].tn|0,PL[1].tn|0],rf:g.rf?{r:g.rf.r,t:1}:0,phone:g.phone?1:0,gp:g.gp,cutN:g.cutN,pop:g.pop,mf:g.mf,mfw:g.mfw,pol:g.pol||0,pops:g.pops,rushT:g.rushT||0,discoT:g.discoT||0,cmb:g.cmb},
     m,dr,sp,sq:NET.sq.splice(0)})}
 function netApply(d){if(!G)return;Object.assign(G,d.g);const q=PL[0];q.x=d.p[0];q.y=d.p[1];q.a=d.p[2];q.flash=!!d.p[3];PL[1].hold=d.h1;PL[1].wpn=d.w1;if(d.gn){PL[0].gun=d.gn[0];PL[1].gun=d.gn[1]}if(d.bm){PL[0].brm=d.bm[0];PL[1].brm=d.bm[1]}NET.hc=d.c;
   if(d.m){if(!G.mon)G.mon={x:0,y:0,hide:0,path:[]};G.mon.x=d.m.x;G.mon.y=d.m.y;G.mon.hide=d.m.h?1:0;G.mon.hl=d.m.hl;G.mon.hm=d.m.hm}else G.mon=null;
@@ -537,7 +537,7 @@ tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
 function facing(){const r=facing0(P.a);if(r)return r;return facing0(P.a+.28)||facing0(P.a-.28)}
 function facing0(A){// tile in front within 1.5
   const dx=Math.cos(A),dy=Math.sin(A);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
-function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','gift','cat','phonew','dplate','sink'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','gift','cat','phonew','dplate','sink','toolb'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
 function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='cam')return'📹 شوف الكاميرات';if(s&&s.k==='blood')return'🧹 نظّف العصير'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{pad:G.padO?'📟 سكّر شاشة الطلبات':'📟 شاشة الطلبات — وش أحتاج؟',key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
   const f=facing();if(!f)return'';const st=f.x>=8?G.stove2:G.stove;
   switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/'+cutNeed()+')':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=9,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=11,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -857,7 +857,7 @@ function update(dt){const st=G.st;G.t+=dt;if(mode==='play'){movePlayer(dt);jsChe
   if(G.msgT>0)G.msgT--;if(G.shake>0)G.shake*=.88;
   let ok=true;if(st.orders&&G.served<st.orders)ok=false;if(st.survive&&G.t<st.survive)ok=false;if(st.key&&!G.keyOpened)ok=false;
   if(st.notes&&!(SV.notes.includes(1)&&SV.notes.includes(2)))ok=false;if(st.escape)ok=false;
-  if(ok&&!G.ended){G.ended=true;setTimeout(stageClear,900,G)}}
+  if(ok&&!G.ended&&window.CLOSEOK&&!CLOSEOK(st))ok=false;if(ok&&!G.ended){G.ended=true;setTimeout(stageClear,900,G)}}
 function nightEvent(){const st=G.st,r=Math.random();
   if(st.power&&G.power&&r<.1+(G.i>=3?.05:0)&&G.t-(G.pwT==null?-99:G.pwT)>75){G.power=false;G.pwT=G.t;SFX.power();msg('⚡ الكهرباء طفت! روح غرفة المولد وصلّحها',260);return}
   if(Math.random()<.5&&hzEvent())return;
@@ -962,7 +962,7 @@ function render(){const st=G.st,W=RW,H=RH,h2=H>>1,ca=Math.cos(P.a),sa=Math.sin(P
   for(const ic of ICONS){const dd=(ic.x-P.x)**2+(ic.y-P.y)**2;if(dd>64||dd<2.6)continue;let L=[STI[ic.c]],col;
     if(ic.c==='S'&&(ic.x>8?G.stove2:G.stove)){const s=ic.x>8?G.stove2:G.stove;L=[iemo(s.it),s.t>s.need+9*60?'💀':s.t>=s.need?'✅':'⏳'];col=s.t>s.need+9*60?'#f44':s.t>=s.need?'#6f6':'#fa6'}
     if(ic.c==='P'){const L3=window.PL3I&&PL3I(ic);if(L3){L=L3[0];col=L3[1]}else if(G.plate.length){L=['🍽️'].concat(G.plate.slice(0,2).map(iemo));col='#9fd'}}
-    if(ic.c==='G'&&!G.power)col='#f44';if(ic.c==='S'&&!G.power)col='#f44';
+    if(ic.c==='G'&&!G.power)col='#f44';if(window.BRKI){const z=BRKI(ic);if(z){L=z;col='#f44'}}if(ic.c==='S'&&!G.power)col='#f44';
     sl.push({x:ic.x,y:ic.y,_sp:emoSpr(L,col),ic:1})}
   for(const s of sl)s._d=(s.x-P.x)**2+(s.y-P.y)**2;sl.sort((a,b)=>b._d-a._d);
   const inv=1/(plx*sa-ca*ply);
@@ -2446,6 +2446,71 @@ function updPop(){if(!UPD||!(+UPD.v>CVER)||!IN_APP||!window.CookApp||!CookApp.up
   $('updY').onclick=()=>{d.remove();au();doUpd()};$('updN').onclick=()=>{UPDNO[UPD.v]=1;d.remove();try{msgTop2('👍 تمام — بنسألك مرة ثانية لما تفتح اللعبة')}catch(e){}}}
 {const _ub=updBar;updBar=function(){_ub.apply(this,arguments);try{updPop()}catch(e){}}}
 setInterval(()=>{if(mode==='menu')checkUpd()},120000);
+
+// ---- v17l: closing time — after the orders: clean the whole place, then walk out the front door to finish the day
+const EXITP={x:11.5,y:16.35};
+SP.exitm=mkSpr(g=>{g.fillStyle='rgba(60,255,120,.35)';g.beginPath();g.ellipse(16,46,13,2.6,0,0,7);g.fill();g.fillStyle='#1a7a3a';g.fillRect(5,6,22,12);g.strokeStyle='#7f7';g.lineWidth=1;g.strokeRect(5.5,6.5,21,11);
+  g.fillStyle='#fff';g.font='9px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🚪',16,12.5);g.fillStyle='#3f3';g.beginPath();g.moveTo(16,40);g.lineTo(11,32);g.lineTo(14,32);g.lineTo(14,22);g.lineTo(18,22);g.lineTo(18,32);g.lineTo(21,32);g.fill()});
+EMIS.add('exitm');
+function clnCount(){const hs=NET.inGame?[PL[0],PL[1]]:[P];const dh=hs.filter(p=>p.hold&&p.hold.i==='dplate').length;
+  return{b:G.sprites.filter(s=>s.k==='blood').length,d:G.sprites.filter(s=>s.k==='dplate').length+dh,e:G.sprites.filter(s=>s.k==='eat').length,z:G.sprites.some(s=>s.k==='crazy')?1:0}}
+window.CLOSEOK=function(st){if(!G||!st.orders||st.endless||st.escape||G.dead)return true;
+  if(!G.closing){G.closing=1;G.crT=1e9;G.drT=1e9;msg('🎉 خلّصت الطلبات! الحين نظّف المحل كله 🧹 (الوسخ والصحون الوسخة) وبعدين اطلع من الباب الأمامي 🚪',400);try{SFX.ding()}catch(e){}}
+  const c=clnCount();G.cln=c;
+  if(c.b||c.d||c.e||c.z||c.t){G.sprites=G.sprites.filter(s=>s.k!=='exitm');G.exitOpen=0;G.clR=(G.clR==null?16:G.clR)-1/60;if(G.clR<=0){G.clR=16;
+      msg('🧹 باقي: '+[c.b?c.b+' بقعة وسخ':'',c.d?c.d+' صحن وسخ':'',c.e?c.e+' زبون ياكل':'',c.z?'زبون مجنون!':'',c.t?'رجّع المفك 🪛 لغرفة المولد':''].filter(Boolean).join(' · ')+' — نظّف كل شي قبل ما تطلع',240)}return false}
+  if(!G.exitOpen){G.exitOpen=1;G.sprites.push({x:EXITP.x,y:EXITP.y,s:'exitm',k:'exitm'});msg('✨ المحل نظيف! روح اطلع من الباب الأمامي 🚪 (تحت آخر الممر) عشان تخلّص اليوم',360);try{SFX.coin()}catch(e){}}
+  const hs=NET.inGame?[PL[0],PL[1]]:[P];return hs.some(p=>Math.hypot(p.x-EXITP.x,p.y-EXITP.y)<1.05)};
+// HUD checklist while closing
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!G||!G.closing||G.ended||(mode!=='play'&&mode!=='pick'))return;const c=G.cln||{b:0,d:0,e:0,z:0};
+  const rows=[[c.b?'⬜':'✅','🧹 الوسخ في الأرض'+(c.b?' ('+c.b+')':'')],[c.d?'⬜':'✅','🍽️ الصحون الوسخة'+(c.d?' ('+c.d+')':'')]];if(c.e)rows.push(['⏳','😋 زباين ياكلون ('+c.e+')']);if(c.z)rows.push(['⬜','🤪 اطرد المجنون']);if(c.t)rows.push(['⬜','🪛 رجّع المفك مكانه']);
+  const all=!(c.b||c.d||c.e||c.z||c.t);rows.push([all?'➡️':'⬜','🚪 اطلع من الباب الأمامي']);
+  ctx.save();ctx.direction='rtl';ctx.textAlign='right';ctx.textBaseline='middle';ctx.font='bold 14px sans-serif';const w=230,x=VW-12,y=MOB?150:118,h=28+rows.length*21;
+  ctx.fillStyle='rgba(10,20,30,.78)';ctx.fillRect(x-w,y,w,h);ctx.strokeStyle=all?'#5f5':'#fc6';ctx.lineWidth=2;ctx.strokeRect(x-w,y,w,h);ctx.fillStyle=all?'#7f7':'#ffd27a';ctx.fillText('🏁 تسكير المحل',x-10,y+14);
+  ctx.font='13px sans-serif';rows.forEach((r,i)=>{ctx.fillStyle=r[0]==='✅'?'#8f8':'#fff';ctx.fillText(r[0]+' '+r[1],x-10,y+36+i*21)});ctx.restore()}catch(e){}}}
+
+// ---- v17m: breakdowns 🔧 (stove / cutting board / fridge) fixed with the screwdriver 🪛 from the generator room (put it back after) · power cuts in the fun game too
+const TOOLP={x:22.6,y:1.3};const BRK_N={S:'الفرن 🔥',C:'لوح التقطيع 🔪',F:'الثلاجة 🧊'};
+SP.toolb1=mkSpr(g=>{g.fillStyle='#7a5a3a';g.fillRect(6,8,20,16);g.fillStyle='#9a7a5a';for(let y=10;y<24;y+=3)for(let x=8;x<26;x+=3)g.fillRect(x,y,1,1);g.fillStyle='#e8c020';g.fillRect(9,13,7,4);g.fillStyle='#bbb';g.fillRect(16,14.4,8,1.3);g.fillStyle='#555';g.fillRect(15,30,2,17)});
+SP.toolb0=mkSpr(g=>{g.fillStyle='#7a5a3a';g.fillRect(6,8,20,16);g.fillStyle='#9a7a5a';for(let y=10;y<24;y+=3)for(let x=8;x<26;x+=3)g.fillRect(x,y,1,1);g.strokeStyle='#fff';g.lineWidth=.5;g.setLineDash([1,1]);g.strokeRect(9,13,7,4);g.strokeRect(16,14.4,8,1.3);g.fillStyle='#555';g.fillRect(15,30,2,17)});
+ING.tool='مفك 🪛';IEM.tool='🪛';
+function tb(){return G&&G.sprites.find(s=>s.k==='toolb')}
+function brKey(f){return f&&BRK_N[f.c]?f.c+(f.c==='F'?'':','+f.x+','+f.y):null}
+function isBrk(f){const k=brKey(f);return k&&G.brk&&G.brk[k]}
+{const _ns=newStage;newStage=function(){_ns.apply(this,arguments);if(!G)return;G.brk={};G.fixN={};G.bkT=45+Math.random()*40;G.pcT=60+Math.random()*40;for(const p of [P,PL[0],PL[1]])if(p)p.tool=0;
+  if(!tb())G.sprites.push({x:TOOLP.x,y:TOOLP.y,s:'toolb1',k:'toolb'})}}
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||!G.brk||NET.role==='guest')return;const st=G.st;
+  G.tools=[PL[0].tool|0,PL[1].tool|0];if(!NET.inGame)G.tools=[P.tool|0,0];
+  for(const sk of ['stove','stove2']){const s=G[sk];if(s&&G.brk[sk==='stove'?'S,7,1':'S,8,1']&&G.power)s.t=Math.max(0,s.t-1)}
+  if(!st.orders||st.endless&&false||G.closing||G.dead||G.i<1)return;
+  G.bkT-=dt;if(G.bkT<=0){G.bkT=50+Math.random()*45;const keys=['S,7,1','S,8,1','C,4,1','C,5,1','F'].filter(k=>!G.brk[k]);if(keys.length&&Object.keys(G.brk).length<2){const k=keys[Math.random()*keys.length|0];G.brk[k]=1;
+      try{SFX.bad();nz(.3,300,1,.2)}catch(e){}msg('💥🔧 '+BRK_N[k[0]]+' خرب! جيب المفك 🪛 من غرفة المولد وصلّحه',320)}}
+  if(window.FUN&&G.power){G.pcT-=dt;if(G.pcT<=0){G.pcT=70+Math.random()*50;G.power=false;try{SFX.power()}catch(e){}msg('⚡ الكهرباء طفت! الفرن وقف… روح غرفة المولد وصلّح المولد (اضغط كثير)',320)}}}}
+function toolHas(){return P.tool|0}
+{const _it=interact;interact=function(){if(!G||!G.brk||(mode!=='play'&&!ACTOR)||(NET.role==='guest'&&!ACTOR))return _it.apply(this,arguments);
+  const ns=nearSprite();
+  if(ns&&ns.k==='toolb'){if(P.tool){P.tool=0;ns.s='toolb1';SFX.pick();return msg('🪛 رجّعت المفك مكانه 👍')}if(ns.s==='toolb1'){ns.s='toolb0';P.tool=1;SFX.pick();if(!ACTOR&&window.fpStart)fpStart('pick','🪛');
+      return msg(Object.keys(G.brk).length?'🪛 أخذت المفك! روح صلّح '+Object.keys(G.brk).map(k=>BRK_N[k[0]]).join(' و ')+' — وبعدين رجّعه هنا':'🪛 أخذت المفك — ولا شي خربان الحين، رجّعه مكانه',260)}
+    return msg('🪛 المفك مو هنا… مع صاحبك')}
+  const f=ns?null:facing();const k=brKey(f);
+  if(k&&G.brk[k]){if(!P.tool){SFX.bad();return msg('🔧 '+BRK_N[f.c]+' خربان! جيب المفك 🪛 من غرفة المولد (جنب المولد)',240)}
+    G.fixN[k]=(G.fixN[k]|0)+1;try{SFX.chop()}catch(e){}G.shake=Math.max(G.shake||0,1.5);if(!ACTOR&&window.fpStart)fpStart('fix','🪛');
+    if(G.fixN[k]>=5){delete G.brk[k];G.fixN[k]=0;try{SFX.ding()}catch(e){}return msg('✅ صلّحت '+BRK_N[f.c]+'! لا تنسى ترجّع المفك 🪛 مكانه في غرفة المولد',260)}return msg('🪛 تصليح… '+G.fixN[k]+'/5',80)}
+  return _it.apply(this,arguments)}}
+{const _ga=guestAct;guestAct=function(){try{const ns=nearSprite();const f=ns?null:facing();const k=brKey(f);if(k&&G.brk&&G.brk[k]){NET.send({t:'act'});return}}catch(e){}return _ga.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G&&G.brk){const ns=nearSprite();const mt=NET.role==='guest'?(G.tools&&G.tools[1]):P.tool;
+    if(ns&&ns.k==='toolb')return mt?'🪛 رجّع المفك مكانه':ns.s==='toolb1'?'🪛 خذ المفك (تصلّح فيه الأشياء الخربانة)':'🪛 المفك مع صاحبك';
+    const f=ns?null:facing(),k=brKey(f);if(k&&G.brk[k])return mt?'🪛 صلّح '+BRK_N[f.c]+' ('+(G.fixN&&G.fixN[k]|0)+'/5)':'🔧 '+BRK_N[f.c]+' خربان — تحتاج المفك 🪛'}
+  return _pt.apply(this,arguments)}}
+window.BRKI=function(ic){if(!G||!G.brk||!BRK_N[ic.c])return null;for(const[dx,dy]of[[0,1],[1,0],[0,-1],[-1,0]]){const tx=Math.round(ic.x-.5-dx*.62),ty=Math.round(ic.y-.5-dy*.62);if(M[ty]&&M[ty][tx]===ic.c){const k=brKey({c:ic.c,x:tx,y:ty});return k&&G.brk[k]?['🔧','💥']:null}}return null};
+{const _cc=clnCount;clnCount=function(){const c=_cc();c.t=((G.tools||[0,0]).some(x=>x)||(!NET.inGame&&P.tool))?1:0;return c}}
+// HUD: power banner in the fun game, tool in hand, closing row
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!G||(mode!=='play'&&mode!=='pick'))return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  const mt=NET.role==='guest'?(G.tools&&G.tools[1]):P.tool;
+  if(mt){ctx.font='bold 14px sans-serif';const t='🪛 معك المفك — رجّعه مكانه لما تخلص';const w=ctx.measureText(t).width+18;ctx.fillStyle='rgba(60,40,0,.75)';ctx.fillRect(VW/2-w/2,VH-(MOB?182:76)-12,w,24);ctx.fillStyle='#ffd23f';ctx.fillText(t,VW/2,VH-(MOB?182:76))}
+  if(window.FUN&&!G.power){ctx.font='bold 16px sans-serif';const t='⚡ الكهرباء طافية! صلّح المولد في غرفة المولد';const w=ctx.measureText(t).width+20;ctx.fillStyle=(G.t*3|0)%2?'rgba(120,0,0,.8)':'rgba(60,0,0,.8)';ctx.fillRect(VW/2-w/2,104,w,28);ctx.fillStyle='#fff';ctx.fillText(t,VW/2,118)}
+  ctx.restore()}catch(e){}}}
+{const _fd=fpDraw;fpDraw=function(W,H){if(FP.k==='fix'){const p=(ANT()-FP.t)/.3;if(p>=1)return;const sz=Math.min(W,H)*.2,hx=W-sz*1.1-(MOB?150:20),hy=H-sz*.95;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(hx,hy);ctx.rotate(Math.sin(p*Math.PI*2)*.6);ctx.font=Math.round(sz*.7)+'px sans-serif';ctx.fillText('🪛',0,-sz*.1);ctx.restore();return}return _fd.apply(this,arguments)}}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
