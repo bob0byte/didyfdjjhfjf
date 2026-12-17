@@ -497,7 +497,7 @@ function newStage(i){buildMap();mkIcons();mkDeco();const st=STAGES[i];
   [[2.5,11.5],[6,11.5],[2.5,14.5],[6,14.5],[4.3,16]].forEach(([x,y],k)=>G.sprites.push({x,y,s:'table',k:'table',tbl:k}));
   if(st.key)G.sprites.push({x:16,y:15.5,s:'key',k:'key'});
   if(st.mon)G.sprites.push({x:7.4,y:7.4,s:'pan',k:'wpn'});
-  G.sprites.push({x:1.7,y:6.6,s:'gun',k:'gun'});G.sprites.push({x:8.35,y:2.7,s:'monitor',k:'cam'});
+  G.sprites.push({x:6.1,y:8.45,s:'gun',k:'gun'});G.sprites.push({x:8.35,y:2.7,s:'monitor',k:'cam'});
   if(i>=2&&i<=5&&!SV.notes.includes(0))G.sprites.push({x:23,y:12,s:'note',k:'note',id:0});
   if(st.notes){if(!SV.notes.includes(1))G.sprites.push({x:16,y:1.6,s:'note',k:'note',id:1});if(!SV.notes.includes(2))G.sprites.push({x:15,y:9,s:'note',k:'note',id:2})}
   if(i>=4&&!SV.notes.includes(3))G.sprites.push({x:19.4,y:16.5,s:'note',k:'note',id:3,dark:1});
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=23,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=24,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
