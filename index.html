@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 61</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 62</div>
 </div></div>
 </div></div>
 
@@ -2249,14 +2249,15 @@ function renderSets(){
     for(const [k,n] of [['energy','⚡ طاقة لا نهائية'],['dmg','💥 ضرر ×2'],['speed','🏃 سرعة عالية'],['god','🛡 لا يُصاب']])h+=`<button class="b sm ${S.cheat[k]?'gr':'dk'}" data-ch="${k}">${n}: ${S.cheat[k]?'مفعّل':'متوقف'}</button>`;h+=`</div><div style="margin-top:6px;font-size:13px">🎯 تُطبّق على اللاعبين:</div><div class="row"><button class="b xs ${S.cheatP.every(Boolean)?'gr':'dk'}" data-cp="all">الكل</button>${[0,1,2,3].map(i=>`<button class="b xs ${S.cheatP[i]?'gr':'dk'}" data-cp="${i}">لاعب ${i+1}</button>`).join('')}</div>`}
   h+=`<div style="margin-top:10px;font-size:14px">اسم صانع اللعبة: <input id="sName" value="${(S.creator||'').replace(/"/g,'')}" maxlength="24" style="background:#000a;border:1px solid #ffcf33;color:#fff;border-radius:6px;padding:4px 8px;font:inherit;text-align:center"></div>`;
   h+=resetAsk?`<div style="margin-top:10px;background:#5a1a1a;border:2px solid #f55;border-radius:12px;padding:8px 14px"><div style="font-size:15px">⚠️ هل أنت متأكد؟ سيُمسح <b>كل</b> تقدمك (الفلوس، المشتريات، المراحل، الأكواد)! أزرار التحكم والاسم تبقى.</div><div class="row" style="margin-top:6px"><button class="b sm" id="rOk">✅ تأكيد</button><button class="b sm dk" id="rNo">❌ رفض</button></div></div>`:`<div style="margin-top:10px"><button class="b sm dk" id="rAsk">🔄 إعادة كل التقدم</button></div>`;
-  if(setVisits>=3)h+=`<div id="cm" title="اضغط عليه!"><img src="${iconURL('mon','virus')}" alt=""><div class="bar"><i id="cmf" style="width:${cmHp/30*100}%"></i></div><small id="cmn">${cmHp}</small></div>`;
+  if(S.cmDone)h+=`<div style="margin-top:10px"><button class="b sm" id="cmBtn" style="background:linear-gradient(#18c66b,#0a7a3a)">🧹 تنظيف الهاكات</button></div>`;
+  else if(setVisits>=3)h+=`<div id="cm" title="اضغط عليه!"><img src="${iconURL('mon','virus')}" alt=""><div class="bar"><i id="cmf" style="width:${cmHp/30*100}%"></i></div><small id="cmn">${cmHp}</small></div>`;
   $('sets').innerHTML=h;coinsUpdate();
   $('vM').oninput=e=>{S.vMusic=e.target.value/100;if(MUS)MUS.gain.value=S.vMusic;persist()};
   let vT=0;$('vS').oninput=e=>{S.vSfx=e.target.value/100;if(SFX)SFX.gain.value=S.vSfx;persist();const n=performance.now();if(n-vT>250){vT=n;ensureAudio();snd('hit',10)}};
   $('sSnd').onclick=()=>{S.sound=!S.sound;persist();if(S.sound)themeMusic(curPanel);else stopMusic();renderSets()};
   if($('rAsk'))$('rAsk').onclick=()=>{resetAsk=true;renderSets()};
   if($('rNo'))$('rNo').onclick=()=>{resetAsk=false;renderSets()};
-  if($('rOk'))$('rOk').onclick=()=>{const keep={names:S.names,binds:S.binds,creator:S.creator,sound:S.sound,tpos:S.tpos,tsz:S.tsz,ppos:S.ppos,pflip:S.pflip,psz:S.psz};S=Object.assign(defSave(),keep);resetAsk=false;setVisits=0;cmHp=30;view=[{},{},{},{}];battle.stage=0;battle.free=false;fixLoadouts();persist();applyTheme();snd('err');toast('🔄 تمت إعادة كل التقدم');renderSets()};
+  if($('rOk'))$('rOk').onclick=()=>{const keep={cmDone:S.cmDone,names:S.names,binds:S.binds,creator:S.creator,sound:S.sound,tpos:S.tpos,tsz:S.tsz,ppos:S.ppos,pflip:S.pflip,psz:S.psz};S=Object.assign(defSave(),keep);resetAsk=false;setVisits=0;cmHp=30;view=[{},{},{},{}];battle.stage=0;battle.free=false;fixLoadouts();persist();applyTheme();snd('err');toast('🔄 تمت إعادة كل التقدم');renderSets()};
   $('sPN').oninput=e=>{S.names=S.names||['','','',''];S.names[setTab]=e.target.value.slice(0,14);persist()};
   $('sTE').onclick=()=>touchEdit(true);
   $('sRst').onclick=()=>{S.binds[setTab]=clone(DEF_BINDS[setTab]);persist();renderSets()};
@@ -2276,7 +2277,8 @@ $('sets').addEventListener('click',e=>{
 
 /* ---- monster cleaner ---- */
 $('sets').addEventListener('click',e=>{const cm=e.target.closest('#cm');if(!cm)return;ensureAudio();cmHp--;snd('hit');cm.classList.remove('hit');void cm.offsetWidth;cm.classList.add('hit');
-  $('cmf').style.width=(cmHp/30*100)+'%';$('cmn').textContent=cmHp;if(cmHp<=0){cm.remove();snd('ko');openClean()}});
+  $('cmf').style.width=(cmHp/30*100)+'%';$('cmn').textContent=cmHp;if(cmHp<=0){cm.remove();snd('ko');S.cmDone=1;persist();openClean()}});
+$('sets').addEventListener('click',e=>{if(e.target.closest('#cmBtn')){ensureAudio();snd('buy');openClean()}});
 function cleanItems(){const a=[];
   if(S.master)a.push(['👑 الكود الكبير (كل شي مفتوح + أوامر الغش)',()=>{S.master=false;if(!S.hackBought)S.theme=false;for(const k in S.cheat)S.cheat[k]=false}]);
   if(S.mapMode)a.push(['🗺️ نمط الخريطة',()=>{S.mapMode=false;if(battle.type==='boss')battle.type='explore'}]);
