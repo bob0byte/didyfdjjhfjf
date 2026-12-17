@@ -297,7 +297,7 @@ window.__bootT0=Date.now();window.__bootI=setInterval(()=>{v=Math.min(window.__b
   <div style="font-size:14px;color:#aab">اكتب الكود أو حلّ اللغز</div>
   <input id="codeIn" autocomplete="off" placeholder="الكود...">
   <div class="row"><button class="b gr" id="codeOk">تفعيل</button><button class="b dk" id="codeNo">إغلاق</button></div>
-  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 63</div>
+  <div class="row" style="margin-top:8px"><button class="b sm alt" id="riddleBtn">🧩 ألغاز الأكواد</button></div><div id="riddles"></div><div id="codeMsg" style="margin-top:10px;min-height:22px;font-size:15px"></div><div style="font-size:11px;color:#778;margin-top:4px">📦 نسخة اللعبة: 64</div>
 </div></div>
 </div></div>
 
@@ -4280,17 +4280,18 @@ function hitsMax(f){if(f._hmx)return f._hmx;const m=f.mon||{},tr=m.tier||1,h=hh(
   if(f.isBoss&&!f.minion&&!f.gate)b=18+h%7+tr*3;else if(f.isBoss||f.gate)b=9+h%5+tr*2;else b=4+h%4+tr;
   const nh=(typeof F!=='undefined'?F.filter(x=>x.team===0&&x.ctrl==='h').length:1)||1;b=Math.round(b*(1+.45*(nh-1)));return f._hmx=b}
 window.monHitsMax=hitsMax;
+const isBig=f=>!!(f.isBoss&&!f.minion||f.gate);window.monIsBig=isBig;
 const _T=Fighter.prototype.takeHit;Fighter.prototype.takeHit=function(dmg,stun,kb,dir,vy,att,...r){
   if(this.mon&&this.team===0&&false)return _T.call(this,dmg,stun,kb,dir,vy,att,...r);
   if(att&&att.mon&&att.team===1&&this.team===0&&!this.mon)dmg*=1.5;
-  if(!(this.mon&&this.team===1)||this.ko||!(dmg>0))return _T.call(this,dmg,stun,kb,dir,vy,att,...r);
+  if(!(this.mon&&this.team===1)||this.ko||!(dmg>0)||isBig(this))return _T.call(this,dmg,stun,kb,dir,vy,att,...r);
   const hm=hitsMax(this),hp0=this.hp,huge=dmg>=this.maxHp*.9;const res=_T.call(this,0.01,stun,kb,dir,vy,att,...r);
   if(res==='block'||res==='none'||this.ko){if(!this.ko)this.hp=hp0;return res}
   this._hc=(this._hc||0)+(huge?5:(att&&att.tfT>0?2:1));
   if(this._hc>=hm){this.hp=0;this.die(dir)}else this.hp=Math.max(1,this.maxHp*(1-this._hc/hm));return res};
 const _D=Fighter.prototype.draw;Fighter.prototype.draw=function(c){const r=_D.call(this,c);
   try{if(!this.mon&&this.team===0&&!this.ko&&!this.hide&&typeof cheatFor==='function'&&cheatFor(this)&&S.cheat&&S.cheat.god){c=c||ctx;c.save();c.font='bold 13px Tahoma';c.textAlign='center';c.fillStyle='rgba(0,0,0,.55)';c.fillRect(this.x-62,this.y-232*this.sc-14,124,19);c.fillStyle='#7fe0ff';c.fillText('🛡 لا يُصاب (هاك مفعّل)',this.x,this.y-232*this.sc);c.restore()}}catch(e){}
-  try{if(this.mon&&this.team===1&&!this.ko&&!this.hide&&S.monHits!==false){c=c||ctx;const hm=hitsMax(this),left=Math.max(1,Math.ceil(this.hp/this.maxHp*hm-1e-6));
+  try{if(this.mon&&this.team===1&&!this.ko&&!this.hide&&S.monHits!==false&&!isBig(this)){c=c||ctx;const hm=hitsMax(this),left=Math.max(1,Math.ceil(this.hp/this.maxHp*hm-1e-6));
     c.save();c.font='bold 15px Tahoma';c.textAlign='center';const t='💥 '+left+'/'+hm;const w=c.measureText(t).width+12,y=this.y-(this.isBoss&&!this.minion?205:150)*this.sc;
     c.fillStyle='rgba(0,0,0,.6)';c.fillRect(this.x-w/2,y-15,w,20);c.fillStyle=left<=Math.ceil(hm*.25)?'#ff6a6a':'#ffe066';c.fillText(t,this.x,y);c.restore()}}catch(e){}return r};
 })()}catch(e){console.error('hits',e)}
