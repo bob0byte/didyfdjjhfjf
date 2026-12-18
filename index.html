@@ -710,7 +710,7 @@ const humanSlots=()=>{const a=[0,1,2,3].filter(i=>S.slots[i].type==='h');return 
 const payAll=n=>(ST('earn',Math.round(n*.6)),0)||humanSlots().forEach(i=>{const pt=petOf(i);S.wal[i]+=Math.max(1,Math.round(n*.6*(1+((pt&&pt.fx.coin)||0))))});
 const cheatsOn=()=>!!(S.master||S.cheatsOn);
 const cheatFor=f=>cheatsOn()&&!!S.cheatP[f.slot];
-function persist(){try{LS.setItem(SAVEK,JSON.stringify(S))}catch(e){}}
+function persist(){try{const PR=window.PAIR;if(PR&&PR.on&&PR.code){let a={};try{a=JSON.parse(LS.getItem('fg_pairs')||'{}')||{}}catch(_){}a[PR.code]=S;LS.setItem('fg_pairs',JSON.stringify(a));if(PR.own)LS.setItem(SAVEK,JSON.stringify(PR.own));return}LS.setItem(SAVEK,JSON.stringify(S))}catch(e){}}
 function worldsBeaten(){try{return WORLD_ORDER.filter(id=>(S.xp&&S.xp[id]&&S.xp[id].k>=1)||(S.ex&&S.ex[id]&&S.ex[id].k[BOSSI]>=1)).length}catch(e){return 99}}
 function itemReq(c,id){const d=CAT[c]&&CAT[c][id];if(!d)return 0;if(d.myth)return 3+Math.floor((d.mi||0)/2);if(d.leg&&d.price>0)return 1+Math.floor((d.li||0)/3);return 0}
 const itemLocked=(c,id)=>!S.master&&itemReq(c,id)>worldsBeaten();
@@ -3442,16 +3442,27 @@ function netF(st,slot,team,ctrl){const f=new Fighter({slot,ctrl,team,lo:st.lo,na
   Object.assign(f,{maxHp:st.maxHp,spd:st.spd,pow:st.pow,sc:st.sc,col:st.col,dark:st.dark,ab:st.ab||{},up:st.up||{},hk:!!st.hk});f.hp=f.maxHp;return f}
 function netSt(t,c){const e=$('onSt');if(e){e.innerHTML=t;e.style.color=c||'#ffe066'}}
 function netSend(o){try{if(NET.conn&&NET.conn.open)NET.conn.send(o)}catch(_){}}
-function netReset(keepMsg){clearTimeout(NET.to);try{NET.conn&&NET.conn.close()}catch(_){}try{NET.peer&&NET.peer.destroy()}catch(_){}
+function netReset(keepMsg){clearTimeout(NET.to);try{pairExit()}catch(_){}try{NET.conn&&NET.conn.close()}catch(_){}try{NET.peer&&NET.peer.destroy()}catch(_){}
   NET.on=false;NET.role=null;NET.peer=null;NET.conn=null;NET.code='';NET.rst=null;NET.inGame=false;if(!keepMsg)netSt('');netUI()}
-function netCode(){const A='ABCDEFGHJKMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<5;i++)s+=A[Math.random()*A.length|0];return s}
+function netCode(){let s=LS.getItem('fg_room');if(!/^\d{6}$/.test(s||'')){s=''+(1+Math.random()*9|0);for(let i=0;i<5;i++)s+=Math.random()*10|0;LS.setItem('fg_room',s)}return s}
+/* ---- 🤝 shared save for the two of you (per room code) ---- */
+const PAIR={on:false,code:null,own:null};
+function pairLoad(){try{return JSON.parse(LS.getItem('fg_pairs')||'{}')||{}}catch(e){return{}}}
+function pairNorm(o,own){const d=defSave();const keep={names:own.names,binds:own.binds,creator:own.creator,sound:own.sound,vMusic:own.vMusic,vSfx:own.vSfx,devId:own.devId,cmDone:own.cmDone,tpos:own.tpos,tsz:own.tsz,ppos:own.ppos,pflip:own.pflip,psz:own.psz,master:own.master,coopP:own.coopP,door:true,p2u:true,secretStar:true};
+  if(!o)return Object.assign(d,keep,{pairNew:1});const r=Object.assign(d,o,{names:own.names,binds:own.binds,devId:own.devId,master:own.master,sound:own.sound,vMusic:own.vMusic,vSfx:own.vSfx});r.cheat=Object.assign(defSave().cheat,o.cheat||{});r.owned=Object.assign(defSave().owned,o.owned||{});
+  r.slots=defSave().slots.map((q,i)=>{const z=(o.slots||[])[i]||{};return{type:z.type||q.type,lo:Object.assign(q.lo,z.lo||{})}});r.coopP=Object.assign({},own.coopP||{},o.coopP||{});return r}
+function pairRefresh(){try{fixLoadouts()}catch(e){}try{applyTheme()}catch(e){}try{coinsUpdate()}catch(e){}}
+function pairEnter(){const code=NET.code;if(!code||PAIR.on)return;persist();PAIR.own=S;const all=pairLoad();const o=all[code];S=pairNorm(o,PAIR.own);PAIR.on=true;PAIR.code=code;const fresh=!o;persist();pairRefresh();
+  toast(fresh?'🤝 حفظة جديدة لكم أنتم الاثنين (الغرفة '+code+') — اللي تجمعونه مع بعض ينحفظ فيها':'🤝 رجعت حفظتكم مع بعض (الغرفة '+code+') 💾',4500)}
+function pairExit(){if(!PAIR.on)return;persist();const own=PAIR.own;own.coopP=Object.assign({},own.coopP||{},S.coopP||{});S=own;PAIR.on=false;PAIR.code=null;PAIR.own=null;persist();pairRefresh();toast('👤 رجعت لحفظتك أنت 💾',3500)}
+window.PAIR=PAIR;
 function netHost(){if(!window.Peer){netSt('❌ ما قدرت أشغّل الأونلاين في هذا الجهاز','#ff7070');return}netReset(true);NET.role='host';NET.code=netCode();netSt('⏳ أسوّي الغرفة…');
   const p=new Peer(NETPRE+NET.code,netOpts());NET.peer=p;
-  p.on('open',()=>{netSt('✅ الغرفة جاهزة! عطِ صاحبك هذا الكود:<div style="font-size:44px;letter-spacing:8px;color:#7dffa0;margin:6px 0;direction:ltr">'+NET.code+'</div>⏳ أنتظر صاحبك يدخل…');netUI()});
+  p.on('open',()=>{NET.idTry=0;netSt('✅ الغرفة جاهزة! عطِ صاحبك هذا الكود (🔒 كودك ثابت ما يتغير):<div style="font-size:44px;letter-spacing:8px;color:#7dffa0;margin:6px 0;direction:ltr">'+NET.code+'</div>⏳ أنتظر صاحبك يدخل…');netUI()});
   p.on('connection',c=>{if(NET.conn&&NET.conn.open){try{c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)})}catch(_){}return}netBind(c)});
-  p.on('error',e=>{if(e&&e.type==='unavailable-id'){netHost();return}netErr(e)});
+  p.on('error',e=>{if(e&&e.type==='unavailable-id'){NET.idTry=(NET.idTry|0)+1;if(NET.idTry<=6){netSt('⏳ الغرفة '+NET.code+' لسا مسكّرة من قبل… أحاول مرة ثانية ('+NET.idTry+'/6)');setTimeout(()=>{if(NET.role==='host'&&!NET.on)netHost()},3000)}else{NET.idTry=0;netErr(e)}return}netErr(e)});
   p.on('disconnected',()=>{try{if(NET.role==='host'&&!p.destroyed)p.reconnect()}catch(_){}})}
-function netJoin(code){code=(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){netSt('اكتب الكود اللي عند صاحبك','#ff7070');return}
+function netJoin(code){code=(code||'').trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){netSt('اكتب الكود اللي عند صاحبك','#ff7070');return}
   if(!window.Peer){netSt('❌ ما قدرت أشغّل الأونلاين في هذا الجهاز','#ff7070');return}
   netReset(true);NET.role='guest';NET.code=code;netSt('⏳ أدوّر على الغرفة '+code+'…');const p=new Peer(netOpts());NET.peer=p;
   p.on('open',()=>{const c=p.connect(NETPRE+code,{serialization:'json',reliable:true});netBind(c)});
@@ -3460,9 +3471,9 @@ function netJoin(code){code=(code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g
 function netErr(e){const t=e&&e.type;netSt(t==='peer-unavailable'?'❌ ما فيه غرفة بهذا الكود':t==='network'||t==='server-error'||t==='socket-error'?'❌ ما فيه نت أو السيرفر ما يرد، جرّب بعدين':'❌ صار خطأ في الاتصال ('+(t||'?')+')','#ff7070');
   if(NET.inGame)netLeaveLocal('❌ انقطع الاتصال');netReset(true)}
 function netBind(c){NET.conn=c;
-  c.on('open',()=>{clearTimeout(NET.to);NET.on=true;netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});
+  c.on('open',()=>{clearTimeout(NET.to);NET.on=true;try{pairEnter();if(NET.role==='guest')LS.setItem('fg_lastroom',NET.code)}catch(e){console.warn('pair',e)}netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});
   c.on('data',d=>{try{netOn(d)}catch(e){}});
-  c.on('close',()=>{if(NET.conn!==c)return;const g=NET.inGame;if(g)netLeaveLocal('🔌 صاحبك طلع من القيم');const r=NET.role;NET.conn=null;NET.on=false;NET.rst=null;
+  c.on('close',()=>{if(NET.conn!==c)return;try{pairExit()}catch(_){}const g=NET.inGame;if(g)netLeaveLocal('🔌 صاحبك طلع من القيم');const r=NET.role;NET.conn=null;NET.on=false;NET.rst=null;
     if(r==='host'&&NET.peer&&!NET.peer.destroyed){NET.role='host';netSt('🔌 صاحبك طلع. الكود: <b style="direction:ltr;display:inline-block">'+NET.code+'</b> — أنتظر أحد يدخل…','#ffb060')}else{netReset(true);netSt('🔌 انقطع الاتصال','#ffb060')}netUI()});
   c.on('error',()=>{})}
 function netOn(d){
@@ -3525,9 +3536,9 @@ $('onl').innerHTML=`<div class="ph"><button class="b sm dk" data-go="menu">↩ �
 ${(function(){try{if(/claudeusercontent|claude\.ai/.test(location.hostname))return true;return window.top!==window.self&&!/github\.io$/.test(location.hostname)}catch(e){return true}})()?`<div id="inClaudeN" style="background:#3a1010;border:2px solid #f66;border-radius:10px;padding:8px 12px;margin:6px auto 10px;max-width:520px;font-size:14px;line-height:1.7;color:#fff;text-align:center">⚠️ <b>اللعب أونلاين ما يشتغل من داخل Claude</b><br>Claude يمنع الألعاب من الاتصال بجوال ثاني، فصاحبك ما يقدر يدخل الغرفة من هنا.<br>✅ الحل: أنت وصاحبك حمّلوا تطبيق حلبة الأساطير والعبوا منه:<br><a href="https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/hilbat-alasateer.apk" target="_blank" rel="noopener" style="color:#7cf;font-weight:bold">⬇️ رابط تحميل التطبيق</a> <button class="b sm" style="font-size:14px;padding:4px 10px" onclick="(function(b){var t='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/hilbat-alasateer.apk';try{navigator.clipboard.writeText(t).then(function(){b.textContent='✅ تم النسخ'},function(){b.textContent=t})}catch(e){b.textContent=t}})(this)">📋 انسخ الرابط</button><br>🍎 للآيفون: افتحوا <a href="https://bob0byte.github.io/didyfdjjhfjf/" target="_blank" rel="noopener" style="color:#7cf;font-weight:bold">نسخة الموقع</a> في Safari، وبعدين زر المشاركة ⬆️ ← «إضافة إلى الشاشة الرئيسية»</div>`:''}<div id="onSt" style="min-height:70px;font-size:18px;margin:8px 0"></div>
 <div class="row" id="onNmR">✏️ اسمك: <input id="onNm" maxlength="16" placeholder="اسمك" autocomplete="off" style="font-size:18px;width:200px;padding:5px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"></div>
 <div class="row"><button class="b gr" id="onHost">🏠 سوّ غرفة</button><button class="b" id="onCp" style="display:none;background:linear-gradient(#2a8a5a,#1a6040)">📋 انسخ كود الغرفة</button></div>
-<div class="row" id="onJoinR" style="margin-top:10px"><input id="onCode" maxlength="6" placeholder="الكود" autocomplete="off" style="font-size:22px;width:150px;text-align:center;direction:ltr;text-transform:uppercase;padding:6px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"><button class="b alt" id="onJoin">🚪 ادخل الغرفة</button></div>
+<div class="row" id="onJoinR" style="margin-top:10px"><input id="onCode" maxlength="6" inputmode="numeric" pattern="[0-9]*" placeholder="الكود (أرقام)" autocomplete="off" style="font-size:22px;width:150px;text-align:center;direction:ltr;text-transform:uppercase;padding:6px;border-radius:10px;border:2px solid #556;background:#111827;color:#fff"><button class="b alt" id="onJoin">🚪 ادخل الغرفة</button></div>
 <div class="row" style="margin-top:10px"><button class="b gr" id="onGo" style="display:none;font-size:22px">▶ ابدأ القتال</button><button class="b" id="onCo" style="display:none;font-size:20px;background:linear-gradient(90deg,#1fa37f,#4aa8ff)">🤝 العبوا مع بعض</button><button class="b dk" id="onX" style="display:none">✖ قطع الاتصال</button></div>
-<div style="font-size:12px;color:#889;margin-top:14px">⚔️ ابدأ القتال = ضد بعض، الفايز يكسب فلوس 💰<br>🤝 العبوا مع بعض = أنتم الاثنين ضد الوحوش، مراحل تعاون لها حفظ خاص فيكم أنتم الاثنين بس — تكملون من وين وقفتوا كل ما تلعبون مع بعض. كل واحد يلعب بشخصيته وأغراضه.</div>`;
+<div style="font-size:12px;color:#889;margin-top:14px">⚔️ ابدأ القتال = ضد بعض، الفايز يكسب فلوس 💰<br>🤝 العبوا مع بعض = أنتم الاثنين ضد الوحوش.<br>🔒 كود غرفتك ثابت — نفس الكود كل مرة. و💾 لما تتصلون يصير لكم حفظة جديدة مع بعض (فلوس وشخصيات وأغراض) — لما تطلعون كل واحد يرجع لحفظته، ولما ترجعون بنفس الكود ترجع حفظتكم مع بعض.</div>`;
 {const ni=$('onNm');ni.addEventListener('keydown',e=>e.stopPropagation());ni.addEventListener('input',()=>{if(!S.names)S.names=['','','',''];S.names[0]=ni.value.slice(0,16);persist();if(NET.on&&NET.rst)netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}})})}
 $('onHost').onclick=()=>{ensureAudio();netHost()};$('onJoin').onclick=()=>{ensureAudio();netJoin($('onCode').value)};
 $('onCode').addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')netJoin($('onCode').value)});
