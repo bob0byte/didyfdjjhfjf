@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=17,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=18,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2979,6 +2979,174 @@ setInterval(()=>{try{if(NET.inGame&&NET.send)NET.send({t:'wal',c:myBase()})}catc
 {const _nc=netClose;netClose=function(){MATE.c=null;return _nc.apply(this,arguments)}}
 function walTxt(me,e){const a=myBase()+(e[me]|0),b=MATE.c==null?null:MATE.c+(e[1-me]|0);
   return '🧑‍🍳 أنا: '+a+'💰 (+'+(e[me]|0)+' اليوم)   ·   🤝 صاحبي: '+(b==null?'…':b+'💰')+' (+'+(e[1-me]|0)+' اليوم)'}
+
+// ---- v17v: 🗺️ new parts after part 1 — 🚢 ship, ❄️ snow cabin, 🏜️ desert, 🚀 space station.
+// Each part re-skins the restaurant, adds its own condition, and sends creatures you MUST beat (horror: monsters · cooking: sharks, snowmen…)
+const PT_HOR=typeof FST==='undefined';// cook horror file has no FST
+const PT_BASE=STAGES.length;
+const PARTS={
+ 2:{n:'السفينة',e:'🚢',th:'ship',foe:PT_HOR?{s:'f_squid',n:'مخلوق البحر',e:'🦑',pl:'مخلوقات البحر',hp:4}:{s:'f_shark',n:'القرش',e:'🦈',pl:'القروش',hp:3},
+   cond:'🌊 السفينة تتمايل، وكل شوي تجي موجة كبيرة',
+   st:[{n:'🚢 أول رحلة',orders:4,kills:4,menu:['fish','rice','soup','salad'],intro:PT_HOR?'المطعم صار على سفينة قديمة في نص البحر… 🌊\nبالليل تسمع شي يزحف على السطح.\nمخلوقات طالعة من البحر ولازم تقتلها قبل لا تخلّص اليوم!':'مطعمك صار على سفينة في نص البحر! 🚢🌊\nبس انتبه… القروش تنط على السطح مع الموج 🦈\nاضربها بالمكنسة 🧹 وارجعها للبحر!'},
+       {n:'🌊 العاصفة',orders:5,kills:6,menu:['fish','rice','soup','sandwich','burger'],intro:PT_HOR?'العاصفة بدأت… والموج صار أعلى.\nالمخلوقات زادت وصارت أقوى.\nاطبخ… واقتلها كلها.':'عاصفة في البحر! ⛈️\nالموج أكبر والقروش أكثر 🦈🦈\nاطبخ وطرّدها كلها!'}]},
+ 3:{n:'الكوخ الثلجي',e:'❄️',th:'ice',foe:PT_HOR?{s:'f_yeti',n:'وحش الثلج',e:'👹',pl:'وحوش الثلج',hp:4}:{s:'f_snow',n:'رجل الثلج',e:'⛄',pl:'رجال الثلج',hp:3},
+   cond:'🥶 البرد: لو برد جسمك تمشي ببطء — دفّي جنب النار 🔥 أو الفرن',
+   st:[{n:'❄️ الكوخ الثلجي',orders:4,kills:4,menu:['soup','egg','rice','burger'],intro:PT_HOR?'المطعم في كوخ فوق جبل ثلج… ❄️\nبرد يقص العظم، والنار هي الشي الوحيد اللي يدفّيك 🔥\nوبرا… فيه شي أبيض كبير يمشي.':'مطعمك صار في كوخ فوق الجبل! ❄️🏔️\nالجو بارد — دفّي جنب النار 🔥\nورجال الثلج ⛄ صحوا وجايين يخربون المطبخ!'},
+       {n:'🌨️ عاصفة الثلج',orders:5,kills:6,menu:['soup','egg','rice','fish','sandwich'],intro:PT_HOR?'عاصفة ثلج… والكهرباء ضعيفة.\nوحوش الثلج صارت أكثر.':'عاصفة ثلجية! 🌨️\nالبرد أقوى ورجال الثلج أكثر ⛄⛄'}]},
+ 4:{n:'الصحراء',e:'🏜️',th:'sand',foe:PT_HOR?{s:'f_mummy',n:'المومياء',e:'🧟',pl:'المومياوات',hp:4}:{s:'f_scorp',n:'العقرب',e:'🦂',pl:'العقارب',hp:2},
+   cond:'🌪️ عواصف رمل تجي كل شوي: ما تشوف زين وتمشي ببطء',
+   st:[{n:'🏜️ خيمة الصحراء',orders:4,kills:4,menu:['rice','salad','egg','burger'],intro:PT_HOR?'المطعم صار خيمة في نص الصحراء… 🏜️\nتحت الرمل فيه قبور قديمة.\nوالليلة… شي طالع منها.':'مطعمك صار خيمة في الصحراء! 🏜️🐪\nانتبه من عواصف الرمل 🌪️\nوالعقارب 🦂 داخلة المطبخ — اضربها!'},
+       {n:'🌪️ عاصفة الرمل',orders:5,kills:6,menu:['rice','salad','sandwich','fish','soup'],intro:PT_HOR?'العاصفة غطّت كل شي.\nوالمومياوات صارت أكثر.':'عاصفة رمل قوية! 🌪️\nوالعقارب زادت 🦂🦂'}]},
+ 5:{n:'محطة الفضاء',e:'🚀',th:'space',foe:PT_HOR?{s:'f_alien',n:'الكائن الفضائي',e:'👽',pl:'الكائنات الفضائية',hp:5}:{s:'f_slime',n:'السلايم الفضائي',e:'👾',pl:'السلايمات',hp:3},
+   cond:'🫧 الأكسجين ينقص — عبّه من الخزان الأزرق 🧪 قبل لا يخلص',
+   st:[{n:'🚀 محطة الفضاء',orders:4,kills:4,menu:['burger','egg','salad','soup'],intro:PT_HOR?'المطعم صار محطة في الفضاء… 🚀\nالأكسجين قليل، وفيه شي دخل المحطة مع الشحنة الأخيرة.\nلا تخليه يوصلك.':'مطعمك صار في الفضاء! 🚀🌌\nالأكسجين ينقص — عبّه من الخزان 🧪\nوالسلايمات الفضائية 👾 دخلت المطبخ!'},
+       {n:'👽 الغزو',orders:5,kills:7,menu:['burger','egg','salad','soup','sandwich'],intro:PT_HOR?'وصلوا… كلهم.\nاطبخ واقتلهم قبل لا يخلص الأكسجين.':'غزو فضائي! 👽\nالسلايمات صارت أكثر بكثير 👾👾'}]}};
+for(const k of [2,3,4,5]){const P_=PARTS[k];P_.idx=[];P_.st.forEach((s,j)=>{P_.idx.push(STAGES.length);STAGES.push(Object.assign({night:PT_HOR?1:0,power:PT_HOR?1:0},s,{part:k,pj:j,
+  goal:'اطبخ '+s.orders+' طلبات + '+(PT_HOR?'اقتل ':'اطرد ')+s.kills+' '+P_.foe.pl+' '+P_.foe.e}))})}
+function ptOf(st){return st&&st.part?PARTS[st.part]:null}
+function ptBaseDone(){return PT_HOR?!!(SV.ch1||Object.keys(SV.end||{}).length||(SV.max|0)>=PT_BASE):(SV.max|0)>=PT_BASE-1}
+function ptDone(k){const p=PARTS[k];return p.idx.every(i=>SV.pd&&SV.pd[i])}
+function ptOpen(k){return k===2?ptBaseDone():ptDone(k-1)}
+SPK.push('hp','em');
+
+// ---------- creature sprites ----------
+SP.f_shark=mkSpr(g=>{g.fillStyle='#4a6e8a';g.beginPath();g.moveTo(16,4);g.lineTo(22,16);g.lineTo(10,16);g.fill();g.beginPath();g.ellipse(16,28,9,15,0,0,7);g.fill();
+  g.fillStyle='#e8eef2';g.beginPath();g.ellipse(16,32,6,11,0,0,7);g.fill();g.fillStyle='#4a6e8a';g.beginPath();g.moveTo(10,41);g.lineTo(5,47);g.lineTo(16,43);g.lineTo(27,47);g.lineTo(22,41);g.fill();
+  g.beginPath();g.moveTo(7,26);g.lineTo(1,32);g.lineTo(9,31);g.fill();g.beginPath();g.moveTo(25,26);g.lineTo(31,32);g.lineTo(23,31);g.fill();
+  g.fillStyle='#fff';g.fillRect(11,18,4,4);g.fillRect(18,18,4,4);g.fillStyle='#111';g.fillRect(12,19,2,3);g.fillRect(19,19,2,3);g.fillStyle='#111';g.fillRect(10,16,5,1);g.fillRect(18,16,5,1);
+  g.fillStyle='#7a1010';g.beginPath();g.ellipse(16,27,6,3,0,0,7);g.fill();g.fillStyle='#fff';for(let x=11;x<21;x+=2){g.beginPath();g.moveTo(x,25);g.lineTo(x+1,27);g.lineTo(x+2,25);g.fill();g.beginPath();g.moveTo(x,29);g.lineTo(x+1,27.5);g.lineTo(x+2,29);g.fill()}});
+SP.f_squid=mkSpr(g=>{g.fillStyle='#3b1f4a';g.beginPath();g.ellipse(16,16,10,13,0,0,7);g.fill();g.fillStyle='#2a1436';for(let i=0;i<6;i++){const x=7+i*3.6;g.beginPath();g.moveTo(x,24);g.quadraticCurveTo(x+(i%2?4:-4),36,x+(i%2?-2:2),47);g.lineTo(x+2,47);g.quadraticCurveTo(x+(i%2?6:-2),36,x+3,24);g.fill()}
+  g.fillStyle='#5a2e6e';for(let i=0;i<8;i++){g.beginPath();g.arc(9+Math.random()*14,8+Math.random()*14,1,0,7);g.fill()}
+  g.fillStyle='#ffe040';g.beginPath();g.ellipse(11.5,17,3,2.2,0,0,7);g.ellipse(20.5,17,3,2.2,0,0,7);g.fill();g.fillStyle='#000';g.fillRect(11,15.5,1,3);g.fillRect(20,15.5,1,3);
+  g.fillStyle='#000';g.beginPath();g.ellipse(16,24,4,2,0,0,7);g.fill()});
+SP.f_yeti=mkSpr(g=>{g.fillStyle='#e8ecef';g.beginPath();g.ellipse(16,28,11,16,0,0,7);g.fill();g.beginPath();g.arc(16,11,8,0,7);g.fill();
+  g.fillRect(3,22,5,16);g.fillRect(24,22,5,16);g.fillRect(9,40,6,8);g.fillRect(17,40,6,8);g.fillStyle='#c9d2d8';for(let i=0;i<30;i++)g.fillRect(5+Math.random()*22,6+Math.random()*38,1,2);
+  g.fillStyle='#3a4a5a';g.beginPath();g.ellipse(16,12,5.5,5,0,0,7);g.fill();g.fillStyle='#ff2020';g.fillRect(12.5,10,2.5,2);g.fillRect(17,10,2.5,2);g.fillStyle='#fff';g.fillRect(13,15,1,2);g.fillRect(18,15,1,2);g.fillStyle='#000';g.fillRect(14,15,4,1)});
+SP.f_snow=mkSpr(g=>{g.fillStyle='#f4f8ff';g.beginPath();g.arc(16,38,9,0,7);g.fill();g.beginPath();g.arc(16,24,7,0,7);g.fill();g.beginPath();g.arc(16,12,6,0,7);g.fill();
+  g.strokeStyle='#6b4423';g.lineWidth=1.5;g.beginPath();g.moveTo(9,24);g.lineTo(2,18);g.moveTo(23,24);g.lineTo(30,18);g.stroke();
+  g.fillStyle='#222';g.fillRect(13,10,2,2);g.fillRect(18,10,2,2);g.fillRect(12,8,4,1);g.fillRect(17,8,4,1);g.fillStyle='#ff7a1a';g.beginPath();g.moveTo(16,12);g.lineTo(23,13.5);g.lineTo(16,14);g.fill();
+  g.fillStyle='#222';for(const y of[21,25,29])g.fillRect(15.5,y,1.5,1.5);g.fillStyle='#c22';g.fillRect(10,17,12,3);g.fillRect(19,17,3,7);g.fillStyle='#333';g.fillRect(10,3,12,3);g.fillRect(12,0,8,4)});
+SP.f_mummy=mkSpr(g=>{g.fillStyle='#cfc4a4';g.fillRect(10,14,12,22);g.beginPath();g.arc(16,9,6,0,7);g.fill();g.fillRect(3,16,7,4);g.fillRect(22,16,7,4);g.fillRect(11,36,4,12);g.fillRect(17,36,4,12);
+  g.strokeStyle='#8f8466';g.lineWidth=.8;for(let y=4;y<48;y+=2.6){g.beginPath();g.moveTo(9,y);g.lineTo(23,y+1.4);g.stroke()}
+  g.fillStyle='#000';g.fillRect(12,7,8,3);g.fillStyle='#5f5';g.fillRect(13,8,2,1.5);g.fillRect(17,8,2,1.5);g.fillStyle='rgba(0,0,0,.3)';g.fillRect(14,24,4,6)});
+SP.f_scorp=mkSpr(g=>{g.fillStyle='#c86a1e';g.beginPath();g.ellipse(16,40,8,5,0,0,7);g.fill();g.beginPath();g.ellipse(16,33,5,4,0,0,7);g.fill();
+  g.strokeStyle='#c86a1e';g.lineWidth=3;g.beginPath();g.moveTo(16,30);g.quadraticCurveTo(24,18,17,12);g.stroke();g.fillStyle='#7a2a0a';g.beginPath();g.moveTo(17,8);g.lineTo(20,13);g.lineTo(14,13);g.fill();
+  g.fillStyle='#c86a1e';g.beginPath();g.ellipse(5,33,4,3,-.5,0,7);g.ellipse(27,33,4,3,.5,0,7);g.fill();g.strokeStyle='#a0521a';g.lineWidth=1.2;for(const s of[-1,1])for(let i=0;i<3;i++){g.beginPath();g.moveTo(16+s*7,39+i*2);g.lineTo(16+s*13,42+i*2.5);g.stroke()}
+  g.fillStyle='#000';g.fillRect(14,34,1.5,1.5);g.fillRect(17,34,1.5,1.5);g.fillStyle='#fff';g.fillRect(14,34,.6,.6);g.fillRect(17,34,.6,.6)});
+SP.f_alien=mkSpr(g=>{g.fillStyle='#8a9a8e';g.beginPath();g.ellipse(16,11,9,10,0,0,7);g.fill();g.fillRect(14,20,4,4);g.fillRect(11,23,10,15);g.fillRect(7,24,3,16);g.fillRect(22,24,3,16);g.fillRect(12,38,3,10);g.fillRect(17,38,3,10);
+  g.fillStyle='#000';g.beginPath();g.ellipse(11.5,12,3.5,5,-.5,0,7);g.ellipse(20.5,12,3.5,5,.5,0,7);g.fill();g.fillStyle='rgba(255,40,40,.9)';g.fillRect(11,12,1.5,1.5);g.fillRect(20,12,1.5,1.5);g.fillStyle='#000';g.fillRect(15,18,2,1)});
+SP.f_slime=mkSpr(g=>{g.fillStyle='#5ee05a';g.beginPath();g.moveTo(4,46);g.quadraticCurveTo(2,20,16,18);g.quadraticCurveTo(30,20,28,46);g.closePath();g.fill();g.fillStyle='#8ff58a';g.beginPath();g.ellipse(11,26,3,5,-.3,0,7);g.fill();
+  g.strokeStyle='#3a9a36';g.lineWidth=1.5;g.beginPath();g.moveTo(16,18);g.lineTo(16,9);g.stroke();g.fillStyle='#ff5ae0';g.beginPath();g.arc(16,8,2.5,0,7);g.fill();
+  g.fillStyle='#fff';g.beginPath();g.arc(16,30,6,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(16,31,3,0,7);g.fill();g.fillStyle='#fff';g.fillRect(16,29,1.5,1.5);
+  g.fillStyle='#2a7a26';g.fillRect(10,23,5,1.5);g.fillRect(17,23,5,1.5);g.fillStyle='#2a7a26';g.beginPath();g.ellipse(16,39,4,1.6,0,0,Math.PI);g.fill()});
+SP.fire=mkSpr(g=>{g.fillStyle='#5a3a20';g.fillRect(6,40,20,5);g.fillStyle='#7a4a28';g.fillRect(8,37,16,4);for(let i=0;i<3;i++){g.fillStyle=['#ff4a10','#ff9a20','#ffe060'][i];g.beginPath();g.moveTo(8+i*2,38);g.quadraticCurveTo(16,14+i*6,24-i*2,38);g.fill()}});
+SP.o2=mkSpr(g=>{g.fillStyle='#1e5fa8';g.fillRect(9,14,14,32);g.beginPath();g.arc(16,14,7,Math.PI,0);g.fill();g.fillStyle='#7fc4ff';g.fillRect(11,20,3,22);g.fillStyle='#ddd';g.fillRect(14,4,4,4);g.fillStyle='#fff';g.font='6px sans-serif';g.textAlign='center';g.fillText('O₂',16,32)});
+['f_shark','f_squid','f_yeti','f_snow','f_mummy','f_scorp','f_alien','f_slime'].forEach(k=>SHADOWED.add(k));EMIS.add('fire');EMIS.add('o2');
+
+// ---------- re-skin the restaurant ----------
+const PT_KEYS=['#','W','Z','D','kw','kd','hw','cn','sr','cl'],PT_ORIG={};for(const k of PT_KEYS)if(TXI[k])PT_ORIG[k]=TXI[k].slice();let PT_TH=null;
+function ptLerp(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
+function ptSkin(th){if(PT_TH===th)return;PT_TH=th;for(const k of PT_KEYS){const T=TXI[k],O=PT_ORIG[k];if(!T)continue;if(!th){T.set(O);continue}
+  const wall=k.length===1,floor=!wall&&k!=='cl';
+  for(let i=0;i<TT*TT;i++){const x=i%TT,y=i/TT|0;let L=(O[i*3]+O[i*3+1]+O[i*3+2])/765;let c;
+    if(th==='ship'){if(wall){c=ptLerp([70,40,20],[165,112,62],.25+L*.6);if(y%32<2)c=ptLerp(c,[30,16,8],.7);if((x*13+(y>>5)*37)%61===0)c=ptLerp(c,[30,16,8],.5);
+        if(k==='W'){const d=Math.hypot(x-64,y-52);if(d<20)c=ptLerp([20,70,120],[90,160,210],(52-y+20)/40);else if(d<25)c=[185,145,60]}}
+      else if(floor){c=ptLerp([95,62,34],[190,140,85],.3+L*.5);if(x%24<2)c=ptLerp(c,[40,24,12],.7);if((y+((x/24|0)*41))%96<2)c=ptLerp(c,[40,24,12],.5)}
+      else{c=ptLerp([40,26,14],[90,60,34],L);if(x%42<10)c=ptLerp(c,[25,15,8],.6)}}
+    else if(th==='ice'){if(wall){c=ptLerp([105,145,190],[225,240,255],.2+L*.75);if(y<16&&(x*7)%23<5&&y<16-((x*5)%11))c=[240,250,255];if((x+y*3)%97===0)c=[80,110,150]}
+      else if(floor){c=ptLerp([190,208,232],[250,252,255],L);if(k==='kd'||k==='kw')c=ptLerp(c,[160,190,225],(k==='kd')?.35:0)}
+      else c=ptLerp([150,175,205],[215,230,248],L)}
+    else if(th==='sand'){if(wall){c=ptLerp([150,100,55],[228,190,128],.25+L*.65);const row=y/24|0;if(y%24<2||((x+(row&1)*24)%48)<2)c=ptLerp(c,[110,72,38],.6)}
+      else if(floor){c=ptLerp([196,154,96],[238,208,150],.3+L*.5);c=ptLerp(c,[170,128,74],(Math.sin(x*.18+Math.sin(y*.07)*3)+1)*.12)}
+      else c=((x/16|0)&1)?[190,40,40]:[235,220,190]}
+    else if(th==='space'){if(wall){c=ptLerp([45,55,70],[165,180,198],.2+L*.6);if(x%64<2||y%64<2)c=[30,36,46];if((x%64===8||x%64===56)&&(y%64===8||y%64===56))c=[210,220,230];if(y%64>28&&y%64<32&&x%64>20&&x%64<44)c=[60,220,255]}
+      else if(floor){c=ptLerp([40,46,58],[95,105,122],L);if(x%32<1||y%32<1)c=[40,170,210]}
+      else{c=ptLerp([25,30,40],[60,68,82],L);if(y%42<3)c=[180,230,255]}}
+    T[i*3]=c[0];T[i*3+1]=c[1];T[i*3+2]=c[2]}}}
+
+// ---------- stage setup ----------
+const PTV={fk:0,c:100,last:0};
+const PT_SPN=[[1.8,7.4],[8.2,7.4],[1.8,3.2],[1.8,16.3],[8.2,16.3],[1.8,10.6],[11.5,3],[11.5,15.5],[11.5,9]];
+{const _ns=newStage;newStage=function(i){const r=_ns.apply(this,arguments);try{const st=STAGES[i],p=ptOf(st);ptSkin(p?p.th:null);PTV.fk=0;PTV.c=100;
+  if(p&&G){G.sprites=G.sprites.filter(s=>!['note','jar','s7','xkey','key'].includes(s.k));G.orders=G.orders.filter(o=>!o.s7);G.s7cust=null;
+    G.fk=0;G.foeT=12;G.wvT=20;if(p.th==='ice')G.sprites.push({x:8.3,y:15.6,s:'fire',k:'fire'});if(p.th==='space')G.sprites.push({x:1.5,y:7.6,s:'o2',k:'o2'},{x:8.3,y:10.6,s:'o2',k:'o2'});
+    G.msg=p.e+' الجزء '+st.part+' — '+p.n+': '+st.goal+'\n'+p.cond;G.msgT=420}}catch(e){console.error(e)}return r}}
+function foes(){return G?G.sprites.filter(s=>s.k==='foe'):[]}
+function foeSpawn(p){const hs=NET.inGame?[PL[0],PL[1]]:[P];const t=hs[Math.random()*hs.length|0];
+  const c=PT_SPN.filter(([x,y])=>!solid(Math.floor(x),Math.floor(y))&&ROOM(Math.floor(x),Math.floor(y))===ROOM(Math.floor(t.x),Math.floor(t.y))&&Math.hypot(x-t.x,y-t.y)>2.5);
+  const all=PT_SPN.filter(([x,y])=>!solid(Math.floor(x),Math.floor(y))&&Math.hypot(x-t.x,y-t.y)>2.5);const q=(c.length?c:all)[Math.random()*(c.length||all.length)|0];if(!q)return;
+  G.sprites.push({x:q[0],y:q[1],s:p.foe.s,k:'foe',hp:p.foe.hp,cd:2,sx:q[0],sy:q[1],stk:0,em:''});
+  msg((p.th==='ship'?'🌊 ':'')+p.foe.e+' '+(PT_HOR?(p.th==='ship'?'شي طلع من البحر… ':'')+p.foe.n+' دخل! اقتله 🧹🍳':p.foe.n+' دخل المطعم! اضربه بالمكنسة 🧹'),220);try{PT_HOR?SFX.sting():tone(300,.2,'square',.05,180)}catch(e){}}
+// host: spawn, chase, bump
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{const p=G&&ptOf(G.st);if(!p||mode!=='play'||NET.role==='guest'||G.ended)return r;
+  const need=G.st.kills,al=foes();
+  if(p.th==='ship'){G.wvT-=dt;if(G.wvT<=0){G.wvT=22+Math.random()*14;G.shake=Math.max(G.shake||0,16);msg('🌊 موجة كبيرة! السفينة تتمايل…',160);try{nz(1.2,300,1,.3,0,'lowpass')}catch(e){}if(G.fk+al.length<need&&al.length<3)foeSpawn(p)}}
+  else{G.foeT-=dt;if(G.foeT<=0){G.foeT=15+Math.random()*10;if(G.fk+al.length<need&&al.length<(PT_HOR?3:2))foeSpawn(p)}}
+  const hs=NET.inGame?[PL[0],PL[1]]:[P];
+  for(const s of al){s.cd-=dt;if(s.emT>0){s.emT-=dt;if(s.emT<=0)s.em=''}if(s.stun>0){s.stun-=dt;continue}
+    let t=hs[0],bd=1e9;for(const h of hs){const d=Math.hypot(h.x-s.x,h.y-s.y);if(d<bd){bd=d;t=h}}
+    if(bd<.62){if(s.cd<=0){s.cd=2.6;G.shake=Math.max(G.shake||0,9);if(t.hold){t.hold=null;msg(p.foe.e+' '+p.foe.n+' ضربك وطيّح اللي في يدك!',170)}else msg(p.foe.e+' '+p.foe.n+' يهاجمك! اضربه 🧹',150);
+      try{PT_HOR?SFX.scream():nz(.2,500,1,.2)}catch(e){}}continue}
+    const sp=(PT_HOR?1.05:.85)*dt,dx=(t.x-s.x)/bd,dy=(t.y-s.y)/bd,ox=s.x,oy=s.y;
+    if(!solid(Math.floor(s.x+dx*sp*3),Math.floor(s.y)))s.x+=dx*sp;if(!solid(Math.floor(s.x),Math.floor(s.y+dy*sp*3)))s.y+=dy*sp;
+    if(Math.hypot(s.x-ox,s.y-oy)<sp*.2){s.stk+=dt;if(s.stk>3){s.stk=0;const c=PT_SPN.filter(([x,y])=>ROOM(Math.floor(x),Math.floor(y))===ROOM(Math.floor(t.x),Math.floor(t.y))&&Math.hypot(x-t.x,y-t.y)>2);const q=c[Math.random()*c.length|0];if(q){s.x=q[0];s.y=q[1]}}}else s.stk=0}}catch(e){console.error(e)}return r}}
+function foeNear(){const al=foes();let best=null,bd=1.8;for(const s of al){const d=Math.hypot(s.x-P.x,s.y-P.y);if(d>bd)continue;const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<1.1||d<.75){best=s;bd=d}}return best}
+function foeHit(s){const p=ptOf(G.st);s.hp--;s.stun=.45;s.em='💢';s.emT=.6;const d=Math.hypot(s.x-P.x,s.y-P.y)||1,nx=s.x+(s.x-P.x)/d*.5,ny=s.y+(s.y-P.y)/d*.5;if(!solid(Math.floor(nx),Math.floor(ny))){s.x=nx;s.y=ny}
+  G.shake=Math.max(G.shake||0,5);try{nz(.12,900,2,.25);tone(180,.12,'square',.05,90)}catch(e){}
+  if(s.hp<=0){G.sprites=G.sprites.filter(x=>x!==s);G.fk=(G.fk|0)+1;SV.coins+=5;try{persist()}catch(e){}try{NET.inGame&&NET.send({t:'pfk',n:G.fk})}catch(e){}PTV.fk=G.fk;
+    msg(p.foe.e+' '+(PT_HOR?'قتلت ':'طردت ')+p.foe.n+'! +5💰 ('+G.fk+'/'+G.st.kills+')',200);try{SFX.coin()}catch(e){}}
+  else msg(p.foe.e+' ضربة! باقي له '+s.hp+' ❤️',120)}
+{const _b=broom;broom=function(){if(G&&ptOf(G.st)&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)&&P.brm){const s=foeNear();if(s){P.brT=.35;P.brC=(P.brC|0)+1;P.brA=ANT();foeHit(s);return}}return _b.apply(this,arguments)}}
+{const _a=attack;attack=function(){if(G&&ptOf(G.st)&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)&&(P.wpn>0||P.gun>0)){const s=foeNear();if(s){if(!ACTOR)G.swT=.3;foeHit(s);return}}return _a.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G&&ptOf(G.st)){const s=foeNear();if(s){const p=ptOf(G.st);return P.brm?'🧹 اضرب '+p.foe.n+' '+p.foe.e:'🧹 خذ المكنسة واضرب '+p.foe.n}}return _pt.apply(this,arguments)}}
+{const _nd=netData;netData=function(d){if(d&&d.t==='pfk'){PTV.fk=d.n|0;return}return _nd.apply(this,arguments)}}
+// must beat them all before the day can end
+{const _c=window.CLOSEOK;window.CLOSEOK=function(st){const p=ptOf(st);if(p&&G&&!G.dead){const left=st.kills-(G.fk|0);if(left>0||foes().length){G.pkT=(G.pkT||0)-1/60;if(G.pkT<=0){G.pkT=6;msg(p.foe.e+' باقي '+Math.max(left,foes().length)+' '+p.foe.pl+' — لازم '+(PT_HOR?'تقتلها':'تطردها')+' كلها قبل لا يخلص اليوم!',260)}
+  if(!foes().length&&left>0){G.foeT=Math.min(G.foeT||0,3);G.wvT=Math.min(G.wvT||0,3)}return false}}return _c(st)}}
+
+// ---------- conditions (local to each player) ----------
+function ptStorm(){return G&&G.st.part===4&&(G.t%58)>42}
+{const _m=movePlayer;movePlayer=function(dt){const p=G&&ptOf(G.st);if(p&&!P.hid){let f=1;if((p.th==='ice'||p.th==='space')&&PTV.c<=0)f=.5;else if(ptStorm())f=.7;return _m.call(this,dt*f)}return _m.apply(this,arguments)}}
+function ptCond(){const now=performance.now(),dt=Math.min(.1,(now-(PTV.last||now))/1000);PTV.last=now;const p=G&&ptOf(G.st);if(!p||mode!=='play')return;
+  if(p.th==='ice'){const warm=G.sprites.some(s=>s.k==='fire'&&Math.hypot(s.x-P.x,s.y-P.y)<1.9)||Math.hypot(P.x-8,P.y-1.6)<1.8||Math.hypot(P.x-7.5,P.y-1.6)<1.8;const was=PTV.c;PTV.c=warm?Math.min(100,PTV.c+dt*22):Math.max(0,PTV.c-dt*(G.st.pj?1.3:1));
+    if(was>0&&PTV.c<=0)msg('🥶 بردت! صرت تمشي ببطء — روح دفّي جنب النار 🔥',220);if(was<=0&&PTV.c>0)msg('🔥 دفيت!',90)}
+  if(p.th==='space'){const near=G.sprites.some(s=>s.k==='o2'&&Math.hypot(s.x-P.x,s.y-P.y)<1.3);const was=PTV.c;PTV.c=near?Math.min(100,PTV.c+dt*35):Math.max(0,PTV.c-dt*(G.st.pj?1.15:.95));
+    if(was>0&&PTV.c<=0)msg('🫧 الأكسجين خلص! روح للخزان الأزرق 🧪 بسرعة',220);if(was<20&&PTV.c>=20&&near)msg('🧪 عبّيت الأكسجين',90)}}
+{const _r=render;render=function(){const p=G&&ptOf(G.st);if(p&&p.th==='ship'&&P){const o=P.a;P.a+=Math.sin(G.t*.8)*.03;try{return _r.apply(this,arguments)}finally{P.a=o}}return _r.apply(this,arguments)}}
+{const _p=post;post=function(){_p.apply(this,arguments);try{const p=G&&ptOf(G.st);if(!p)return;const W=VW,H=VH,t=G.t;ctx.save();
+  if(p.th==='ship'){ctx.fillStyle='rgba(20,60,90,.08)';ctx.fillRect(0,0,W,H)}
+  if(p.th==='ice'){ctx.fillStyle='rgba(255,255,255,.85)';for(let i=0;i<70;i++){const x=(i*97.3+t*20*(1+i%3))%W,y=(i*53.1+t*60*(1+(i%4)*.4))%H;ctx.fillRect(x,y,2+(i%2),2+(i%2))}
+    const k=1-PTV.c/100;if(k>.3){const g=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.25,W/2,H/2,Math.hypot(W,H)*.55);g.addColorStop(0,'rgba(200,230,255,0)');g.addColorStop(1,'rgba(200,230,255,'+(k*.55)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}}
+  if(p.th==='sand'){if(ptStorm()){const a=Math.min(1,((G.t%58)-42)/2)*Math.min(1,(58-(G.t%58))/2);ctx.fillStyle='rgba(190,140,70,'+(.55*a)+')';ctx.fillRect(0,0,W,H);ctx.strokeStyle='rgba(240,200,140,'+(.5*a)+')';ctx.lineWidth=1.5;
+      for(let i=0;i<60;i++){const y=(i*37.7)%H,x=(i*91+t*900)%(W+200)-100;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+60,y+6);ctx.stroke()}}else{ctx.fillStyle='rgba(255,190,90,.06)';ctx.fillRect(0,0,W,H)}}
+  if(p.th==='space'){ctx.fillStyle='rgba(40,80,160,.07)';ctx.fillRect(0,0,W,H);if(PTV.c<=0&&(t*2|0)%2){ctx.fillStyle='rgba(200,0,0,.12)';ctx.fillRect(0,0,W,H)}}
+  ctx.restore()}catch(e){}}}
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{ptCond();const p=G&&ptOf(G.st);if(!p||(mode!=='play'&&mode!=='pick'))return;const fk=NET.role==='guest'?PTV.fk:(G.fk|0);
+  const x=12,y=MOB?196:160,w=190;ctx.save();ctx.direction='rtl';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillStyle='rgba(0,0,0,.55)';ctx.fillRect(x,y,w,p.th==='ice'||p.th==='space'?50:28);
+  ctx.font='bold 14px sans-serif';ctx.fillStyle=fk>=G.st.kills?'#7f7':'#ffd27a';ctx.direction='ltr';ctx.fillText(p.foe.e+' '+fk+'/'+G.st.kills,x+8,y+14);ctx.direction='rtl';ctx.textAlign='right';ctx.fillText(p.foe.pl,x+w-8,y+14);
+  if(p.th==='ice'||p.th==='space'){const v=PTV.c/100;ctx.fillStyle='#222';ctx.fillRect(x+8,y+30,w-16,12);ctx.fillStyle=p.th==='ice'?(v>.3?'#ff8a3a':'#7fd0ff'):(v>.3?'#5ad8ff':'#ff4a4a');ctx.fillRect(x+8,y+30,(w-16)*v,12);
+    ctx.font='bold 11px sans-serif';ctx.fillStyle='#fff';ctx.textAlign='center';ctx.fillText((p.th==='ice'?'🔥 الدفا ':'🫧 الأكسجين ')+Math.round(PTV.c)+'%',x+w/2,y+36)}
+  if(ptStorm()){ctx.font='bold 16px sans-serif';ctx.textAlign='center';ctx.fillStyle='#ffd27a';ctx.fillText('🌪️ عاصفة رمل!',VW/2,MOB?120:96)}ctx.restore()}catch(e){}}}
+
+// ---------- menus: keep parts out of the part-1 list, add a 🗺️ parts screen ----------
+{const _u=uiMenuHtml;uiMenuHtml=function(){const ex=STAGES.splice(PT_BASE);let h;try{h=_u.apply(this,arguments)}finally{STAGES.push(...ex)}
+  const any=ptBaseDone();return h+`<div><button class="b" id="mPt" style="background:#2a4a6a;box-shadow:0 0 0 2px #7cc4ff inset">🗺️ الأجزاء الجديدة ${any?'🔓':'🔒'} 🚢❄️🏜️🚀</button></div>`}}
+{const _m=menu;menu=function(){const r=_m.apply(this,arguments);try{const b=document.getElementById('mPt');if(b)b.onclick=()=>ptPanel()}catch(e){}return r}}
+function ptPanel(){let el=document.getElementById('ptP');if(el)el.remove();el=document.createElement('div');el.id='ptP';el.style.cssText='position:fixed;inset:0;z-index:70;background:rgba(5,10,20,.94);overflow:auto;color:#fff;font-family:sans-serif;direction:rtl;text-align:center;padding:14px';
+  let h='<h2 style="color:#ffd27a;margin:6px">🗺️ الأجزاء</h2><div style="color:#aab;font-size:14px;margin-bottom:8px">كل جزء مكان جديد وظروف جديدة — ولازم '+(PT_HOR?'تقتل الوحوش':'تطرد الحيوانات والمخلوقات')+' عشان تخلّص اليوم</div>';
+  h+='<div style="margin:8px auto;max-width:640px;padding:10px;border-radius:12px;background:#1a2230">📖 الجزء 1 — المطعم '+(ptBaseDone()?'✅':'⏳ خلّصه عشان ينفتح الجزء 2')+'</div>';
+  for(const k of [2,3,4,5]){const p=PARTS[k],op=ptOpen(k);h+=`<div style="margin:8px auto;max-width:640px;padding:10px;border-radius:12px;background:${op?'#16324a':'#222'};border:2px solid ${op?'#7cc4ff':'#444'}"><div style="font-size:20px;font-weight:bold">${p.e} الجزء ${k} — ${p.n} ${op?(ptDone(k)?'✅':''):'🔒'}</div>
+    <div style="font-size:13px;color:#cde;margin:4px">${p.foe.e} ${p.foe.pl} · ${p.cond}</div>`+(op?p.idx.map((i,j)=>`<button class="b ${SV.pd&&SV.pd[i]?'':'g'}" data-pt="${i}" style="margin:3px">${STAGES[i].n} ${SV.pd&&SV.pd[i]?'✅':''}</button>`).join(''):`<div style="color:#888;font-size:13px">🔒 ${k===2?'خلّص الجزء 1':'خلّص الجزء '+(k-1)} عشان ينفتح</div>`)+'</div>'}
+  h+='<button class="b d" id="ptX" style="margin-top:10px">↩ رجوع</button>';el.innerHTML=h;document.body.appendChild(el);
+  document.getElementById('ptX').onclick=()=>el.remove();el.querySelectorAll('[data-pt]').forEach(b=>b.onclick=()=>{el.remove();startStage(+b.dataset.pt)})}
+{const _ss=startStage;startStage=function(i){const r=_ss.apply(this,arguments);try{const st=STAGES[i],p=ptOf(st);if(p){const s=$('scr'),sb=s&&s.querySelector('.sub');if(sb)sb.textContent=p.e+' الجزء '+st.part+' — '+p.n+' · المرحلة '+(st.pj+1)+' من '+p.st.length;
+  const g=s&&s.querySelector('.txt');if(g)g.insertAdjacentHTML('afterend','<div style="color:#9fd8ff;margin:6px;font-size:15px">'+p.cond+'<br>'+p.foe.e+' اضربهم بالمكنسة 🧹'+(PT_HOR?' أو المقلاة 🍳':'')+'</div>')}}catch(e){}return r}}
+{const _sc=stageClear;stageClear=function(g){const st=G&&G.st,p=ptOf(st);if(!p)return _sc.apply(this,arguments);const i=G.i,s0=SV.st,m0=SV.max;const r=_sc.apply(this,arguments);
+  try{if(G&&G.i===i&&mode==='scr'){SV.st=s0;SV.max=m0;SV.pd=SV.pd||{};SV.pd[i]=1;persist();const nx=$('nx');const last=st.pj===p.st.length-1;
+    if(nx){if(last){nx.textContent=ptOpen(st.part+1)&&PARTS[st.part+1]?'🎉 خلّصت '+p.n+'! ▶ '+PARTS[st.part+1].e+' الجزء '+(st.part+1):'🎉 خلّصت الجزء '+st.part+'! 🏠';nx.onclick=()=>{$('scr').classList.remove('on');if(PARTS[st.part+1]&&ptOpen(st.part+1))startStage(PARTS[st.part+1].idx[0]);else{menu();ptPanel()}}}
+      else nx.textContent='▶ '+STAGES[i+1].n}}}catch(e){console.error(e)}return r}}
+window.__v17v={PARTS,PT_BASE,ptSkin,foes,foeSpawn,PTV,ptOpen,ptPanel};
+try{if(mode==='menu'&&!G)menu()}catch(e){}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
