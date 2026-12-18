@@ -537,7 +537,7 @@ tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
 function facing(){const r=facing0(P.a);if(r)return r;return facing0(P.a+.28)||facing0(P.a-.28)}
 function facing0(A){// tile in front within 1.5
   const dx=Math.cos(A),dy=Math.sin(A);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
-function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','phonew','dplate','sink','toolb','bagst','tel','car'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','phonew','dplate','sink','toolb','bagst','tel','car','dbk'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
 function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='cam')return'📹 شوف الكاميرات';if(s&&s.k==='blood')return'🧹 نظّف الدم'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{pad:G.padO?'📟 سكّر شاشة الطلبات':'📟 شاشة الطلبات — وش أحتاج؟',key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
   const f=facing();if(!f)return'';const st=f.x>=8?G.stove2:G.stove;
   switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/'+cutNeed()+')':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=31,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=32,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2590,6 +2590,105 @@ function resBtn(){const m=$('menu');if(!m)return;const old=$('resB');if(old)old.
   $('resGo').onclick=()=>{try{au()}catch(e){}resLoad()};$('resDel').onclick=()=>{resClear();b.remove()}}
 setTimeout(()=>{try{if(mode==='menu')resBtn()}catch(e){}},300);
 window.__v17o={resSave,resLoad,resGet,resClear};
+
+
+// ---- v17p: 🦹 thief — comes in when the hall door is left open (or breaks it), steals; broom him until he faints, then call the police; fix a broken door with the screwdriver 🔧
+SP.thief=mkSpr(g=>person(g,'#2a2a34','#e0b48a',g=>{g.fillStyle='#111';g.fillRect(9,4,14,5);g.fillStyle='#fff';g.fillRect(11.5,5.5,3.2,2);g.fillRect(17.5,5.5,3.2,2);g.fillStyle='#000';g.fillRect(12.6,5.9,1.4,1.4);g.fillRect(18.6,5.9,1.4,1.4);
+  g.fillStyle='#fff';for(let i=0;i<4;i++)g.fillRect(9.5,18+i*3.2,13,1.3);g.fillStyle='#c9a24a';g.beginPath();g.ellipse(25,30,4.2,5,0,0,7);g.fill();g.fillStyle='#7a5a1a';g.font='bold 5px sans-serif';g.fillText('$',23.4,32)},['#111','s']));
+SP.dbk=mkSpr(g=>{g.fillStyle='#6b4423';g.save();g.translate(10,44);g.rotate(-.5);g.fillRect(0,0,10,2.4);g.restore();g.save();g.translate(17,45.5);g.rotate(.3);g.fillRect(0,0,9,2);g.restore();g.fillStyle='#8a5a2e';g.fillRect(14,42.5,4,1.4);g.fillStyle='#aaa';g.fillRect(21,44,1.4,1.4)});
+SHADOWED.add('thief');if(window.PSZ)PSZ.thief=.86;
+SPK.push('ko','loot','fx');
+const TDK='9,13',TDP={x:8.55,y:13.5};
+function thf(){return G&&G.sprites.find(s=>s.k==='thief')}
+function dbk(){return G&&G.sprites.find(s=>s.k==='dbk')}
+function thfNear(){const s=thf();if(!s||s.out)return null;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d>1.7)return null;const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));return da<1.1||d<.7?s:null}
+function thfSpawn(brk){if(thf())return;const d=DOORS[TDK];const wp=[[11.5,13.5],[10.4,13.5]];
+  G.sprites.push({x:11.5,y:16.4,s:'thief',k:'thief',hp:5,loot:0,ko:0,em:'🦹',wp,brk:brk&&d&&!d.open?1:0,stl:0,wt:0});
+  msg(brk?'🚨🦹 فيه حرامي يحاول يدخل المطعم! انتبه للباب':'🚨🦹 خليتوا الباب مفتوح… دخل حرامي! خذ المكنسة 🧹 واضربه',300);try{SFX.bad()}catch(e){}}
+function thfPlan(s){const T=[];if(G.pl3&&G.pl3.some(c=>c.has&&(c.it.length||c.rd)))T.push('plate');T.push('fridge','cash');if(G.stove||G.stove2)T.push('stove');const k=T[Math.random()*T.length|0];s.act=k;
+  const at={plate:[4.5,8.35],fridge:[1.6,2.3],cash:[5.5,8.35],stove:[7.6,2.3]}[k];const inK=s.y<9;s.wp=inK?[at]:[[7.5,12.2],[7.5,10.2],[7.5,8.3],at]}
+function thfDo(s){const a=s.act;s.act=null;let t='';
+  if(a==='plate'){const k=G.pl3.findIndex(c=>c.has&&(c.it.length||c.rd));if(k>=0){const c=G.pl3[k];c.it.length=0;c.rd=null;if(G.ps===k){G.plate=c.it;G.plateReady=null}t='🦹 الحرامي سرق الأكل اللي في الصحن!'}}
+  if(a==='stove'){for(const sk of['stove','stove2'])if(G[sk]){G[sk]=null;t='🦹 الحرامي سرق الأكل من الفرن!';break}}
+  const c=Math.min(SV.coins,a==='cash'?15:8);SV.coins-=c;s.loot+=c;try{persist()}catch(e){}
+  if(!t)t=a==='fridge'?'🦹 الحرامي يسرق من الثلاجة!':'🦹 الحرامي يسرق الفلوس!';msg(t+(c?' (−'+c+'💰)':'')+' — اضربه بالمكنسة 🧹',220);s.em='🤑';s.emT=1.2;s.stl++;try{nz(.2,1200,1,.12)}catch(e){}
+  if(s.stl>=5){s.out=1;s.em='🏃';s.emT=99;s.wp=[[7.5,8.3],[7.5,10.2],[8.45,13.5],[10.4,13.5],[11.5,13.5],[11.5,16.4]];msg('🦹💨 الحرامي هرب ومعه '+s.loot+'💰! المرة الجاية سكّروا الباب واضربوه بسرعة',300)}}
+// door: broken doors stay open
+{const _wd=wDoor;wDoor=function(open){if(!open&&dbk())return;return _wd.apply(this,arguments)}}
+// ---- host update
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||NET.role==='guest')return;const st=G.st,d=DOORS[TDK];
+  if(dbk()&&d){d.open=true;d.lock=false}
+  let s=thf();
+  if(!s){if(!st.orders||G.i<1||G.closing||G.ended||G.dead||!d)return;G.thCd=(G.thCd==null?40:G.thCd)-dt;
+    const walking=G.sprites.some(x=>(x.k==='walk'||x.k==='cust'&&x.wi||x.k==='crazy'&&x.in));
+    if(G.served>0||G.sprites.some(x=>x.k==='cust'))G.thOn=1;if(G.thOn&&d.open&&!walking&&!dbk())G.dOT=(G.dOT||0)+dt;else G.dOT=0;
+    if(G.thCd<=0&&G.dOT>14){G.dOT=0;G.thCd=70+Math.random()*50;thfSpawn(0);return}
+    G.thR=(G.thR==null?110+Math.random()*80:G.thR)-dt;if(G.thR<=0){G.thR=130+Math.random()*90;if(G.thCd<=0&&Math.random()<.35){G.thCd=70;thfSpawn(1)}}
+    return}
+  if(s.ko){s.kt=(s.kt||0)-dt;s.em='😵‍💫';s.lift=0;if(s.kt<=0&&!s.cop){s.ko=0;s.hp=3;s.em='😠';s.emT=1.5;msg('🦹 الحرامي صحى! اضربه مرة ثانية واتصلوا بالشرطة بسرعة',240);thfPlan(s)}return}
+  if(s.st>0){s.st-=dt;s.lift=Math.abs(Math.sin(G.t*25))*.03;return}
+  if(s.bang>0){s.bang-=dt;s.lift=Math.abs(Math.sin(G.t*18))*.04;s.bT=(s.bT||0)-dt;if(s.bT<=0){s.bT=.6;try{SFX.dbang(9.5,13.5)}catch(e){}G.shake=Math.max(G.shake||0,2)}
+    if(s.bang<=0){d.open=true;d.lock=false;G.sprites.push({x:TDP.x,y:TDP.y,s:'dbk',k:'dbk',fx:0});try{SFX.creak()}catch(e){}G.shake=6;msg('💥🚪 الحرامي كسر الباب ودخل! اضربه بالمكنسة 🧹 — وبعدين صلّحوا الباب بالمفك 🔧',320);s.wp=[[8.45,13.5]];s.brk=0}return}
+  if(s.out){if(walkStep(s,dt*1.5))G.sprites=G.sprites.filter(x=>x!==s);return}
+  if(s.wt>0){s.wt-=dt;return}
+  if(!s.wp||!s.wp.length){if(s.brk&&!d.open){s.bang=3;s.bT=0;s.em='🔨';s.emT=3;msg('🚨🦹 الحرامي يكسر الباب!!',200);return}if(s.brk){s.brk=0}
+    if(s.act){thfDo(s);s.wt=1.3;return}thfPlan(s);return}
+  walkStep(s,dt*1.15);if(!s.emT)s.em='🦹'}}
+// ---- broom hits
+{const _b=broom;broom=function(){if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)&&P.brm){const s=thfNear();if(s&&s.ko&&!s.out){P.brT=.35;return msg('😵‍💫 الحرامي مغمى عليه — اتصلوا بالشرطة ☎️🚔',160)}if(s&&!s.ko&&!s.out){P.brT=.35;P.brC=(P.brC|0)+1;P.brA=ANT();
+    if(s.st>0)return;s.hp--;s.st=.45;s.em='💢';s.emT=.6;try{SFX.bang()}catch(e){}G.shake=Math.max(G.shake||0,3);s.act=null;
+    if(s.hp<=0){s.ko=1;s.kt=40;s.wp=[];s.em='😵‍💫';msg('😵‍💫 الحرامي أغمى عليه! اتصلوا بالشرطة ☎️🚔 بسرعة قبل ما يصحى (40 ثانية)',320);try{SFX.coin()}catch(e){}}
+    else msg('🧹💥 ضربته! باقي '+s.hp+' ضربات لين يغمى عليه',120);return}}return _b.apply(this,arguments)}}
+// ---- interact: no broom → hint; phone → police for the fainted thief; fixing the broken door
+{const _it=interact;interact=function(){if(!G||(mode!=='play'&&!ACTOR)||(NET.role==='guest'&&!ACTOR)||(window.__v17n&&__v17n.DRV.on&&!ACTOR))return _it.apply(this,arguments);
+  const s=thfNear();if(s&&!s.ko&&!s.out){if(P.brm){broom();return}return msg('🧹 ما تقدر تضربه بيدك — خذ المكنسة 🧹 من المطبخ واضربه!',200)}
+  const ns=nearSprite();
+  if(ns&&ns.k==='tel'&&!ns.rg){const t=thf();if(t&&!t.out){if(!t.ko)return msg('🦹 لازم تضربون الحرامي بالمكنسة 🧹 لين يغمى عليه أول — بعدين اتصلوا بالشرطة',240);
+      if(t.cop||ns.tpc>0)return msg('🚔 الشرطة جاية…',140);ns.tpc=1;t.cop=1;setTimeout(()=>{try{if(G&&G.sprites.includes(t))G.sprites.push({x:11.5,y:16.4,s:'cop',k:'cop2',em:'🚔',wp:[[11.5,13.5],[10.4,13.5],'o',[8.45,13.5]],wt:0})}catch(e){}},5000);
+      try{SFX.ding()}catch(e){}return msg('☎️🚔 اتصلت بالشرطة! «جايين ناخذ الحرامي»',260)}}
+  const f=ns?null:facing();const nb=dbk();
+  if(nb&&((ns&&ns.k==='dbk')||(f&&f.x===9&&f.y===13))){if(thf()&&!thf().ko&&!thf().out)return msg('🦹 اطردوا الحرامي أول!',140);
+    const mt=P.tool;if(!mt)return msg('🚪💥 الباب مكسور! جيب المفك 🔧 من غرفة المولد وصلّحه',240);
+    nb.fx=(nb.fx|0)+1;try{SFX.chop()}catch(e){}if(window.fpStart)fpStart('fix','🔧');if(nb.fx>=6){G.sprites=G.sprites.filter(x=>x!==nb);const d=DOORS[TDK];if(d){d.open=false;d.hold=0}try{SFX.ding()}catch(e){}return msg('🚪✅ صلّحت الباب! لا تنسى ترجّع المفك مكانه',240)}return msg('🔧 تصليح الباب… '+nb.fx+'/6',90)}
+  return _it.apply(this,arguments)}}
+// police for the thief
+{const _u=update;update=function(dt){_u.apply(this,arguments);if(!G||NET.role==='guest')return;
+  for(const p of G.sprites.slice()){if(p.k!=='cop2')continue;const t=thf();if(!t){p.k='walk';p.em='👮';p.wp=[[8.45,13.5],'o',[10.4,13.5],'c',[11.5,13.5],[11.5,16.4]];continue}
+    if(walkStep(p,dt*1.25)){if(Math.hypot(t.x-p.x,t.y-p.y)<.9){const back=t.loot|0;SV.coins+=back;try{persist()}catch(e){}t.k='walk';t.ko=0;t.em='😵🚔';t.wt=.6;t.wp=[[7.5,10.2],[8.45,13.5],'o',[10.4,13.5],[11.5,13.5],[11.5,16.4]];
+        p.k='walk';p.em='👮';p.wt=.6;p.wp=[[7.5,10.2],[8.45,13.5],'o',[10.4,13.5],[11.5,13.5],[11.5,16.4]];const tl=G.sprites.find(x=>x.k==='tel');if(tl)tl.tpc=0;
+        msg('🚔 الشرطة أخذت الحرامي!'+(back?' ورجّعوا الفلوس المسروقة +'+back+'💰':'')+' 👏',300);try{SFX.coin()}catch(e){}}
+      else p.wp=t.y<9.5&&p.y>9.5?[[7.5,10.2],[7.5,8.4],[t.x+.4,t.y+.3]]:[[t.x+.4,t.y+.3]]}}}}
+// ---- prompts
+{const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G&&!(window.__v17n&&__v17n.DRV.on)){const s=thfNear();if(s&&!s.out){if(s.ko)return'😵‍💫 الحرامي مغمى عليه — اتصل بالشرطة ☎️';return P.brm?'🧹 اضرب الحرامي ('+(s.hp|0)+')':'🧹 تحتاج المكنسة عشان تضربه'}
+  const ns=nearSprite();const t=thf();if(ns&&ns.k==='tel'&&!ns.rg&&t&&!t.out)return t.ko?(t.cop?'🚔 الشرطة جاية…':'☎️🚔 اتصل بالشرطة على الحرامي'):'🦹 اضربوه بالمكنسة أول';
+  const nb=dbk();if(nb){const f=ns?null:facing();if((ns&&ns.k==='dbk')||(f&&f.x===9&&f.y===13)){const mt=NET.role==='guest'?(G.tools&&G.tools[1]):P.tool;return mt?'🔧 صلّح الباب ('+(nb.fx|0)+'/6)':'🚪💥 الباب مكسور — جيب المفك 🔧'}}}
+  return _pt.apply(this,arguments)}}
+// ---- HUD: banner + icons
+{const _ed=eatDraw;eatDraw=function(W,H){_ed(W,H);if(!G)return;ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';
+  for(const s of G.sprites){if(s.k==='thief'&&s.em){const q=w2s(s.x,s.y,W,H);if(!q)continue;const hh=q.hh*.86;ctx.font=Math.round(Math.max(14,Math.min(48,hh*.28)))+'px sans-serif';ctx.fillText(s.em,q.sx,q.fl-hh*1.3);
+      if(!s.ko&&!s.out){ctx.font='bold '+Math.round(Math.max(10,Math.min(18,hh*.1)))+'px sans-serif';ctx.fillStyle='#f44';ctx.fillText('❤'.repeat(Math.max(0,s.hp|0)),q.sx,q.fl-hh*1.55);ctx.fillStyle='#fff'}}
+    if(s.k==='dbk'){const q=w2s(s.x,s.y,W,H);if(!q)continue;ctx.font=Math.round(Math.max(14,Math.min(42,q.hh*.25)))+'px sans-serif';ctx.fillText('🔧💥',q.sx,q.fl-q.hh*.75)}}
+  ctx.restore()}}
+{const _h=hud;hud=function(){_h.apply(this,arguments);if(!G||mode!=='play')return;const t=thf();if(!t||t.out)return;const W=VW;ctx.save();uiRR(W/2-170,214,340,30,10);ctx.fillStyle=t.ko?'rgba(20,40,160,.85)':'rgba(140,0,0,.85)';ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.direction='rtl';ctx.font='bold 15px sans-serif';ctx.fillStyle='#fff';
+  ctx.fillText(t.ko?'😵‍💫 الحرامي مغمى عليه — اتصلوا بالشرطة ☎️':'🦹 حرامي في المطعم! اضربوه بالمكنسة 🧹 ('+(t.hp|0)+')'+(t.loot?' · سرق '+t.loot+'💰':''),W/2,229);ctx.restore()}}
+window.__v17p={thfSpawn,thf,dbk};
+
+
+// ---- v17q: every player can use the shop online (the guest from the waiting screen); upgrades of both players count in the shared game
+function coShopOpen(){uiOpen(`<div class="uih">🛒 المتجر — فلوسك أنت</div><div class="shop" id="shp"></div><button class="b d" id="shX">رجوع</button>`);renderShop();
+  $('shX').onclick=()=>{$('uiP').classList.remove('on');coShopBtn()}}
+function coGup(){try{if(NET.role==='guest'&&NET.inGame)NET.send({t:'gup',up:SV.up})}catch(e){}}
+function coShopBtn(){const s=$('scr');if(!s||NET.role!=='guest'||!NET.inGame)return;let b=$('gShop');if(!b){b=document.createElement('button');b.id='gShop';b.className='b g';b.style.marginTop='14px';b.onclick=coShopOpen;const l=$('gL');if(l)l.before(b,document.createElement('br'));else s.appendChild(b)}
+  b.textContent='🛒 المتجر — عندك '+SV.coins+'💰'}
+{const _gw=guestWait;guestWait=function(){const r=_gw.apply(this,arguments);try{coShopBtn();coGup()}catch(e){}return r}}
+document.addEventListener('click',e=>{if(NET.role==='guest'&&e.target.closest&&e.target.closest('#uiP'))setTimeout(()=>{coGup();coShopBtn()},60)},true);
+// host: the shared game uses the best level of each upgrade from both players (each player's own save stays their own)
+function coMerge(){if(NET.role!=='host'||!NET.inGame||!NET.gup)return;const raw=SV.up&&SV.up.__raw?SV.up.__raw:SV.up,g=NET.gup;
+  SV.up=new Proxy(raw,{get:(t,k)=>k==='__raw'?t:k==='toJSON'?()=>t:(typeof k==='string'&&(typeof t[k]==='number'||typeof g[k]==='number'))?Math.max(t[k]|0,g[k]|0):t[k]})}
+function coUnmerge(){if(SV.up&&SV.up.__raw)SV.up=SV.up.__raw}
+{const _nd=netData;netData=function(d){if(d&&d.t==='gup'&&NET.role==='host'){NET.gup=d.up||{};coMerge();return}return _nd.apply(this,arguments)}}
+{const _nc=netClose;netClose=function(){coUnmerge();NET.gup=null;return _nc.apply(this,arguments)}}
+window.__v17q={coMerge,coUnmerge,coShopOpen};
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
