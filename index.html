@@ -3460,22 +3460,26 @@ function pairEnter(){const code=NET.code;if(!code||PAIR.on)return;persist();PAIR
   toast(fresh?'🤝 حفظة جديدة لكم أنتم الاثنين (الغرفة '+code+') — اللي تجمعونه مع بعض ينحفظ فيها':'🤝 رجعت حفظتكم مع بعض (الغرفة '+code+') 💾',4500)}
 function pairExit(){if(!PAIR.on)return;persist();const own=PAIR.own;own.coopP=Object.assign({},own.coopP||{},S.coopP||{});S=own;PAIR.on=false;PAIR.code=null;PAIR.own=null;persist();pairRefresh();toast('👤 رجعت لحفظتك أنت 💾',3500)}
 window.PAIR=PAIR;
-function netHost(){if(!window.Peer){netSt('❌ ما قدرت أشغّل الأونلاين في هذا الجهاز','#ff7070');return}netReset(true);NET.role='host';NET.code=netCode();netSt('⏳ أسوّي الغرفة…');
-  const p=new Peer(NETPRE+NET.code,netOpts());NET.peer=p;
-  p.on('open',()=>{NET.idTry=0;netSt('✅ الغرفة جاهزة! عطِ صاحبك هذا الكود (🔒 كودك ثابت ما يتغير):<div style="font-size:44px;letter-spacing:8px;color:#7dffa0;margin:6px 0;direction:ltr">'+NET.code+'</div>⏳ أنتظر صاحبك يدخل…');netUI()});
+const NSLOT=6;
+function netHost(sl){if(!window.Peer){netSt('❌ ما قدرت أشغّل الأونلاين في هذا الجهاز','#ff7070');return}const keepTry=typeof sl==='number';const it=NET.idTry,ht=NET.hTry;netReset(true);NET.role='host';NET.code=netCode();NET.slot=keepTry?sl:0;if(keepTry){NET.idTry=it;NET.hTry=ht}else{NET.idTry=0;NET.hTry=0}netSt('⏳ أسوّي الغرفة…');
+  NET.slot=NET.slot|0;const p=new Peer(NETPRE+NET.code+(NET.slot?'-'+NET.slot:''),netOpts());NET.peer=p;
+  p.on('open',()=>{NET.idTry=0;NET.hTry=0;netSt('✅ الغرفة جاهزة! عطِ صاحبك هذا الكود (🔒 كودك ثابت ما يتغير):<div style="font-size:44px;letter-spacing:8px;color:#7dffa0;margin:6px 0;direction:ltr">'+NET.code+'</div>⏳ أنتظر صاحبك يدخل…');netUI()});
   p.on('connection',c=>{if(NET.conn&&NET.conn.open){try{c.on('open',()=>{c.send({t:'full'});setTimeout(()=>c.close(),300)})}catch(_){}return}netBind(c)});
-  p.on('error',e=>{if(e&&e.type==='unavailable-id'){NET.idTry=(NET.idTry|0)+1;if(NET.idTry<=6){netSt('⏳ الغرفة '+NET.code+' لسا مسكّرة من قبل… أحاول مرة ثانية ('+NET.idTry+'/6)');setTimeout(()=>{if(NET.role==='host'&&!NET.on)netHost()},3000)}else{NET.idTry=0;netErr(e)}return}netErr(e)});
+  p.on('error',e=>{if(e&&e.type==='peer-unavailable')return;if(e&&e.type==='unavailable-id'){NET.idTry=(NET.idTry|0)+1;if(NET.idTry<=25){const sl=((NET.slot|0)+1)%NSLOT;netSt('⏳ أسوّي الغرفة '+NET.code+'… ('+NET.idTry+')');setTimeout(()=>{if(NET.role==='host'&&!NET.on){netHost(sl)}},NET.idTry<NSLOT?300:3000)}else{NET.idTry=0;netErr(e)}return}if(e&&['network','server-error','socket-error','socket-closed','disconnected'].includes(e.type)&&!NET.inGame&&!(NET.conn&&NET.conn.open)){NET.hTry=(NET.hTry|0)+1;if(NET.hTry<=20){netSt('⏳ الاتصال بالسيرفر انقطع… أرجّع الغرفة '+NET.code+' ('+NET.hTry+'/20)');setTimeout(()=>{if(NET.role==='host'&&!(NET.conn&&NET.conn.open))netHost(NET.slot|0)},3000);return}NET.hTry=0}netErr(e)});
   p.on('disconnected',()=>{try{if(NET.role==='host'&&!p.destroyed)p.reconnect()}catch(_){}})}
 function netJoin(code){code=(code||'').trim().replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<4){netSt('اكتب الكود اللي عند صاحبك','#ff7070');return}
   if(!window.Peer){netSt('❌ ما قدرت أشغّل الأونلاين في هذا الجهاز','#ff7070');return}
   netReset(true);NET.role='guest';NET.code=code;netSt('⏳ أدوّر على الغرفة '+code+'…');const p=new Peer(netOpts());NET.peer=p;
-  p.on('open',()=>{const c=p.connect(NETPRE+code,{serialization:'json',reliable:true});netBind(c)});
-  p.on('error',e=>netErr(e));
-  NET.to=setTimeout(()=>{if(!(NET.conn&&NET.conn.open)){netSt('❌ ما قدرت أوصل للغرفة. تأكد من الكود وإن عندكم نت (أحسن شي نفس الواي فاي)','#ff7070');netReset(true)}},20000)}
+  const probe=()=>{NET.miss=0;for(let i=0;i<NSLOT;i++){const c=p.connect(NETPRE+code+(i?'-'+i:''),{serialization:'json',reliable:true});c.on('open',()=>{if(NET.peer!==p||(NET.conn&&NET.conn.open&&NET.conn!==c)){try{c.close()}catch(_){}return}netBind(c)})}};NET.probe=probe;p.on('open',probe);
+  p.on('error',e=>{if(e&&e.type==='peer-unavailable'&&NET.role==='guest'&&(NET.miss=(NET.miss|0)+1)<NSLOT)return;if(e&&e.type==='peer-unavailable'&&NET.role==='guest'&&!(NET.conn&&NET.conn.open)){NET.jTry=(NET.jTry|0)+1;if(NET.jTry<=12){netSt('⏳ أدوّر على الغرفة '+code+'… ('+NET.jTry+'/12)<br><small>تأكد إن صاحبك ضاغط «🏠 سوّ غرفة» وشاشته مفتوحة على اللعبة</small>');setTimeout(()=>{if(NET.role==='guest'&&NET.peer===p&&!p.destroyed&&!(NET.conn&&NET.conn.open)){try{probe()}catch(_){}}},2500);return}}netErr(e)});
+  NET.jTry=0;NET.to=setTimeout(()=>{if(!(NET.conn&&NET.conn.open)){netSt('❌ ما قدرت أوصل للغرفة. تأكد من الكود وإن عندكم نت (أحسن شي نفس الواي فاي)','#ff7070');netReset(true)}},40000)}
+setInterval(()=>{try{if(NET.role!=='host'||(NET.conn&&NET.conn.open)||NET.inGame)return;const p=NET.peer;if(!p)return;
+  if(p.destroyed){netHost(NET.slot|0);return}if(p.disconnected){p._dc=(p._dc|0)+1;if(p._dc>=3){p._dc=0;p.reconnect()}}else p._dc=0}catch(_){}},4000);
+document.addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&NET.role==='host'&&!(NET.conn&&NET.conn.open)&&NET.peer&&(NET.peer.disconnected||NET.peer.destroyed)){if(NET.peer.destroyed)netHost(NET.slot|0)}}catch(_){}});
 function netErr(e){const t=e&&e.type;netSt(t==='peer-unavailable'?'❌ ما فيه غرفة بهذا الكود':t==='network'||t==='server-error'||t==='socket-error'?'❌ ما فيه نت أو السيرفر ما يرد، جرّب بعدين':'❌ صار خطأ في الاتصال ('+(t||'?')+')','#ff7070');
   if(NET.inGame)netLeaveLocal('❌ انقطع الاتصال');netReset(true)}
 function netBind(c){NET.conn=c;
-  c.on('open',()=>{clearTimeout(NET.to);NET.on=true;try{pairEnter();if(NET.role==='guest')LS.setItem('fg_lastroom',NET.code)}catch(e){console.warn('pair',e)}netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});
+  const onOpen=(()=>{clearTimeout(NET.to);NET.on=true;try{pairEnter();if(NET.role==='guest')LS.setItem('fg_lastroom',NET.code)}catch(e){console.warn('pair',e)}netSend({t:'hi',st:netMyStats(),v:NET.NV,dv:coDev(),cpm:S.coopP||{}});netSt('🔗 متصل… أنتظر بيانات صاحبك');netUI()});if(c.open)onOpen();else c.on('open',onOpen);
   c.on('data',d=>{try{netOn(d)}catch(e){}});
   c.on('close',()=>{if(NET.conn!==c)return;try{pairExit()}catch(_){}const g=NET.inGame;if(g)netLeaveLocal('🔌 صاحبك طلع من القيم');const r=NET.role;NET.conn=null;NET.on=false;NET.rst=null;
     if(r==='host'&&NET.peer&&!NET.peer.destroyed){NET.role='host';netSt('🔌 صاحبك طلع. الكود: <b style="direction:ltr;display:inline-block">'+NET.code+'</b> — أنتظر أحد يدخل…','#ffb060')}else{netReset(true);netSt('🔌 انقطع الاتصال','#ffb060')}netUI()});
