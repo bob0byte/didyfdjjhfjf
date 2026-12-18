@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=13,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=14,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2720,6 +2720,50 @@ function brmReturn(){const used=G.sprites.filter(s=>s.k==='brm');const slot=BRMP
 {const _it=interact;interact=function(){if(DRV.on&&!ACTOR)return _it.apply(this,arguments);if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)&&brmStandNear()&&!P.hold){brmReturn();return}return _it.apply(this,arguments)}}
 {const _pt=promptTxt;promptTxt=function(){if(mode==='play'&&G&&!DRV.on&&brmStandNear()&&!P.hold)return'🧹 رجّع المكنسة مكانها';return _pt.apply(this,arguments)}}
 window.__v17n={DRV,drvStart,dlvDone,mateFront};
+
+
+// ---- v17o: leaving mid-day saves the day; "continue" button in the menu brings it back
+const RSK='tb_save_resume';
+const RES={loading:0};
+function resOk(){return G&&!G.ended&&!G.dead&&!G.done&&!NET.inGame&&G.st&&G.st.orders&&['play','pick','cam','pause'].includes(mode)&&!(window.__v17n&&__v17n.DRV.on)}
+function resEnc(){const O=G.orders,Sp=G.sprites,seen=new Set();
+  const plain=v=>{const p=Object.getPrototypeOf(v);return p===Object.prototype||p===Array.prototype};
+  const enc=(v,d,self)=>{if(v===null||typeof v!=='object')return typeof v==='function'?undefined:v;if(v===G.st)return{$st:1};
+    if(!self){const oi=O.indexOf(v);if(oi>=0)return{$o:oi};const si=Sp.indexOf(v);if(si>=0)return{$s:si}}
+    if(!plain(v)||d>9||seen.has(v))return undefined;seen.add(v);
+    let r;if(Array.isArray(v))r=v.map(x=>{const e=enc(x,d+1);return e===undefined?null:e});else{r={};for(const k in v){if(k==='_an'||k==='_sp')continue;const e=enc(v[k],d+1);if(e!==undefined)r[k]=e}}seen.delete(v);return r};
+  const g={};for(const k in G){if(k==='orders'||k==='sprites'||k==='plate'||k==='_cl'||k==='st')continue;const e=enc(G[k],0);if(e!==undefined)g[k]=e}
+  const pk=['x','y','a','hold','brm','tool','gun','wpn','bat','flash','ammo'],p={};for(const k of pk)if(P[k]!==undefined)p[k]=enc(P[k],0);
+  const dr={};for(const k in DOORS)dr[k]={open:!!DOORS[k].open,lock:!!DOORS[k].lock};
+  return{v:1,i:G.i,name:G.st.name||G.st.n||'',sv:G.served,tot:G.st.orders,at:Date.now(),g,o:O.map(o=>enc(o,0,1)),s:Sp.map(s=>enc(s,0,1)),p,dr}}
+function resSave(){try{if(!resOk())return;localStorage.setItem(RSK,JSON.stringify(resEnc()));try{persist()}catch(e){}}catch(e){console.warn('resume save',e)}}
+function resGet(){try{const r=JSON.parse(localStorage.getItem(RSK)||'null');return r&&r.v===1&&STAGES[r.i]?r:null}catch(e){return null}}
+function resClear(){try{localStorage.removeItem(RSK)}catch(e){}}
+function resLoad(){const r=resGet();if(!r)return;RES.loading=1;try{$('menu').classList.remove('on');newStage(r.i)}finally{RES.loading=0}
+  const O=r.o.map(()=>({})),Sp=r.s.map(()=>({}));
+  const dec=v=>{if(v===null||typeof v!=='object')return v;if(v.$st)return G.st;if(v.$o!=null&&Object.keys(v).length===1)return O[v.$o];if(v.$s!=null&&Object.keys(v).length===1)return Sp[v.$s];
+    if(Array.isArray(v))return v.map(dec);const o={};for(const k in v)o[k]=dec(v[k]);return o};
+  r.o.forEach((o,i)=>Object.assign(O[i],dec(o)));r.s.forEach((s,i)=>Object.assign(Sp[i],dec(s)));
+  for(const k in r.g)G[k]=dec(r.g[k]);G.orders=O;G.sprites=Sp.filter(s=>s&&s.k!=null);G._cl=G.sprites.filter(s=>s.k==='cust');
+  if(G.pl3){for(const c of G.pl3)if(!Array.isArray(c.it))c.it=[];G.plate=G.pl3[G.ps|0].it;G.plateReady=G.pl3[G.ps|0].rd||null}
+  for(const k of['phantom','behind','s7cust'])if(G[k]&&!G.sprites.includes(G[k]))G[k]=null;
+  for(const k in r.p)P[k]=dec(r.p[k]);for(const k in r.dr)if(DOORS[k]){DOORS[k].open=r.dr[k].open;DOORS[k].lock=r.dr[k].lock}
+  G.ended=false;mode='play';try{showTouch(true)}catch(e){}resClear();msg('▶️ رجعت لنفس المكان اللي طلعت منه! كمّل يومك 💪',260)}
+// save when leaving to the menu, when the app is hidden/closed, and every few seconds while playing
+{const _mn=menu;menu=function(){resSave();const r=_mn.apply(this,arguments);try{resBtn()}catch(e){}return r}}
+addEventListener('pagehide',resSave);document.addEventListener('visibilitychange',()=>{if(document.hidden)resSave()});
+setInterval(()=>{if(resOk()&&mode==='play')resSave()},8000);
+// a finished (or lost) day has nothing to continue; starting a day fresh replaces the old one
+{const _sc=stageClear;stageClear=function(){const r=_sc.apply(this,arguments);if(G&&G.ended)resClear();return r}}
+{const _ss=startStage;startStage=function(){resClear();return _ss.apply(this,arguments)}}
+setInterval(()=>{if(mode==='dead'||(G&&G.ended))resClear()},1500);
+function resBtn(){const m=$('menu');if(!m)return;const old=$('resB');if(old)old.remove();const r=resGet();if(!r||NET.inGame)return;
+  const b=document.createElement('div');b.id='resB';b.style.cssText='margin:8px auto;max-width:460px;text-align:center';
+  b.innerHTML='<button class="b" id="resGo" style="width:100%;font-size:20px;background:linear-gradient(90deg,#1fa37f,#4aa8ff);border-color:#bff">▶️ كمّل من وين وقفت</button><div style="font-size:14px;color:#fff;text-shadow:0 1px 3px #000;margin-top:3px">'+String(r.name||('المرحلة '+(r.i+1))).replace(/</g,'')+' · قدّمت '+(r.sv|0)+'/'+(r.tot|0)+' <span id="resDel" style="color:#f99;cursor:pointer;margin-right:10px">🗑️ امسح</span></div>';
+  const t=m.querySelector('h1,h2,.title,.logo');if(t&&t.parentNode===m)t.after(b);else m.prepend(b);
+  $('resGo').onclick=()=>{try{au()}catch(e){}resLoad()};$('resDel').onclick=()=>{resClear();b.remove()}}
+setTimeout(()=>{try{if(mode==='menu')resBtn()}catch(e){}},300);
+window.__v17o={resSave,resLoad,resGet,resClear};
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
