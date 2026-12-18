@@ -537,7 +537,7 @@ tc.addEventListener('touchend',tend);tc.addEventListener('touchcancel',tend);
 function facing(){const r=facing0(P.a);if(r)return r;return facing0(P.a+.28)||facing0(P.a-.28)}
 function facing0(A){// tile in front within 1.5
   const dx=Math.cos(A),dy=Math.sin(A);for(let d=.2;d<1.6;d+=.1){const x=Math.floor(P.x+dx*d),y=Math.floor(P.y+dy*d);const c=M[y]&&M[y][x];if(c&&c!=='.'){return{x,y,c}}if(c==='.'&&door(x,y))return{x,y,c:'D'}}return null}
-function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','gift','cat','phonew','dplate','sink','toolb','bagst','tel','car','dbk'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
+function nearSprite(){let best=null,bd=1.25;for(const s of G.sprites){if(!['key','note','jar','xkey','wpn','hide','phone','gun','blood','cam','pad','brm','gift','cat','phonew','dplate','sink','toolb','bagst','tel','car','dbk','hcar'].includes(s.k))continue;if(s.dark&&!P.flash)continue;const d=Math.hypot(s.x-P.x,s.y-P.y);if(d<bd){const an=Math.atan2(s.y-P.y,s.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da<.9||d<.6){bd=d;best=s}}}if(best){const f=facing();if(f&&'FCSPBGMX'.includes(f.c)){const an=Math.atan2(best.y-P.y,best.x-P.x)-P.a,da=Math.abs(Math.atan2(Math.sin(an),Math.cos(an)));if(da>.3)return null}}return best}
 function promptTxt(){if(mode!=='play')return'';if(P.hid)return'🚪 اطلع من الدولاب';if(P.hold&&P.hold.i==='plate'&&custNear())return'🍽️ قدّم له الصحن';const s=nearSprite();if(s&&s.k==='wpn')return'🍳 خذ المقلاة (سلاح)';if(s&&s.k==='gun')return'🔫 خذ الرشاش';if(s&&s.k==='cam')return'📹 شوف الكاميرات';if(s&&s.k==='blood')return'🧹 نظّف العصير'+(s.cl?' ('+s.cl+'/3)':'');if(s)return{pad:G.padO?'📟 سكّر شاشة الطلبات':'📟 شاشة الطلبات — وش أحتاج؟',key:'🔑 خذ المفتاح',note:'📜 اقرا الورقة',jar:'🫙 خذ المكون الغريب',xkey:'🔴 خذ مفتاح الباب الخلفي',hide:'🚪 اختبئ في الدولاب',phone:G.phone?'☎️ ارفع السماعة':'☎️ التلفون'}[s.k];
   const f=facing();if(!f)return'';const st=f.x>=8?G.stove2:G.stove;
   switch(f.c){case'F':return P.hold?'🧊 رجّع '+iname(P.hold)+' للثلاجة':'🧊 افتح الثلاجة';case'C':return P.hold?(CUT.has(P.hold.i)&&!P.hold.cut?'🔪 قطّع ('+G.cutN+'/'+cutNeed()+')':'🔪 ما ينقطع'):'🔪 لوح التقطيع';
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=16,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=17,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2416,7 +2416,7 @@ function ernAdd(c0){if(!NET.inGame||!G||NET.role==='guest')return;const d=SV.coi
   return r}}
 // HUD: my money / partner's money this stage
 {const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!NET.inGame||!G||!G.earn||(mode!=='play'&&mode!=='pick'))return;const me=NET.role==='guest'?1:0,e=G.earn;
-  ctx.save();ctx.textAlign='center';ctx.font='bold 14px sans-serif';const t='🧑‍🍳 أنا: '+e[me]+'💰   ·   🤝 صاحبي: '+e[1-me]+'💰';const w=ctx.measureText(t).width+20,x=VW/2,y=VH-(MOB?150:44);
+  ctx.save();ctx.textAlign='center';ctx.font='bold 14px sans-serif';const t=walTxt(me,e);const w=ctx.measureText(t).width+20,x=VW/2,y=VH-(MOB?150:44);
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.fillRect(x-w/2,y-12,w,24);ctx.fillStyle='#ffe08a';ctx.textBaseline='middle';ctx.fillText(t,x,y);ctx.restore()}catch(er){}}}
 
 // ---- v17i: random dirt on the floor (crumbs, footprints, water, paper, mud) — clean it with the broom 🧹
@@ -2875,6 +2875,110 @@ window.__v17q={coMerge,coUnmerge,coShopOpen};
  setInterval(()=>{if(on&&!keys.ShiftLeft){on=false;paint()}if(mode!=='play'&&on&&mode==='menu')set(false)},250);
  const _ul=uiLayout;uiLayout=function(){_ul();const W=innerWidth,H=innerHeight,s=(+SV.set.bs||1)*(Math.min(W,H)<420?.9:1),sd=SV.set.lh?'right':'left',os=SV.set.lh?'left':'right';
   tr.style[sd]=Math.round(26*s)+'px';tr.style[os]='auto';tr.style.bottom=Math.round(200*s)+'px';tr.style.top='auto';tr.style.width=tr.style.height=Math.round(64*s)+'px';tr.style.fontSize=Math.round(26*s)+'px'};uiLayout()}
+
+// ---- v17s: after walking out the front door → get in the car 🚗 → drive home 🏠 → go to sleep 😴 → day over
+const HOM={on:0,out:0,done:0,gdone:0,go:0,t0:0};
+function homeStage(st){return G&&st&&st.orders&&!st.endless&&!st.escape&&!G.dead}
+{const _ns=newStage;newStage=function(){homStop();Object.assign(HOM,{out:0,done:0,gdone:0,go:0,t0:0});return _ns.apply(this,arguments)}}
+{const _c=window.CLOSEOK;window.CLOSEOK=function(st){const r=_c(st);if(!r||!homeStage(st))return r;
+  if(!HOM.out){HOM.out=1;if(!G.sprites.some(s=>s.k==='car'||s.k==='hcar'))G.sprites.push({x:CARP.x,y:CARP.y,s:'car',k:'hcar'});
+    msg((NET.inGame?'🌙 طلعتوا! ':'🌙 طلعت! ')+'الحين اركب السيارة 🚗 (جنب الباب) وروح البيت تنام 😴',360);try{NET.inGame&&NET.send({t:'hout'})}catch(e){}}
+  if(HOM.done&&(HOM.gdone||!NET.inGame||(HOM.t0&&performance.now()-HOM.t0>90000))){try{NET.inGame&&NET.send({t:'homeend'})}catch(e){}homStop();return true}
+  return false}}
+function carNear(){if(!HOM.out||!G)return false;try{const ns=nearSprite();if(ns&&(ns.k==='car'||ns.k==='hcar'))return true}catch(e){}return Math.hypot(P.x-CARP.x,P.y-CARP.y)<1.3}
+function homeGo(){if(HOM.go)return;HOM.go=1;try{NET.inGame&&NET.send({t:'homego'})}catch(e){}homStart()}
+{const _it=interact;interact=function(){if(HOM.on){if(!ACTOR)homAct();return}
+  if(G&&mode==='play'&&!(NET.role==='guest'&&!ACTOR)&&carNear()){homeGo();return}return _it.apply(this,arguments)}}
+{const _ga=guestAct;guestAct=function(){if(HOM.on){homAct();return}return _ga.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(HOM.on)return'';if(mode==='play'&&G&&carNear())return'🚗 اركب وروح البيت تنام 😴';return _pt.apply(this,arguments)}}
+{const _m=movePlayer;movePlayer=function(){if(HOM.on)return;return _m.apply(this,arguments)}}
+{const _a=attack;attack=function(){if(HOM.on)return;return _a.apply(this,arguments)}}
+{const _b=broom;broom=function(){if(HOM.on)return;return _b.apply(this,arguments)}}
+{const _nd=netData;netData=function(d){if(d&&NET.role==='guest'){if(d.t==='hout'){HOM.out=1;return}if(d.t==='homego'){HOM.out=1;HOM.go=1;homStart();return}if(d.t==='homeend'){homStop();return}}
+  if(d&&NET.role==='host'&&d.t==='homeok'){HOM.gdone=1;return}return _nd.apply(this,arguments)}}
+// HUD hint while the car is waiting
+{const _h=hud;hud=function(){_h.apply(this,arguments);try{if(!G||!HOM.out||HOM.on||G.ended||mode!=='play')return;ctx.save();ctx.textAlign='center';ctx.direction='rtl';ctx.font='bold 15px sans-serif';
+  ctx.fillStyle='rgba(10,20,40,.8)';ctx.fillRect(VW/2-170,MOB?118:92,340,28);ctx.fillStyle='#ffd27a';ctx.fillText('🚗 اركب السيارة جنب الباب الأمامي وروح البيت 😴',VW/2,(MOB?118:92)+15);ctx.restore()}catch(e){}}}
+
+function homStop(){HOM.on=0;const e=document.getElementById('hom');if(e)e.remove()}
+function homStart(){homStop();const el=document.createElement('div');el.id='hom';el.style.cssText='position:fixed;inset:0;z-index:61;background:#000;touch-action:none;user-select:none';
+  const bt='position:absolute;bottom:18px;width:86px;height:86px;border-radius:50%;background:rgba(255,255,255,.18);border:3px solid #fff8;color:#fff;font-size:40px;display:flex;align-items:center;justify-content:center';
+  el.innerHTML='<canvas id="homC" style="position:absolute;inset:0;width:100%;height:100%"></canvas><div id="homL" style="'+bt+';left:14px">⬅️</div><div id="homR" style="'+bt+';right:14px">➡️</div>'+
+   '<div id="homB" style="position:absolute;left:50%;bottom:24px;transform:translateX(-50%);display:none;padding:14px 26px;border-radius:16px;background:#3b4fb8;border:3px solid #c8d2ff;color:#fff;font:bold 22px sans-serif;white-space:nowrap">🛏️ ادخل البيت ونام</div>';
+  document.body.appendChild(el);
+  Object.assign(HOM,{on:1,ph:'go',x:0,dist:0,len:2000,sp:0,obs:[],hit:0,ot:0,slow:0,t:0,L:0,R:0,last:performance.now(),shake:0});
+  const hold=(id,k)=>{const b=document.getElementById(id);const on=e=>{e.preventDefault();HOM[k]=1},off=e=>{e.preventDefault();HOM[k]=0};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)};
+  hold('homL','L');hold('homR','R');document.getElementById('homB').addEventListener('click',e=>{e.preventDefault();homAct()});
+  try{keys.ShiftLeft=false}catch(e){}requestAnimationFrame(homLoop)}
+function homAct(){if(HOM.on&&HOM.ph==='house'){HOM.ph='sleep';HOM.t=0;document.getElementById('homB').style.display='none';try{tone(330,.25,'sine',.05);setTimeout(()=>tone(262,.35,'sine',.05),260)}catch(e){}}}
+function homSlept(){if(HOM.done)return;HOM.done=1;HOM.t0=performance.now();if(NET.role==='guest'){try{NET.send({t:'homeok'})}catch(e){}}}
+addEventListener('keydown',e=>{if(!HOM.on)return;if(e.code==='ArrowLeft'||e.code==='KeyA')HOM.L=1;if(e.code==='ArrowRight'||e.code==='KeyD')HOM.R=1;if((e.code==='Space'||e.code==='Enter'||e.code==='KeyE')&&HOM.ph==='house')homAct()});
+addEventListener('keyup',e=>{if(!HOM.on)return;if(e.code==='ArrowLeft'||e.code==='KeyA')HOM.L=0;if(e.code==='ArrowRight'||e.code==='KeyD')HOM.R=0});
+function homLoop(now){if(!HOM.on)return;requestAnimationFrame(homLoop);const c=document.getElementById('homC');if(!c)return;const dt=Math.min(.05,(now-HOM.last)/1000);HOM.last=now;HOM.t+=dt;
+  const W=innerWidth,H=innerHeight;if(c.width!==W||c.height!==H){c.width=W;c.height=H}const g=c.getContext('2d');
+  if(!G||mode==='menu'){homStop();return}
+  const steer=(HOM.R?1:0)-(HOM.L?1:0)+(Math.abs(JOY.dx)>.2?JOY.dx:0);const rw=Math.min(W*.62,520),rx=(W-rw)/2,lane=rw/3;
+  if(HOM.ph==='go'){const tgt=HOM.slow>0?90:300;HOM.sp+=(tgt-HOM.sp)*Math.min(1,dt*2);HOM.slow-=dt;HOM.x=Math.max(-1.15,Math.min(1.15,HOM.x+steer*dt*2.4));HOM.dist+=HOM.sp*dt;
+    HOM.ot-=dt;if(HOM.ot<=0&&HOM.dist<HOM.len-300){HOM.ot=.9+Math.random()*.8;HOM.obs.push({l:Math.random()*3|0,y:-80,e:['car','taxi','🚧','car'][Math.random()*4|0],c:['#3a7bd5','#2a9d4a','#8e44ad','#555'][Math.random()*4|0]})}
+    const cy=H*.78,cx=W/2+HOM.x*lane;
+    for(const o of HOM.obs){o.y+=HOM.sp*dt*(o.e==='🚧'?1:.75);const ox=rx+lane*(o.l+.5);if(!o.h&&Math.abs(o.y-cy)<lane*.45&&Math.abs(ox-cx)<lane*.55){o.h=1;HOM.hit++;HOM.slow=1;HOM.shake=.4;try{nz(.25,300,1,.25)}catch(e){}}}
+    HOM.obs=HOM.obs.filter(o=>o.y<H+100);if(HOM.dist>=HOM.len){HOM.ph='house';HOM.t=0;document.getElementById('homB').style.display='';try{SFX.ding()}catch(e){}}}
+  else if(HOM.ph==='sleep'){if(HOM.t>4.2)homSlept()}
+  const sh=HOM.shake>0?(HOM.shake-=dt,(Math.random()-.5)*12):0;g.save();g.translate(sh,0);g.textAlign='center';g.textBaseline='middle';g.direction='rtl';
+  const banner=(t,y)=>{g.font='bold 19px sans-serif';const w=Math.min(W-20,g.measureText(t).width+40);g.fillStyle='rgba(0,0,0,.65)';g.fillRect(W/2-w/2,y-22,w,44);g.fillStyle='#fff';g.fillText(t,W/2,y)};
+  if(HOM.ph==='go'){g.fillStyle='#1f4a2a';g.fillRect(-20,0,W+40,H);g.fillStyle='#333';g.fillRect(rx,0,rw,H);g.fillStyle='#aaa';g.fillRect(rx-6,0,6,H);g.fillRect(rx+rw,0,6,H);
+    const off=HOM.dist%80;g.fillStyle='#eee';for(let i=1;i<3;i++)for(let y=-80+off;y<H;y+=80)g.fillRect(rx+lane*i-3,y,6,40);
+    g.font=Math.round(lane*.5)+'px sans-serif';const so=HOM.dist%220;for(let y=-220+so;y<H+220;y+=220){g.fillText('🌳',rx*.45,y);g.fillText('🏡',W-rx*.45,y+90);g.fillText('💡',rx*.45,y+120)}
+    g.font=Math.round(lane*.62)+'px sans-serif';for(const o of HOM.obs){const ox=rx+lane*(o.l+.5);if(o.e==='🚧')g.fillText(o.e,ox,o.y);else topCar(g,ox,o.y,lane*.42,lane*.72,o.e==='taxi'?'#f5c518':o.c,o.e)}
+    g.save();g.translate(W/2+HOM.x*lane,H*.78);g.rotate(steer*.12);topCar(g,0,0,lane*.44,lane*.76,'#e8402a','');g.restore();
+    g.fillStyle='rgba(255,255,230,.06)';g.beginPath();g.moveTo(W/2+HOM.x*lane-lane*.2,H*.78-lane*.38);g.lineTo(W/2+HOM.x*lane-lane*.6,H*.4);g.lineTo(W/2+HOM.x*lane+lane*.6,H*.4);g.lineTo(W/2+HOM.x*lane+lane*.2,H*.78-lane*.38);g.fill();
+    banner('🌙 روح البيت 🏠 — '+(NET.inGame?'سوقوا بحذر!':'سوق بحذر!'),34);
+    const p=Math.min(1,HOM.dist/HOM.len);g.fillStyle='#222';g.fillRect(W/2-150,62,300,12);g.fillStyle='#8fb4ff';g.fillRect(W/2-150,62,300*p,12);g.font='14px sans-serif';g.fillText('🏠',W/2+162,68);
+    g.font='13px sans-serif';g.fillStyle='#ffe';g.fillText(MOB?'⬅️ ➡️ حرّك السيارة — لا تصدم!':'⬅️ ➡️ أو A / D — لا تصدم!',W/2,H-20)}
+  else if(HOM.ph==='house'){// home at night
+    g.fillStyle='#0d1640';g.fillRect(-20,0,W+40,H);g.fillStyle='#fff';for(let i=0;i<40;i++){const sx=(i*137.5)%W,sy=(i*71.3)%(H*.45);g.globalAlpha=.4+.6*Math.abs(Math.sin(HOM.t*1.5+i));g.fillRect(sx,sy,2,2)}g.globalAlpha=1;
+    g.font=Math.round(Math.min(W,H)*.1)+'px sans-serif';g.fillText('🌙',W*.82,H*.14);
+    g.fillStyle='#1d4d2a';g.fillRect(-20,H*.7,W+40,H*.3);g.fillStyle='#777';g.fillRect(W/2-40,H*.7,80,H*.3);
+    const hw=Math.min(W*.5,360),hx=W/2-hw/2,hy=H*.32;g.fillStyle='#c9b58a';g.fillRect(hx,hy,hw,H*.38);g.fillStyle='#7a2e1c';g.beginPath();g.moveTo(hx-20,hy);g.lineTo(W/2,hy-hw*.38);g.lineTo(hx+hw+20,hy);g.fill();
+    g.fillStyle='#5a3418';g.fillRect(W/2-34,H*.7-110,68,110);g.fillStyle='#ffd23a';g.beginPath();g.arc(W/2+22,H*.7-55,5,0,7);g.fill();g.fillStyle='#ffe08a';g.fillRect(hx+24,hy+30,60,50);g.fillRect(hx+hw-84,hy+30,60,50);
+    g.font=Math.round(Math.min(W,H)*.1)+'px sans-serif';g.fillText('🚗',W/2-hw*.75,H*.82);banner('🏠 وصلت البيت! ادخل ونام 😴',H*.24<70?70:H*.24-hw*.2)}
+  else{// sleeping: dark room → zzz → morning
+    const k=Math.min(1,Math.max(0,(HOM.t-2.6)/1.4));g.fillStyle='rgb('+Math.round(8+k*120)+','+Math.round(10+k*150)+','+Math.round(30+k*190)+')';g.fillRect(-20,0,W+40,H);
+    g.font=Math.round(Math.min(W,H)*.28)+'px sans-serif';g.fillText('🛏️',W/2,H*.58);
+    if(k<1){g.font='bold '+Math.round(Math.min(W,H)*.06)+'px sans-serif';g.fillStyle='#cfe0ff';for(let i=0;i<3;i++){const tt=(HOM.t*0.8+i/3)%1;g.globalAlpha=1-tt;g.fillText('Z',W/2+40+tt*70+i*8,H*.42-tt*90)}g.globalAlpha=1}
+    g.font=Math.round(Math.min(W,H)*.1)+'px sans-serif';g.fillText(k<.5?'🌙':'☀️',W*.82,H*.14);
+    if(HOM.done&&NET.inGame&&!HOM.gdone&&NET.role==='host')banner('😴 ننتظر صاحبك يوصل البيت وينام…',H*.86);
+    else if(HOM.done&&NET.role==='guest')banner('😴 ننتظر صاحبك يوصل البيت وينام…',H*.86);
+    else banner(k<.5?'😴 تصبح على خير… خلّصت اليوم!':'☀️ صباح الخير! يوم جديد',H*.86)}
+  g.restore();const lr=HOM.ph==='go'?'flex':'none';document.getElementById('homL').style.display=lr;document.getElementById('homR').style.display=lr}
+window.__v17s={HOM,homeGo,homAct};
+
+// ---- v17t: 🐱 sometimes the cat is hungry — bring her food (any ingredient or a dish) and press E
+SP.cath=(()=>{const b=mkSpr(g=>{g.fillStyle='#fff';g.strokeStyle='#888';g.lineWidth=.6;g.beginPath();g.ellipse(23,15,7,5.5,0,0,7);g.fill();g.stroke();g.beginPath();g.arc(18.5,22,1.4,0,7);g.fill();g.stroke();
+  g.font='8px sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('🍗',23,15.5)});const o=new Uint8ClampedArray(SP.cat.d);for(let i=0;i<o.length;i+=4)if(b.d[i+3]>40){o[i]=b.d[i];o[i+1]=b.d[i+1];o[i+2]=b.d[i+2];o[i+3]=b.d[i+3]}return{w:SP.cat.w,h:SP.cat.h,d:o}})();
+SPK.push('hun');
+function catFood(h){return h&&(ING[h.i]!=null&&h.i!=='jar'||(h.i==='plate'&&h.d!=null))}
+{const _u=update;update=function(dt){const r=_u.apply(this,arguments);try{if(G&&mode==='play'&&NET.role!=='guest'){
+  for(const s of G.sprites){if(s.k!=='cat'||s.dead)continue;
+    if(!s._h){s._h=1;if(Math.random()<.55){s.hun=1;s.s='cath';s.l=Math.max(s.l,45);msg('🐱 قطوة دخلت المطعم… وشكلها جوعانة! 🍗 جيب لها أكل',240)}}
+    if(s.hun){s.mT=(s.mT||0)-dt;if(s.mT<=0){s.mT=7;try{meow()}catch(e){}const hs=NET.inGame?[PL[0],PL[1]]:[P];const t=hs[Math.random()*hs.length|0];s.tx=t.x;s.ty=t.y}
+      if(s.l<1.2&&!s.gone){s.gone=1;msg('😿 القطوة طلعت وهي جوعانة…',200)}}}}}catch(e){}return r}}
+{const _in=interact;interact=function(){if(G&&(mode==='play'||ACTOR)&&!(NET.role==='guest'&&!ACTOR)&&!P.hid){const s=nearSprite();
+  if(s&&s.k==='cat'&&s.hun){if(!catFood(P.hold)){try{meow()}catch(e){}return msg('🐱 القطوة جوعانة! جيب لها أكل بيدك (لحم، سمك، أو طبق) واضغط E',220)}
+    const f=P.hold;P.hold=null;s.hun=0;s.s='cat';s.pet=1;s.l=Math.max(s.l,15);SV.coins+=20;persist();addXP(10);fpop('😻 شبعت! +20💰','#ff9ad5',1);try{meow()}catch(e){}
+    return msg('😻 عطيت القطوة '+(f.i==='plate'&&DISH[f.d]?DISH[f.d].e:(ING[f.i]||'').split(' ')[0])+' — كلت وشبعت وخرخرت! +20💰',220)}}
+  return _in.apply(this,arguments)}}
+{const _pt=promptTxt;promptTxt=function(){if(G&&mode==='play'){const s=nearSprite();if(s&&s.k==='cat'&&s.hun)return catFood(P.hold)?'🍗 أكّل القطوة':'🐱 القطوة جوعانة — جيب لها أكل';}return _pt.apply(this,arguments)}}
+window.__v17t={catFood};
+
+// ---- v17u: online HUD shows each player's REAL wallet (and what they earned today), synced every second
+const MATE={c:null};
+function myBase(){return NET.role==='host'&&G&&G.coins0!=null&&!G.split?G.coins0:SV.coins}
+setInterval(()=>{try{if(NET.inGame&&NET.send)NET.send({t:'wal',c:myBase()})}catch(e){}},1000);
+{const _nd=netData;netData=function(d){if(d&&d.t==='wal'){MATE.c=d.c|0;return}return _nd.apply(this,arguments)}}
+{const _nc=netClose;netClose=function(){MATE.c=null;return _nc.apply(this,arguments)}}
+function walTxt(me,e){const a=myBase()+(e[me]|0),b=MATE.c==null?null:MATE.c+(e[1-me]|0);
+  return '🧑‍🍳 أنا: '+a+'💰 (+'+(e[me]|0)+' اليوم)   ·   🤝 صاحبي: '+(b==null?'…':b+'💰')+' (+'+(e[1-me]|0)+' اليوم)'}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>

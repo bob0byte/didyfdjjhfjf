@@ -1790,7 +1790,7 @@ $('ach').addEventListener('click',e=>{const t=e.target.closest('[data-at]');if(t
 /* =================== المستشار: نصائح الشراء =================== */
 let advP=0,ADV=[];
 const UPRI=['hp','dmg','regen','heal','cdr','ls','spd','burn','kb','frz'];
-function buyUpg(sl,k){const u=UPG.find(x=>x.k===k),l=upLv(sl,k);if(!u||l>=5)return false;const c=u.p[l];if(S.wal[sl]<c){snd('err');toast('💰 فلوس '+pname(sl)+' لا تكفي! تحتاج '+(c-S.wal[sl])+' إضافية');return false}S.wal[sl]-=c;S.up=S.up||[{},{},{},{}];S.up[sl]=S.up[sl]||{};S.up[sl][k]=l+1;ST('buy');persist();snd('buy');toast('✅ تم تطوير '+u.n+' إلى المستوى '+(l+1));return true}
+function buyUpg(sl,k){const u=UPG.find(x=>x.k===k),l=upLv(sl,k);if(!u||l>=5)return false;const c=u.p[l];if(!wPay(sl,c))return false;S.up=S.up||[{},{},{},{}];S.up[sl]=S.up[sl]||{};S.up[sl][k]=l+1;ST('buy');persist();snd('buy');toast('✅ تم تطوير '+u.n+' إلى المستوى '+(l+1));return true}
 function buildAdvice(sl){const out=[],w=S.wal[sl],lo=S.slots[sl].lo,nm=pname(sl);
   // 1) owned but better items not equipped
   {let better=0;for(const c of ['chars','skins','outfits','weapons']){const b=bestOf(c);if(b&&lo[c]!==b&&pwr(c,b)>pwr(c,lo[c])+.5)better++}
@@ -1813,7 +1813,7 @@ function buildAdvice(sl){const out=[],w=S.wal[sl],lo=S.slots[sl].lo,nm=pname(sl)
   // 5) pets
   {const eq=S.pet&&S.pet[sl];const own=Object.keys(PETS).filter(k=>(S.pets||[]).includes(k));
    if(!eq&&own.length)out.push({ic:'🐾',t:`عندك حيوان أليف بس ما جهّزته! تجهيزه يعطيك ميزة مجانية.`,btn:`جهّز ${PETS[own[0]].e} ${PETS[own[0]].n}`,act:()=>{S.pet=S.pet||['','','',''];S.pet[sl]=own[0];persist();snd('buy');return true}});
-   else if(!eq&&!own.length){const k=Object.keys(PETS).filter(k=>PETS[k].p<=w).sort((a,b)=>PETS[a].p-PETS[b].p)[0];if(k)out.push({ic:'🐾',t:`خذ حيوان أليف: ${PETS[k].e} <b>${PETS[k].n}</b> (${PETS[k].p}💰) — ${PETS[k].d}`,btn:'اشترِ الحين',act:()=>{if(S.wal[sl]<PETS[k].p)return false;S.wal[sl]-=PETS[k].p;S.pets=S.pets||[];S.pets.push(k);S.pet=S.pet||['','','',''];S.pet[sl]=k;ST('buy');persist();snd('buy');return true}})}}
+   else if(!eq&&!own.length){const k=Object.keys(PETS).filter(k=>PETS[k].p<=w).sort((a,b)=>PETS[a].p-PETS[b].p)[0];if(k)out.push({ic:'🐾',t:`خذ حيوان أليف: ${PETS[k].e} <b>${PETS[k].n}</b> (${PETS[k].p}💰) — ${PETS[k].d}`,btn:'اشترِ الحين',act:()=>{if(!wPay(sl,PETS[k].p))return false;S.pets=S.pets||[];S.pets.push(k);S.pet=S.pet||['','','',''];S.pet[sl]=k;ST('buy');persist();snd('buy');return true}})}}
   // 6) goals
   goals.sort((a,b)=>a.p-b.p);for(const g of goals.slice(0,2)){const d=CAT[g.c][g.id];out.push({ic:'🎯',t:`ادّخر لـ ${cn[g.c]}: <b>${d.n}</b> (${g.p}💰) — ينقصك ${g.p-w}💰`,btn:null})}
   // 7) activities
@@ -2081,10 +2081,14 @@ $('chars').addEventListener('click',e=>{
   const by=e.target.closest('[data-buyv]');
   if(by){const s=+by.dataset.buyv,c=ctab[s],id=view[s][c];if(!owned(c,id))buyItem(c,id,()=>{S.slots[s].lo[c]=id;persist();renderChars()},s)}
 });
+/* pay for player sl: their own wallet first, otherwise from player 1 (you) — header shows player 1's money */
+function wPay(sl,p){sl=sl|0;if(S.wal[sl]>=p){S.wal[sl]-=p;return true}
+  if(sl!==0&&S.wal[0]>=p){S.wal[0]-=p;toast('💰 دفعت من فلوسك ('+pname(0)+') لأن فلوس '+pname(sl)+' ما تكفي');return true}
+  const best=Math.max(S.wal[sl],S.wal[0]);snd('err');toast('💰 الفلوس لا تكفي! تحتاج '+(p-best)+' إضافية');return false}
 function buyItem(c,id,cb,sl=0){const d=CAT[c][id];ensureAudio();if(itemLocked(c,id)){snd('err');toast('🔒 لازم تخلص '+itemReq(c,id)+' عوالم في قتال البوتات عشان ينفتح (خلصت '+worldsBeaten()+')',3500);return}
   if(d.price<0){snd('err');toast(d.price===-2?'🌍 يُعطى لمن يُكمل عالم '+PLACES[d.world].n:'🔒 هذا الغرض سري — يُفتح بالكود فقط');return}
-  if(S.wal[sl]<d.price){snd('err');toast('💰 فلوس '+pname(sl)+' لا تكفي! تحتاج '+(d.price-S.wal[sl])+' إضافية');return}
-  S.wal[sl]-=d.price;S.owned[c].push(id);ST('buy');persist();snd('buy');rewardItem(c,id,'🛒 اشتريته من المتجر');cb&&cb()}
+  if(!wPay(sl,d.price))return;
+  S.owned[c].push(id);ST('buy');persist();snd('buy');rewardItem(c,id,'🛒 اشتريته من المتجر');cb&&cb()}
 
 /* ---- secret: second play mode ---- */
 function p2Spot(){
@@ -2101,8 +2105,8 @@ function bindP2(host,again){const st=host.scrollTop,re=()=>{again();host.scrollT
 let shopTab='chars',abSub='all',abKind=-1;
 function potRow(s){const lv=potLv(s),L=POTL[lv],nx=lv<4?POTP[lv]:0;
   return`<div class="potr" style="flex:none;margin:6px auto;padding:6px 12px;border:2px solid #5dff8a66;border-radius:12px;background:#0a2a1a88;display:inline-block;font-size:13px">💊 جرعة الهيل (${pname(s)}) — المستوى <b>${lv+1}/5</b> · تشفي <b>${Math.round(L.h*100)}%</b> · هاي فايف <b>${Math.round(L.f*100)}%</b> · انتظار <b>${Math.round(L.cd/60)}ث</b> `+(lv<4?`<button class="b xs gr" data-pot="${s}">⬆ تطوير ${nx}💰</button>`:' <em>✔ أقصى مستوى</em>')+`</div>`}
-function buyPot(s){const lv=potLv(s);if(lv>=4)return false;const c=POTP[lv];if(S.wal[s]<c){snd('err');toast('💰 فلوس '+pname(s)+' لا تكفي! تحتاج '+(c-S.wal[s])+' إضافية');return false}
-  S.wal[s]-=c;S.potLv=S.potLv||[0,0,0,0];S.potLv[s]=lv+1;persist();snd('buy');toast('💊 تم تطوير الجرعة إلى المستوى '+(lv+2));return true}
+function buyPot(s){const lv=potLv(s);if(lv>=4)return false;const c=POTP[lv];if(!wPay(s,c))return false;
+  S.potLv=S.potLv||[0,0,0,0];S.potLv[s]=lv+1;persist();snd('buy');toast('💊 تم تطوير الجرعة إلى المستوى '+(lv+2));return true}
 /* =================== التقاسم =================== */
 function renderShr(){let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>💸 التقاسم</h2><span class="coin">💰 <b class="cc"></b></span></div>`;
   const act=[0,1,2,3].filter(i=>S.slots[i].type!=='off');if(!act.includes(upFrom))upFrom=act.includes(upP)?upP:act[0];
@@ -2168,7 +2172,7 @@ let upFrom=-1;
 let upTo=-1;
 $('upg').addEventListener('click',e=>{const t=e.target.closest('[data-up]');if(t){upP=+t.dataset.up;renderUpg();return}
   {const pq=e.target.closest('[data-peq]');if(pq){S.pet=S.pet||['','','',''];S.pet[upP]=pq.dataset.peq;persist();snd('buy');renderUpg();return}
-   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,pt=PETS[k];if(S.wal[upP]<pt.p){snd('err');toast('💰 فلوس '+pname(upP)+' لا تكفي! تحتاج '+(pt.p-S.wal[upP])+' إضافية');return}S.wal[upP]-=pt.p;S.pets=S.pets||[];S.pets.push(k);S.pet[upP]=k;persist();snd('buy');reward('🎉 مبروك! 🎉','اشتريت '+pt.n+' '+pt.e,{emoji:pt.e,sub:pt.d});renderUpg();return}}
+   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,pt=PETS[k];if(!wPay(upP,pt.p))return;S.pets=S.pets||[];S.pets.push(k);S.pet[upP]=k;persist();snd('buy');reward('🎉 مبروك! 🎉','اشتريت '+pt.n+' '+pt.e,{emoji:pt.e,sub:pt.d});renderUpg();return}}
   {const ut=e.target.closest('[data-uto]');if(ut){upTo=+ut.dataset.uto;renderUpg();return}
    const uf=e.target.closest('[data-ufrom]');if(uf){upFrom=+uf.dataset.ufrom;renderUpg();return}
    const ug=e.target.closest('[data-ugive]');if(ug){const v=ug.dataset.ugive,tot=S.wal[upFrom],a=v==='custom'?Math.floor(+(($('ugAmt')||{}).value||0)):v==='half'?Math.floor(tot/2):v==='all'?tot:+v;
@@ -2178,8 +2182,8 @@ $('upg').addEventListener('click',e=>{const t=e.target.closest('[data-up]');if(t
      const share=Math.floor(S.wal[upFrom]/n);if(share<=0){snd('err');toast('الفلوس قليلة للتقسيم');return}ids.forEach(i=>{if(i!==upFrom){S.wal[i]+=share;S.wal[upFrom]-=share}});persist();snd('coin');toast('⚖️ وزّعت '+share+' 💰 على كل لاعب ('+(n-1)+' لاعبين)');renderUpg();return}}
   const pt=e.target.closest('[data-pot]');if(pt){if(buyPot(+pt.dataset.pot))renderUpg();return}
   const b=e.target.closest('[data-ub]');if(!b)return;const u=UPG.find(x=>x.k===b.dataset.ub),l=upLv(upP,u.k);if(l>=5)return;const c=u.p[l];
-  if(S.wal[upP]<c){snd('err');toast('💰 فلوس '+pname(upP)+' لا تكفي! تحتاج '+(c-S.wal[upP])+' إضافية');return}
-  S.wal[upP]-=c;S.up=S.up||[{},{},{},{}];S.up[upP]=S.up[upP]||{};S.up[upP][u.k]=l+1;persist();snd('buy');toast('✅ تم تطوير '+u.n+' إلى المستوى '+(l+1));renderUpg()});
+  if(!wPay(upP,c))return;
+  S.up=S.up||[{},{},{},{}];S.up[upP]=S.up[upP]||{};S.up[upP][u.k]=l+1;persist();snd('buy');toast('✅ تم تطوير '+u.n+' إلى المستوى '+(l+1));renderUpg()});
 function shopSel(){let h=`<div class="tabs">`;for(let i=0;i<4;i++)h+=`<button class="b sm ${upP===i?'gr':'dk'}" data-up="${i}">${pname(i)} · 💰${S.wal[i]}</button>`;return h+rankBtn()+`<button class="b xs gr" data-best="${upP}">⭐ جهّز الأقوى من الكل لـ${pname(upP)}</button><button class="b xs" data-buybest="${upP}" style="border-color:#ffd23f">💰 اشترِ الأقوى بفلوسي</button></div>`}
 function renderShop(){
   let h=`<div class="ph"><button class="b sm dk" data-go="menu">↩ رجوع</button><h2>🛒 المتجر</h2><span class="coin">💰 <b class="cc"></b></span></div><div class="tabs">`;
@@ -2217,12 +2221,12 @@ $('shop').addEventListener('click',e=>{
   {const f1=e.target.closest('[data-abf]');if(f1){abSub=f1.dataset.abf;renderShop();return}
    const f2=e.target.closest('[data-abk]');if(f2){abKind=+f2.dataset.abk;renderShop();return}
    const f3=e.target.closest('[data-abe]');if(f3){S.abil=S.abil||['','','',''];S.abil[upP]=f3.dataset.abe;persist();snd('buy');renderShop();return}
-   const f4=e.target.closest('[data-abb]');if(f4){const a=ABIL[f4.dataset.abb];if(S.wal[upP]<a.price){snd('err');toast('💰 فلوس '+pname(upP)+' لا تكفي! تحتاج '+(a.price-S.wal[upP])+' إضافية');return}
-     S.wal[upP]-=a.price;S.abOwn=S.abOwn||[];S.abOwn.push(a.id);S.abil=S.abil||['','','',''];S.abil[upP]=a.id;persist();snd('buy');reward('🌀 قدرة جديدة!',a.n,{emoji:a.e,sub:a.d+' — تُفعَّل بالضربة الخاصة 🔥'});renderShop();return}}
+   const f4=e.target.closest('[data-abb]');if(f4){const a=ABIL[f4.dataset.abb];if(!wPay(upP,a.price))return;
+     S.abOwn=S.abOwn||[];S.abOwn.push(a.id);S.abil=S.abil||['','','',''];S.abil[upP]=a.id;persist();snd('buy');reward('🌀 قدرة جديدة!',a.n,{emoji:a.e,sub:a.d+' — تُفعَّل بالضربة الخاصة 🔥'});renderShop();return}}
   {const bs=e.target.closest('[data-best]');if(bs){equipBest(+bs.dataset.best);renderShop();return}}
   {const u=e.target.closest('[data-up]');if(u){upP=+u.dataset.up;renderShop();return}
    const pq=e.target.closest('[data-peq]');if(pq){S.pet=S.pet||['','','',''];S.pet[upP]=pq.dataset.peq;persist();snd('buy');renderShop();return}
-   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,pt=PETS[k];if(S.wal[upP]<pt.p){snd('err');toast('💰 فلوس '+pname(upP)+' لا تكفي! تحتاج '+(pt.p-S.wal[upP])+' إضافية');return}S.wal[upP]-=pt.p;S.pets=S.pets||[];S.pets.push(k);S.pet=S.pet||['','','',''];S.pet[upP]=k;persist();snd('buy');reward('🎉 مبروك! 🎉','اشتريت '+pt.n+' '+pt.e,{emoji:pt.e,sub:pt.d});renderShop();return}}
+   const pb=e.target.closest('[data-pbuy]');if(pb){const k=pb.dataset.pbuy,pt=PETS[k];if(!wPay(upP,pt.p))return;S.pets=S.pets||[];S.pets.push(k);S.pet=S.pet||['','','',''];S.pet[upP]=k;persist();snd('buy');reward('🎉 مبروك! 🎉','اشتريت '+pt.n+' '+pt.e,{emoji:pt.e,sub:pt.d});renderShop();return}}
   {const pt=e.target.closest('[data-pot]');if(pt){if(buyPot(+pt.dataset.pot))renderShop();return}}
   const t=e.target.closest('[data-tab]');if(t){shopTab=t.dataset.tab;renderShop();return}
   const bm=e.target.closest('[data-bm]');if(bm){const hk=bm.dataset.bm==='hack',cost=hk?10000:1000;ensureAudio();
@@ -2982,8 +2986,8 @@ $('xtra').addEventListener('click',e=>{const q=s=>e.target.closest(s);let el;
   if(q('[data-xrnd]')){S.xm={};const ids=XM.map(m=>m[0]).sort(()=>Math.random()-.5);let n=0;for(const k of ids){if(n>=3)break;const bad={giant:'tiny',tiny:'giant',dbl:'half',half:'dbl',moon:'heavy',heavy:'moon',glass:'tank',tank:'glass'}[k];if(bad&&S.xm[bad])continue;S.xm[k]=true;n++}snd('buy');persist();renderX();return}
   if(el=q('[data-xf]')){const k=el.dataset.xf;S.xf[k]=S.xf[k]?0:1;persist();renderX();return}
   if(q('[data-xpu]')){S.xpu=S.xpu?0:1;persist();renderX();return}
-  if(el=q('[data-xtbuy]')){const i=XT.findIndex(t=>t[0]===el.dataset.xtbuy),pr=i*250;if(XT[i]&&XT[i][4])return;if(S.wal[xPl]<pr){snd('err');toast('💰 فلوس '+pname(xPl)+' لا تكفي! تحتاج '+(pr-S.wal[xPl])+' إضافية');return}
-    S.wal[xPl]-=pr;S.xtb=S.xtb||[{},{},{},{}];S.xtb[xPl]=S.xtb[xPl]||{};S.xtb[xPl][XT[i][0]]=1;S.xt[xPl]=XT[i][0];snd('buy');toast('🎖 '+pname(xPl)+' اشترى لقب '+XT[i][1]);persist();renderX();return}
+  if(el=q('[data-xtbuy]')){const i=XT.findIndex(t=>t[0]===el.dataset.xtbuy),pr=i*250;if(XT[i]&&XT[i][4])return;if(!wPay(xPl,pr))return;
+    S.xtb=S.xtb||[{},{},{},{}];S.xtb[xPl]=S.xtb[xPl]||{};S.xtb[xPl][XT[i][0]]=1;S.xt[xPl]=XT[i][0];snd('buy');toast('🎖 '+pname(xPl)+' اشترى لقب '+XT[i][1]);persist();renderX();return}
   if(el=q('[data-xtt]')){S.xt[xPl]=el.dataset.xtt;snd('buy');persist();renderX();return}
   if(el=q('[data-xv]')){S.xv[xPl]=+el.dataset.xv;snd('buy');persist();renderX();return}
   if(el=q('[data-xa]')){const a=XA.find(x=>x[0]===el.dataset.xa);if(a&&!S.xa[a[0]]&&xs(a[2])>=a[3]){S.xa[a[0]]=1;giveCoins(a[4]);snd('coin');toast('🏅 تحدي: '+a[1]+' — +'+a[4]+' 💰')}renderX();return}
@@ -3181,9 +3185,9 @@ $('cos').addEventListener('click',e=>{const q=s=>e.target.closest(s);let el;cosI
   if(el=q('[data-car]')){S.arena=el.dataset.car||null;persist();snd('buy');renderCos();return}
   if(el=q('[data-ceq]')){const v=el.dataset.ceq||null;if(cosTab==='k')S.koE[cosPl]=v;else S.auE[cosPl]=v;persist();snd('buy');renderCos();return}
   if(el=q('[data-cbuy]')){const [k,id]=el.dataset.cbuy.split('|'),pr=k==='ar'?ARD(id)[9]:k==='ko'?KOE.find(x=>x[0]===id)[3]:AUR.find(x=>x[0]===id)[4];
-    if(S.wal[cosPl]<pr){snd('err');toast('💰 فلوس '+pname(cosPl)+' لا تكفي! تحتاج '+(pr-S.wal[cosPl])+' إضافية');return}
-    S.wal[cosPl]-=pr;S.cos[k][id]=1;if(k==='ar')S.arena=id;else if(k==='ko')S.koE[cosPl]=id;else S.auE[cosPl]=id;try{ST('buy')}catch(_){}persist();snd('buy');toast('✨ اشتريت وجهّزت!');renderCos();return}
-  if(q('[data-cbox]')){if(S.wal[cosPl]<250){snd('err');toast('💰 فلوس '+pname(cosPl)+' لا تكفي');return}S.wal[cosPl]-=250;const m=stkRoll();snd('coin');toast(m,4000);renderCos();return}});
+    if(!wPay(cosPl,pr))return;
+    S.cos[k][id]=1;if(k==='ar')S.arena=id;else if(k==='ko')S.koE[cosPl]=id;else S.auE[cosPl]=id;try{ST('buy')}catch(_){}persist();snd('buy');toast('✨ اشتريت وجهّزت!');renderCos();return}
+  if(q('[data-cbox]')){if(!wPay(cosPl,250))return;const m=stkRoll();snd('coin');toast(m,4000);renderCos();return}});
 
 
 /* ---- إنهاء شاشة التحميل ---- */
@@ -4062,8 +4066,8 @@ function fuseUI(){const L=elig(fc);fsel=fsel.filter(k=>L.includes(k));
   h+=` <button class="b dk" data-fux="1">إغلاق</button>`;dlg(h)}
 window.fuseOpen=()=>{fsel=[];fuseUI()};
 function fuseDo(){if(fsel.length!==2)return;const c=cost(),sl=upP||0;
-  if(S.wal[sl]<c){snd('err');toast('💰 فلوس '+pname(sl)+' لا تكفي! تحتاج '+(c-S.wal[sl])+' إضافية');return}
-  S.wal[sl]-=c;S.fuseN=(S.fuseN||0)+1;const id='F_'+fc[0]+'_'+S.fuseN,f={c:fc,a:fsel[0],b:fsel[1],id};
+  if(!wPay(sl,c))return;
+  S.fuseN=(S.fuseN||0)+1;const id='F_'+fc[0]+'_'+S.fuseN,f={c:fc,a:fsel[0],b:fsel[1],id};
   (S.fused=S.fused||[]).push(f);fuseMake(f);ST('fuse');
   S.owned[fc]=S.owned[fc].filter(k=>k!==f.a&&k!==f.b);S.owned[fc].push(id);
   S.slots.forEach(s=>{if(s.lo[fc]===f.a||s.lo[fc]===f.b)s.lo[fc]=id});fixLoadouts();
