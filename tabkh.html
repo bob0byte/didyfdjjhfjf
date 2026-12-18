@@ -100,7 +100,7 @@ addEventListener('resize',fit);fit();
 /* ---------- save ---------- */
 let SV;try{SV=JSON.parse(localStorage.getItem('tb_save'))}catch(e){}
 if(!SV)SV={st:0,coins:0,up:{bat:0,stove:0,lock:0,cam:0,shoe:0},notes:[],s7:0,end:{},max:0};
-const persist=()=>{try{localStorage.setItem('tb_save',JSON.stringify(SV))}catch(e){}};
+const persist=()=>{try{if(window.PAIRS&&PAIRS.on){PAIRS.save();return}localStorage.setItem('tb_save',JSON.stringify(SV))}catch(e){}};
 SV=Object.assign({st:0,coins:0,notes:[],s7:0,end:{},max:0},SV);SV.up=Object.assign({bat:0,stove:0,lock:0,cam:0,shoe:0},SV.up);if(!Array.isArray(SV.notes))SV.notes=[];if(!isFinite(SV.coins))SV.coins=0;
 if(SV.q==null)SV.q='a';setQ(SV.q==="a"?(MOB?1:2):SV.q);
 
@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=18,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
+const CVER=19,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/lubat-altabkh.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'tabkh_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -3147,6 +3147,50 @@ function ptPanel(){let el=document.getElementById('ptP');if(el)el.remove();el=do
       else nx.textContent='▶ '+STAGES[i+1].n}}}catch(e){console.error(e)}return r}}
 window.__v17v={PARTS,PT_BASE,ptSkin,foes,foeSpawn,PTV,ptOpen,ptPanel};
 try{if(mode==='menu'&&!G)menu()}catch(e){}
+
+// ---- v17w: online like the fight game — 🔒 fixed room number + 🤝 a shared save per room (each player gets their own save back when you leave)
+const RMK=PT_HOR?'mk_room':'tb_room',PRK=PT_HOR?'mk_pairs':'tb_pairs',NSL=6;
+function roomCode(){let s=localStorage.getItem(RMK);if(!/^\d{6}$/.test(s||'')){s=''+(1+Math.random()*9|0);for(let i=0;i<5;i++)s+=Math.random()*10|0;try{localStorage.setItem(RMK,s)}catch(e){}}return s}
+const PAIRS={on:false,code:null,own:null,
+  load(){try{return JSON.parse(localStorage.getItem(PRK)||'{}')||{}}catch(e){return{}}},
+  save(){try{const a=this.load();a[this.code]=SV;localStorage.setItem(PRK,JSON.stringify(a))}catch(e){}}};
+window.PAIRS=PAIRS;
+const PAIR_KEEP=['set','q','chr','seen','tut','fun16','rs10','rsNote'];
+function pairFresh(own){const o=JSON.parse(JSON.stringify(own));Object.assign(o,{st:0,max:0,coins:0,notes:[],stars:[],s7:0,end:{},pd:{},ch1:0,best:0,xp:0,usual:{},rs:{lv:0,wall:'w0',floor:'f0',own:{w0:1,f0:1},dec:{}}});
+  const u={};for(const k in (own.up||{}))u[k]=0;o.up=u;o.pairNew=1;return o}
+function pairEnter(code){if(PAIRS.on||!code)return;try{persist()}catch(e){}PAIRS.own=SV;const all=PAIRS.load(),o=all[code];
+  let n=o?Object.assign(pairFresh(SV),o):pairFresh(SV);for(const k of PAIR_KEEP)if(SV[k]!==undefined)n[k]=JSON.parse(JSON.stringify(SV[k]));n.up=Object.assign({},pairFresh(SV).up,n.up||{});
+  SV=n;PAIRS.on=true;PAIRS.code=code;PAIRS.save();try{if(window.rsApply)rsApply()}catch(e){}
+  netToast(o?'🤝 رجعت حفظتكم مع بعض (الغرفة '+code+') 💾':'🤝 حفظة جديدة لكم أنتم الاثنين (الغرفة '+code+')')}
+function pairExit(){if(!PAIRS.on)return;PAIRS.save();SV=PAIRS.own;PAIRS.on=false;PAIRS.code=null;PAIRS.own=null;try{persist()}catch(e){}try{if(window.rsApply)rsApply()}catch(e){}setTimeout(()=>netToast('👤 رجعت لحفظتك أنت 💾'),400)}
+{const _nc=netClose;netClose=function(){const r=_nc.apply(this,arguments);pairExit();return r}}
+addEventListener('pagehide',()=>{try{if(PAIRS.on)PAIRS.save()}catch(e){}});
+
+function netHost(sl){if(typeof Peer==='undefined')return netSt('❌ الأونلاين ما اشتغل في هالمتصفح');const keep=typeof sl==='number',it=NET.idTry|0;netClose();NET.code=roomCode();NET.role='host';NET.slot=keep?sl:0;NET.idTry=keep?it:0;
+  netSt('⏳ نسوي الغرفة…');const pe=NET.peer=new Peer(NETPRE+NET.code+(NET.slot?'-'+NET.slot:''),netOpts());
+  pe.on('open',()=>{NET.idTry=0;netUI(`<div style="font-size:22px">🏠 رقم غرفتك</div><div style="font-size:50px;letter-spacing:6px;color:#4aa8ff;direction:ltr">${NET.code}</div><div style="font-size:14px;color:#9fd">🔒 رقمك ثابت ما يتغير · 💾 ولكم حفظة مع بعض</div><button class="b" id="nCp" style="background:#1f6f4a">📋 انسخ رقم الغرفة</button><div>عطه لصاحبك… ننتظره يدخل ⏳</div><button class="b" id="nX" style="background:#333">✖ إلغاء</button>`);
+    $('nCp').onclick=()=>copyTxt(NET.code,$('nCp'));$('nX').onclick=()=>{netClose();$('netP').classList.remove('on');menu()}});
+  pe.on('error',e=>{const t=e&&e.type;if(t==='peer-unavailable')return;
+    if(t==='unavailable-id'){NET.idTry=(NET.idTry|0)+1;if(NET.idTry<=25){netSt('⏳ نسوي الغرفة… ('+NET.idTry+')');const s=((NET.slot|0)+1)%NSL;setTimeout(()=>{if(NET.role==='host'&&!NET.inGame)netHost(s)},NET.idTry<NSL?300:3000)}else netSt('❌ ما قدرت أسوي الغرفة، جرّب بعد دقيقة');return}
+    if(['network','server-error','socket-error','socket-closed','disconnected'].includes(t)&&!NET.inGame){netSt('⏳ الاتصال انقطع… أرجّع الغرفة');setTimeout(()=>{if(NET.role==='host'&&!NET.inGame)netHost(NET.slot|0)},3000);return}
+    netSt('❌ مشكلة اتصال: '+(t||''))});
+  pe.on('disconnected',()=>{try{if(NET.role==='host'&&!pe.destroyed)pe.reconnect()}catch(_){}});
+  pe.on('connection',c=>{if(NET.conn&&NET.conn.open){c.close();return}NET.conn=c;c.on('open',()=>{NET.inGame=true;P=PL[0];pairEnter(NET.code);c.send({t:'hi',v:1});$('netP').classList.remove('on');$('menu').classList.remove('on');netToast('🤝 صاحبك دخل! أنت صاحب الغرفة: اختار المرحلة');menu()});c.on('data',netData);c.on('close',()=>{if(NET.conn===c)netLost()})})}
+function netJoin(code){code=String(code||'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g,'');
+  if(!/^\d{4,6}$/.test(code))return netSt('اكتب رقم الغرفة (6 أرقام)');if(typeof Peer==='undefined')return netSt('❌ الأونلاين ما اشتغل في هالمتصفح');netClose();NET.role='guest';NET.code=code;netSt('⏳ ندوّر على الغرفة '+code+'…');
+  try{localStorage.setItem(RMK+'_last',code)}catch(e){}
+  const pe=NET.peer=new Peer(netOpts());let tries=0,miss=0;
+  const probe=()=>{miss=0;for(let i=0;i<NSL;i++){const c=pe.connect(NETPRE+code+(i?'-'+i:''),{reliable:true});c.on('open',()=>{if(NET.peer!==pe||(NET.conn&&NET.conn.open&&NET.conn!==c)){try{c.close()}catch(_){}return}
+      NET.conn=c;NET.inGame=true;P=PL[1];pairEnter(code);guestWait('🤝 دخلت غرفة صاحبك!\n⏳ ننتظره يختار المرحلة…')});c.on('data',d=>{if(NET.conn===c)netData(d)});c.on('close',()=>{if(NET.conn===c)netLost()})}};
+  pe.on('open',probe);
+  pe.on('error',e=>{const t=e&&e.type;if(t==='peer-unavailable'){if(++miss<NSL)return;if(NET.conn&&NET.conn.open)return;if(++tries<=12){netSt('⏳ ندوّر على الغرفة '+code+'… ('+tries+'/12) — تأكد إن صاحبك ضاغط «سوّ غرفة»');setTimeout(()=>{if(NET.peer===pe&&!pe.destroyed&&!(NET.conn&&NET.conn.open))probe()},2500);return}
+    netSt('❌ ما لقينا غرفة بهالرقم');return}netSt('❌ مشكلة اتصال: '+(t||''))})}
+// host room watchdog (phone went to background while waiting)
+setInterval(()=>{try{if(NET.role!=='host'||NET.inGame)return;const p=NET.peer;if(!p)return;if(p.destroyed){netHost(NET.slot|0);return}if(p.disconnected){p._dc=(p._dc|0)+1;if(p._dc>=3){p._dc=0;p.reconnect()}}else p._dc=0}catch(_){}},4000);
+// the join box: 6 digits, last room filled in
+{const _np=netPanel;netPanel=function(){const r=_np.apply(this,arguments);try{const i=$('nC');if(i){i.maxLength=6;i.placeholder='رقم الغرفة';i.style.width='190px';const l=localStorage.getItem(RMK+'_last');if(l&&!i.value)i.value=l}
+  const nS=$('nS');if(nS)nS.insertAdjacentHTML('beforebegin','<div style="font-size:13px;color:#9fd;margin:4px">🔒 رقم غرفتك ثابت ما يتغير · 💾 لما تلعبون مع بعض يصير لكم حفظة مشتركة، ولما تطلعون كل واحد يرجع لحفظته</div>')}catch(e){}return r}}
+window.__v17w={PAIRS,pairEnter,pairExit,roomCode};
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
