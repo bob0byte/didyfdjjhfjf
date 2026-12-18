@@ -746,7 +746,7 @@ SP.ghoul=mkSpr(g=>{g.fillStyle='#3d4a3a';g.beginPath();g.moveTo(14,8);g.quadrati
 SP.blood=mkSpr(g=>{g.fillStyle='#5a0606';g.beginPath();g.ellipse(16,45.5,13,2.6,0,0,7);g.fill();g.fillStyle='#8a0b0b';g.beginPath();g.ellipse(14,45.3,8,1.7,.05,0,7);g.ellipse(23,46.4,3,1,0,0,7);g.ellipse(5,46,2,.8,0,0,7);g.fill();g.fillStyle='rgba(255,180,180,.25)';g.fillRect(11,44.6,4,.6)});
 SP.monitor=mkSpr(g=>{g.fillStyle='#3a2a1c';g.fillRect(4,34,24,3);g.fillRect(6,37,3,11);g.fillRect(23,37,3,11);g.fillStyle='#1a1a1e';g.fillRect(6,18,20,15);g.fillRect(14,32,4,3);g.fillStyle='#8fe0a0';g.fillRect(8,20,16,11);g.fillStyle='#4a9a5a';g.fillRect(8,25,16,1);g.fillRect(15,20,1,11);g.fillStyle='#f33';g.fillRect(22,21,1.5,1.5)});
 SP.gun=mkSpr(g=>{g.fillStyle='#1a1a1e';g.fillRect(4,41,22,3.2);g.fillRect(24,40,5,2);g.fillStyle='#3b2a1a';g.fillRect(1,41,6,5);g.fillStyle='#111';g.fillRect(13,44,3,4);g.fillRect(18,44,2,3);g.fillStyle='#777';g.fillRect(6,41,16,.8)});
-const CVER=32,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
+const CVER=33,GH='https://raw.githubusercontent.com/bob0byte/didyfdjjhfjf/hilba-game/',APK_URL='https://github.com/bob0byte/didyfdjjhfjf/raw/hilba-game/matbakh-muntasaf-allail.apk';
 const IN_APP=!!window.CookApp||location.href.indexOf('android_asset')>=0;
 function openLink(u){try{if(window.CookApp&&CookApp.openUrl){CookApp.openUrl(u);return}}catch(e){}if(IN_APP){location.href=u;return}const w=window.open(u,'_blank');if(!w)location.href=u}
 let UPD=null;function checkUpd(){fetch(GH+'cook_version.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{UPD=j;updBar()}).catch(()=>{})}
@@ -2689,6 +2689,18 @@ function coUnmerge(){if(SV.up&&SV.up.__raw)SV.up=SV.up.__raw}
 {const _nd=netData;netData=function(d){if(d&&d.t==='gup'&&NET.role==='host'){NET.gup=d.up||{};coMerge();return}return _nd.apply(this,arguments)}}
 {const _nc=netClose;netClose=function(){coUnmerge();NET.gup=null;return _nc.apply(this,arguments)}}
 window.__v17q={coMerge,coUnmerge,coShopOpen};
+
+
+// ---- v17r: 🏃 run button (tap = run on/off) above the joystick
+{const tr=document.createElement('div');tr.className='tb';tr.id='tRun';tr.innerHTML='🏃<small style="position:absolute;bottom:4px;font-size:10px;font-weight:bold">ركض</small>';$('tc').appendChild(tr);
+ let on=false;const paint=()=>{tr.style.background=on?'rgba(30,160,80,.75)':'rgba(0,0,0,.5)';tr.style.borderColor=on?'#9f9':'#fff5';tr.style.boxShadow=on?'0 0 14px #6f6':'none'};
+ const set=v=>{on=v;keys.ShiftLeft=v;paint()};paint();
+ tr.addEventListener('touchstart',e=>{e.stopPropagation();e.preventDefault();try{uiBuzz&&uiBuzz()}catch(_){}set(!on)},{passive:false});
+ tr.addEventListener('mousedown',e=>{e.stopPropagation();e.preventDefault();set(!on)});
+ // keyboard Shift / controller still work; if they let go of Shift the button follows
+ setInterval(()=>{if(on&&!keys.ShiftLeft){on=false;paint()}if(mode!=='play'&&on&&mode==='menu')set(false)},250);
+ const _ul=uiLayout;uiLayout=function(){_ul();const W=innerWidth,H=innerHeight,s=(+SV.set.bs||1)*(Math.min(W,H)<420?.9:1),sd=SV.set.lh?'right':'left',os=SV.set.lh?'left':'right';
+  tr.style[sd]=Math.round(26*s)+'px';tr.style[os]='auto';tr.style.bottom=Math.round(200*s)+'px';tr.style.top='auto';tr.style.width=tr.style.height=Math.round(64*s)+'px';tr.style.fontSize=Math.round(26*s)+'px'};uiLayout()}
 
 window.__mk={render,get G(){return G},P,get SV(){return SV},newStage,STAGES,interact,get mode(){return mode},set mode(v){mode=v},DOORS:()=>DOORS,M:()=>M,update,serve,stageClear};
 </script>
